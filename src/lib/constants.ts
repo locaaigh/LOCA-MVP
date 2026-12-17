@@ -483,3 +483,9 @@ export const BUSINESS_MODELS: { value: BusinessModel; label: string }[] = [
   { value: "B2B", label: "Le vendo a empresas (B2B)" },
   { value: "Ambos", label: "A ambos" },
 ];
+
+/**
+ * Versión del texto de consentimiento de uso de imagen (components/image-consent-checkbox.tsx).
+ * Subirla cuando cambie el texto: queda guardada en business.imageConsent.textVersion.
+ */
+export const IMAGE_CONSENT_TEXT_VERSION = "2026-12-17";

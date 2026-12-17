@@ -294,5 +294,13 @@
     "placeholder": null,
     "required": true,
     "why": "Para marca personal: sin foto propia, no se generan rostros."
+  },
+  {
+    "critical": false,
+    "id": "imageConsent",
+    "label": "Autorización para usar tus fotos",
+    "placeholder": null,
+    "required": true,
+    "why": "Sin tu autorización, Eva genera el contenido sin tu rostro aunque hayas subido fotos."
   }
 ]

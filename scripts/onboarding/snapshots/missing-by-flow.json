@@ -1,6 +1,6 @@
 {
   "empty": {
-    "completion": 5,
+    "completion": 8,
     "critical": [
       "name",
       "industry",
@@ -30,6 +30,7 @@
       "country": true,
       "employees": true,
       "fullDescription": true,
+      "imageConsent": false,
       "industry": true,
       "locations": true,
       "marketingActivities": true,
@@ -133,7 +134,7 @@
         "label": "Brand Kit",
         "missing": 3,
         "missingCritical": 1,
-        "total": 4
+        "total": 5
       },
       {
         "key": "agenda",
@@ -166,7 +167,7 @@
     ]
   },
   "manual": {
-    "completion": 30,
+    "completion": 32,
     "critical": [
       "products",
       "toneTags"
@@ -187,6 +188,7 @@
       "country": false,
       "employees": true,
       "fullDescription": true,
+      "imageConsent": false,
       "industry": false,
       "locations": true,
       "marketingActivities": true,
@@ -281,7 +283,7 @@
         "label": "Brand Kit",
         "missing": 3,
         "missingCritical": 1,
-        "total": 4
+        "total": 5
       },
       {
         "key": "agenda",
@@ -314,7 +316,7 @@
     ]
   },
   "md": {
-    "completion": 57,
+    "completion": 58,
     "critical": [],
     "isMissing": {
       "audience": false,
@@ -332,6 +334,7 @@
       "country": false,
       "employees": true,
       "fullDescription": true,
+      "imageConsent": false,
       "industry": false,
       "locations": true,
       "marketingActivities": false,
@@ -419,7 +422,7 @@
         "label": "Brand Kit",
         "missing": 2,
         "missingCritical": 0,
-        "total": 4
+        "total": 5
       },
       {
         "key": "agenda",
@@ -452,7 +455,7 @@
     ]
   },
   "web": {
-    "completion": 65,
+    "completion": 66,
     "critical": [],
     "isMissing": {
       "audience": false,
@@ -470,6 +473,7 @@
       "country": false,
       "employees": true,
       "fullDescription": false,
+      "imageConsent": false,
       "industry": false,
       "locations": true,
       "marketingActivities": false,
@@ -552,7 +556,7 @@
         "label": "Brand Kit",
         "missing": 0,
         "missingCritical": 0,
-        "total": 4
+        "total": 5
       },
       {
         "key": "agenda",

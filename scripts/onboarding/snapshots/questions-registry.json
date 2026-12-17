@@ -479,5 +479,18 @@
     "required": true,
     "section": "brandkit",
     "why": "Para marca personal: sin foto propia, no se generan rostros."
+  },
+  {
+    "allowCustom": false,
+    "canSuggest": false,
+    "critical": false,
+    "floor": false,
+    "id": "imageConsent",
+    "input": "section",
+    "label": "Autorización para usar tus fotos",
+    "placeholder": null,
+    "required": true,
+    "section": "brandkit",
+    "why": "Sin tu autorización, Eva genera el contenido sin tu rostro aunque hayas subido fotos."
   }
 ]

@@ -658,6 +658,21 @@ export const QUESTIONS: BusinessQuestion[] = [
       (b.businessStage === "profesional_independiente" || b.businessType === "Marca personal") &&
       empty(b.personPhotos),
   },
+  {
+    id: "imageConsent",
+    section: "brandkit",
+    label: "Autorización para usar tus fotos",
+    why: "Sin tu autorización, Eva genera el contenido sin tu rostro aunque hayas subido fotos.",
+    input: "section",
+    critical: false,
+    // Solo falta si hay fotos de la persona y no se tildó el consentimiento.
+    get: (b) => b.imageConsent?.accepted === true,
+    apply: (_b) => ({}),
+    isMissing: (b) =>
+      (b.businessStage === "profesional_independiente" || b.businessType === "Marca personal") &&
+      !empty(b.personPhotos) &&
+      b.imageConsent?.accepted !== true,
+  },
 ];
 
 // ── Overrides del backoffice ─────────────────────────────────
