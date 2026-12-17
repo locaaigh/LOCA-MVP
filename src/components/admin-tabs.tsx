@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/admin/onboarding-fields", label: "Campos del onboarding" },
   { href: "/admin/ai-analysis", label: "Análisis de IA" },
+  { href: "/admin/image-generations", label: "Generación de imágenes" },
 ];
 
 export function AdminTabs() {
