@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { hasSupabaseAdminConfig, getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getAiRuntimeStatus } from "@/lib/ai/providers";
+import { getAiDiagnostics, probeProviders, type ProviderProbe } from "@/lib/ai/runtime-status";
 import { hasMetaConfig } from "@/lib/meta/config";
 import { hasInstagramConfig } from "@/lib/instagram/config";
 import { hasLinkedInConfig } from "@/lib/linkedin/config";
@@ -105,22 +106,73 @@ export default async function StatusPage() {
   ]);
 
   const ai = getAiRuntimeStatus();
+  const [diag, probes] = await Promise.all([
+    getAiDiagnostics(),
+    withTimeout(probeProviders(4000), 5000, null as Awaited<ReturnType<typeof probeProviders>> | null),
+  ]);
   const cfg = (ok: boolean): Tone => (ok ? "ok" : "off");
 
   const dbChecks: Check[] = [supabase, tBusinesses, tConnections, tContents];
 
-  const aiChecks: Check[] = [
+  // Proveedores: key configurada + respuesta en vivo (lista modelos, sin costo).
+  const probeCheck = (label: string, p: ProviderProbe | undefined): Check => {
+    if (!p || !p.configured) return { label, tone: "off", detail: "sin API key" };
+    if (p.reachable === true) return { label, tone: "ok", detail: `key válida · responde · ${p.ms}ms` };
+    if (p.reachable === false) return { label, tone: "bad", detail: p.error ?? "no responde" };
+    return { label, tone: "off", detail: "no verificado" };
+  };
+  const providerChecks: Check[] = [
+    probeCheck("Anthropic (texto, QA visual)", probes?.anthropic),
+    probeCheck("Google Gemini (imágenes)", probes?.gemini),
+    probeCheck("OpenAI (imágenes)", probes?.openai),
+  ];
+
+  // Texto: modelo y esfuerzo por agente (lo que corre de verdad, no la variable legacy).
+  const textChecks: Check[] = ai.hasTextAI
+    ? Object.entries(diag.text.agents).map(([id, a]) => ({
+        label: id,
+        tone: "ok" as Tone,
+        detail: `${a.model} · ${a.effort}${a.overridden ? " · override env" : ""}`,
+      }))
+    : [{ label: "IA de texto", tone: "off", detail: "no configurada" }];
+
+  // Imagen: modo de ruteo, ruta por caso de uso, QA y sharp.
+  const r = diag.image.routing;
+  const modeDetail =
+    r.mode === "matrix"
+      ? "matriz por caso de uso"
+      : r.mode === "gemini-only"
+        ? "todo a Gemini (matriz apagada)"
+        : r.mode === "openai-only"
+          ? "todo a OpenAI"
+          : "legacy (un solo modelo)";
+  const imageChecks: Check[] = [
     {
-      label: "IA de texto",
-      tone: ai.hasTextAI ? "ok" : "off",
-      detail: ai.hasTextAI ? `${ai.textProvider} · ${ai.textModel}` : "no configurada",
+      label: "Modo de ruteo",
+      tone: ai.hasImageAI ? (r.mode === "matrix" ? "ok" : "off") : "bad",
+      detail: `${r.mode} · ${modeDetail}${r.envValue ? "" : " · default (sin env)"}`,
     },
     {
-      label: "IA de imagen",
-      tone: ai.hasImageAI ? "ok" : "off",
-      detail: ai.hasImageAI ? `${ai.imageProvider} · ${ai.imageModel}` : "no configurada",
+      label: "Proveedores disponibles",
+      tone: r.available.openai && r.available.gemini ? "ok" : r.available.openai || r.available.gemini ? "off" : "bad",
+      detail: [r.available.openai ? "openai" : null, r.available.gemini ? "gemini" : null].filter(Boolean).join(" + ") || "ninguno",
+    },
+    {
+      label: "Composición de texto (sharp)",
+      tone: diag.image.hasSharp ? "ok" : "bad",
+      detail: diag.image.hasSharp ? "cargado · overlay y resize activos" : "NO cargó · las piezas salen sin texto",
+    },
+    {
+      label: "QA por visión",
+      tone: diag.image.qa.enabled ? "ok" : "off",
+      detail: `${diag.image.qa.enabled ? "on" : "off"} · identidad ${diag.image.qa.faceStrict ? "estricta" : "laxa"} · consentimiento ${diag.image.qa.consentRequired ? "obligatorio" : "opcional"}`,
     },
   ];
+  const routeChecks: Check[] = Object.entries(r.routes).map(([useCase, route]) => ({
+    label: useCase,
+    tone: "ok" as Tone,
+    detail: `${route.primary} → ${route.fallback}`,
+  }));
 
   const integrationChecks: Check[] = [
     { label: "Meta (Facebook / Instagram)", tone: cfg(hasMetaConfig()), detail: hasMetaConfig() ? "configurado" : "sin env vars" },
@@ -172,7 +224,10 @@ export default async function StatusPage() {
 
         <Section title="Base de datos" checks={dbChecks} />
         <Section title="Integraciones sociales" checks={integrationChecks} />
-        <Section title="Inteligencia artificial" checks={aiChecks} />
+        <Section title="Proveedores de IA" checks={providerChecks} />
+        <Section title="IA de texto · modelo por agente" checks={textChecks} />
+        <Section title="IA de imagen" checks={imageChecks} />
+        <Section title="IA de imagen · ruta por caso (primario → suplente)" checks={routeChecks} />
 
         <p className="text-center text-xs text-faint">
           Esta página se recalcula en cada carga. Para alertas por mail, apuntá un monitor a{" "}
