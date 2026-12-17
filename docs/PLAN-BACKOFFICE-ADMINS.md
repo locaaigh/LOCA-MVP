@@ -156,6 +156,8 @@ create policy field_config_admin_write on public.onboarding_field_config
 | `/api/admin/field-config` | GET | admin | Defaults + overrides + updated_by |
 | `/api/admin/field-config` | PATCH | admin + RLS | `{ fieldId, required?, critical? }` — valida invariante crítico⇒obligatorio y rechaza cambios sobre el piso mínimo (`name`, `industry`) |
 | `/admin/onboarding-fields` | — | admin (layout server) | UI |
+| `/api/admin/image-generations` | GET | admin | Corridas de generación de imágenes (agrupadas por negocio + cercanía temporal, más reciente primero). `?id=` detalle de una pieza (prompt final, modelo, intentos, QA, overlay); `?run=` export completo de la corrida |
+| `/admin/image-generations` | — | admin (layout server) | UI: lista de corridas → piezas → detalle; botón JSON por corrida |
 
 ### Archivos
 
