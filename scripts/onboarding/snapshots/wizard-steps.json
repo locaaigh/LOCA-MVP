@@ -104,6 +104,11 @@
         "critical": false,
         "id": "personPhotos",
         "label": "Al menos una foto tuya"
+      },
+      {
+        "critical": false,
+        "id": "imageConsent",
+        "label": "Autorización para usar tus fotos"
       }
     ],
     "4": [

@@ -1,6 +1,7 @@
 "use client";
 
 import { BrandKitEditor } from "@/components/brand-kit";
+import { ImageConsentCheckbox } from "@/components/image-consent-checkbox";
 import { PhotoUploader } from "@/components/photo-uploader";
 import { Card } from "@/components/ui";
 import { VisualStylePicker } from "@/components/visual-style-picker";
@@ -46,6 +47,8 @@ export function StepBrandKit({ b, set }: { b: Business; set: (p: Partial<Busines
             kind="person"
             ctaLabel="Subir mis fotos"
           />
+          {/* Consentimiento de uso de imagen: sin esto, el pipeline genera sin rostro aunque haya fotos. */}
+          <ImageConsentCheckbox value={b.imageConsent} onChange={(imageConsent) => set({ imageConsent })} />
         </Card>
       )}
     </div>
