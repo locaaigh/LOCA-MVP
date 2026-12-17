@@ -13,3 +13,4 @@ tsconfig.tsbuildinfo
 # Config local de Claude Code — settings*.json puede contener secretos
 # quemados en el historial de comandos permitidos (allowlist). No versionar.
 .claude/
+.verify-out/
