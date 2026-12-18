@@ -7,6 +7,7 @@ const TABS = [
   { href: "/admin/onboarding-fields", label: "Campos del onboarding" },
   { href: "/admin/ai-analysis", label: "Análisis de IA" },
   { href: "/admin/image-generations", label: "Generación de imágenes" },
+  { href: "/admin/text-policy", label: "Política de texto" },
 ];
 
 export function AdminTabs() {

@@ -30,6 +30,35 @@ export const PIECE_PURPOSES: PiecePurpose[] = [
   "equipo",
 ];
 
+// ── Política de texto sobre la imagen (image/text-policy.ts) ──
+/** Modo por propósito: siempre / nunca / según tenga o no fotos de producto. */
+export type TextPolicyMode = "always" | "never" | "by_business";
+
+export type TextDecisionRule =
+  | "story"
+  | "purpose_always"
+  | "purpose_never"
+  | "business_no_product_photos"
+  | "business_has_product_photos";
+
+/**
+ * Por qué esta pieza lleva (o no) texto sobre la imagen. Se decide en el
+ * calendario, la respeta el agente de contenido y se copia al registro de
+ * generación para que el admin lo vea aunque la política cambie después.
+ */
+export interface TextDecision {
+  needsText: boolean;
+  rule: TextDecisionRule;
+  /** Modo de la política que aplicó (no aplica a stories). */
+  mode?: TextPolicyMode;
+  /** De dónde salió el modo: override del admin, default de código, o regla fija. */
+  source: "admin" | "default" | "fixed";
+  /** Motivo legible, en castellano. */
+  reason: string;
+  /** De dónde salió el titular: el modelo lo escribió, se derivó del hook, o no lleva. */
+  headlineSource?: "model" | "hook" | "none";
+}
+
 /** Las 8 familias del catálogo (7 de imagen + el sistema tipográfico). */
 export type ImageFamilyId =
   | "fotografia"
@@ -147,6 +176,8 @@ export interface GenerationMeta {
   warnings?: string[];
   /** Eventos de producto para que la ruta los registre (format_blocked, story_interactive_blocked, qa_failed…). */
   events: GenerationEvent[];
+  /** Por qué la pieza llevó (o no) texto. Copia de content.textDecision al momento de generar. */
+  textDecision?: TextDecision;
 }
 
 export interface GenerationEvent {

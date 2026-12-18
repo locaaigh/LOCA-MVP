@@ -9,6 +9,7 @@ import type { OverlaySpec, PiecePurpose } from "../types";
 import { imageFormatFor } from "../image/formats";
 import { resolvePieceStyle } from "../image/style-resolver";
 import { inferPurpose } from "../image/pipeline";
+import { decideText, resolveTextPolicy } from "../image/text-policy";
 import { withTextAgent } from "./_shared";
 
 export interface ContentAgentInput {
@@ -58,17 +59,29 @@ export const contentAgent: Agent<ContentAgentInput, ContentItem> = {
       calendarItem.purpose ?? inferPurpose({ ...calendarItem, title: calendarItem.topic }, business.productsServices.some((p) => (p.photos?.length ?? 0) > 0));
     const isStory = calendarItem.format === "story";
     const imageFormat = imageFormatFor(calendarItem.channel, calendarItem.format);
+    // Decisión de texto: viene del calendario; si es un ítem viejo (sin decisión), se toma acá con la misma política.
+    const baseDecision = calendarItem.textDecision ?? decideText(business, purpose, calendarItem.format, await resolveTextPolicy());
+    const briefItem: CalendarItem = { ...calendarItem, purpose, needsTextOverlay: baseDecision.needsText, textDecision: baseDecision };
 
     const result = await withTextAgent(
       "content",
-      () => ({ ...fb, ...baseImage, purpose, imageFormat, isMock: true }),
+      () => ({ ...fb, ...baseImage, purpose, imageFormat, isMock: true, textDecision: { ...baseDecision, headlineSource: "none" as const } }),
       async (chatJson) => {
-        const j = await chatJson(SYSTEM_EVA, contentBriefPrompt(calendarItem, { previousHooks }), {
+        const j = await chatJson(SYSTEM_EVA, contentBriefPrompt(briefItem, { previousHooks }), {
           cachePrefix: stableContext(business, strategy),
           schema: contentOutputSchema,
         });
         const visualConcept = asString(j.visualConcept, calendarItem.visualConcept || fb.visualConcept);
-        const overlay = overlayFrom(j.overlay, business, purpose, isStory);
+        const hook = asString(j.hook, fb.hook);
+        // La política manda sobre el modelo: si pide texto y el modelo no dio titular, se deriva del hook;
+        // si no pide texto, se descarta cualquier overlay que haya devuelto.
+        let overlay = baseDecision.needsText ? overlayFrom(j.overlay, business, purpose, isStory) : undefined;
+        let headlineSource: NonNullable<ContentItem["textDecision"]>["headlineSource"] = overlay ? "model" : "none";
+        if (baseDecision.needsText && !overlay && hook.trim()) {
+          overlay = overlayFrom({ headline: hook.trim().slice(0, 70) }, business, purpose, isStory);
+          headlineSource = "hook";
+        }
+        const textDecision = { ...baseDecision, headlineSource };
         let item: ContentItem = {
           ...fb,
           ...baseImage,
@@ -76,7 +89,7 @@ export const contentAgent: Agent<ContentAgentInput, ContentItem> = {
           imageFormat,
           title: asString(j.title, fb.title),
           caption: asString(j.caption, fb.caption),
-          hook: asString(j.hook, fb.hook),
+          hook,
           body: asString(j.body, ""),
           cta: asString(j.cta, fb.cta),
           hashtags: [],
@@ -86,6 +99,7 @@ export const contentAgent: Agent<ContentAgentInput, ContentItem> = {
           designTextOverlay: overlay?.headline ?? asString(j.designTextOverlay, ""),
           assetNotes: asString(j.assetNotes, fb.assetNotes),
           overlay,
+          textDecision,
           videoScript: undefined,
           photoBrief: normalizePhoto(j.photoBrief) || fb.photoBrief,
           isMock: false,

@@ -84,7 +84,13 @@ function PieceCard({ p, onOpen }: { p: PieceSummary; onOpen: () => void }) {
           <PiecePill
             ok={overlayState}
             label={!p.overlayExpected ? "sin texto" : p.overlayApplied ? "texto OK" : "TEXTO FALTA"}
-            title={!p.overlayExpected ? "La pieza no lleva texto encima" : p.overlayApplied ? "Overlay compuesto" : "La pieza lleva texto pero no se compuso"}
+            title={[
+              !p.overlayExpected ? "La pieza no lleva texto encima" : p.overlayApplied ? "Overlay compuesto" : "La pieza lleva texto pero no se compuso",
+              p.textReason ? `Motivo: ${p.textReason}` : "Sin registro de política (pieza anterior a la política de texto)",
+              p.headlineSource === "hook" ? "Titular derivado del hook (el modelo no lo devolvió)" : null,
+            ]
+              .filter(Boolean)
+              .join("\n")}
           />
           <PiecePill ok={p.qaPassed} label={p.qaPassed === null ? "sin QA" : p.qaPassed ? "QA ok" : `QA ✗ ${p.qaIssues}`} />
           {p.warnings > 0 && <PiecePill ok={false} label={`${p.warnings} aviso${p.warnings === 1 ? "" : "s"}`} />}
@@ -194,6 +200,22 @@ function PieceDetailView({ p }: { p: PieceDetail }) {
           {p.imageError && <div className="text-red-600 dark:text-red-300">error: {p.imageError}</div>}
         </div>
       </div>
+
+      <Block title="¿Lleva texto? (política de texto)">
+        {g.textDecision ?? p.textReason ? (
+          <div className="rounded-xl border border-border bg-surface-subtle p-3 text-xs text-foreground-soft">
+            <div>
+              <b>{(g.textDecision?.needsText ?? p.overlayExpected) ? "Sí, lleva titular." : "No, sale sin texto."}</b>{" "}
+              Regla: <span className="font-mono">{g.textDecision?.rule ?? p.textRule}</span>
+              {g.textDecision?.source ? ` · origen: ${g.textDecision.source === "admin" ? "override del admin" : g.textDecision.source === "fixed" ? "regla fija" : "default de código"}` : ""}
+              {g.textDecision?.headlineSource === "hook" ? " · titular derivado del hook" : g.textDecision?.headlineSource === "model" ? " · titular escrito por el modelo" : ""}
+            </div>
+            <div className="mt-1">{g.textDecision?.reason ?? p.textReason}</div>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">Sin registro: la pieza se generó antes de la política de texto.</p>
+        )}
+      </Block>
 
       {g.warnings && g.warnings.length > 0 && (
         <Block title="Avisos">

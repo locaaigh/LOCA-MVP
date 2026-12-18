@@ -7,6 +7,7 @@ import { calendarOutputSchema } from "../shared/schemas";
 import { gateFormat } from "../shared/validators";
 import type { Agent, AgentResult } from "../shared/result";
 import type { PiecePurpose } from "../types";
+import { decideText, describeTextPolicyForPrompt, resolveTextPolicy } from "../image/text-policy";
 import { withTextAgent } from "./_shared";
 
 export interface CalendarAgentInput {
@@ -25,13 +26,23 @@ export const calendarAgent: Agent<CalendarAgentInput, CalendarItem[]> = {
   id: "calendar",
 
   async run({ business, strategy, count, feedback }): Promise<AgentResult<CalendarItem[]>> {
-    const fallback = mockCalendar(business, strategy, count).map((c) => ({ ...c, format: gateFormat(c.format).format }));
+    // Política de texto: se resuelve una vez por calendario (defaults + overrides del admin).
+    const textPolicy = await resolveTextPolicy();
+    const withText = <T extends { purpose?: PiecePurpose; format: CalendarItem["format"] }>(c: T) => {
+      const textDecision = decideText(business, c.purpose ?? "marca", c.format, textPolicy);
+      return { ...c, needsTextOverlay: textDecision.needsText, textDecision };
+    };
+    const fallback = mockCalendar(business, strategy, count).map((c) => withText({ ...c, format: gateFormat(c.format).format }));
     const blocked: string[] = [];
     const result = await withTextAgent(
       "calendar",
       () => fallback,
       async (chatJson) => {
-        const j = await chatJson(SYSTEM_EVA, calendarPrompt(business, strategy, count, feedback), { schema: calendarOutputSchema });
+        const j = await chatJson(
+          SYSTEM_EVA,
+          calendarPrompt(business, strategy, count, feedback, describeTextPolicyForPrompt(business, textPolicy)),
+          { schema: calendarOutputSchema }
+        );
         const today = new Date();
         const seenHooks = new Set<string>();
         return j.items.slice(0, count).map((o, i) => {
@@ -45,6 +56,8 @@ export const calendarAgent: Agent<CalendarAgentInput, CalendarItem[]> = {
           const hookIdea = hookKey && seenHooks.has(hookKey) ? "" : asString(o.hookIdea);
           if (hookKey) seenHooks.add(hookKey);
           const purpose = o.purpose as PiecePurpose;
+          // El código decide si lleva texto (política), no el modelo: lo que devolvió en needsTextOverlay se ignora.
+          const textDecision = decideText(business, purpose, gated.format, textPolicy);
           return {
             id: uid("cal"),
             businessId: business.id,
@@ -60,7 +73,8 @@ export const calendarAgent: Agent<CalendarAgentInput, CalendarItem[]> = {
             angle: asString(o.angle),
             hookIdea,
             visualConcept: asString(o.visualConcept),
-            needsTextOverlay: o.needsTextOverlay || ["educativo", "promo", "testimonio", "fecha_especial"].includes(purpose),
+            needsTextOverlay: textDecision.needsText,
+            textDecision,
             status: "generado" as const,
             createdAt: nowIso(),
             updatedAt: nowIso(),
