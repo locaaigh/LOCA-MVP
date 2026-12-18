@@ -117,7 +117,7 @@ export default function TextPolicyAdminPage() {
       </Card>
 
       {rows && (
-        <Card className="space-y-2 border-loca-200 bg-loca-50/40 p-4 text-sm dark:border-loca-900 dark:bg-loca-950/30">
+        <Card className="space-y-2 border-accent-subtle-ring bg-accent-subtle-bg p-4 text-sm">
           <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Con la política actual (se recalcula al cambiar un selector)</p>
           {[
             { title: "Un negocio de SERVICIOS o un profesional (sin fotos de producto)", ...summary(false) },
@@ -172,7 +172,7 @@ export default function TextPolicyAdminPage() {
                 disabled={saving !== null}
                 onChange={(e) => void patch(r.purpose, { mode: e.target.value })}
                 className={`rounded-xl border px-3 py-1.5 text-sm font-semibold text-foreground disabled:opacity-50 ${
-                  r.overridden ? "border-loca-400 bg-loca-50 dark:bg-loca-950/40" : "border-border bg-background"
+                  r.overridden ? "border-accent-subtle-ring bg-accent-subtle-bg" : "border-border bg-background"
                 }`}
                 title={modes.find((m) => m.id === r.mode)?.help}
               >
