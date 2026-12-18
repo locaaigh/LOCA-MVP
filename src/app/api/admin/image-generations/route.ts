@@ -59,6 +59,10 @@ export interface PieceSummary {
   attemptOutcomes: string[];
   overlayExpected: boolean;
   overlayApplied: boolean;
+  /** Por qué llevó (o no) texto: regla + motivo (política de texto). */
+  textRule: string | null;
+  textReason: string | null;
+  headlineSource: string | null;
   qaPassed: boolean | null;
   qaIssues: number;
   isMock: boolean;
@@ -115,6 +119,9 @@ function summarize(row: Row): PieceSummary | null {
     attemptOutcomes: (g.attempts ?? []).map((a) => a.outcome),
     overlayExpected: !!d.overlay,
     overlayApplied: !!g.overlayApplied,
+    textRule: (g.textDecision ?? d.textDecision)?.rule ?? null,
+    textReason: (g.textDecision ?? d.textDecision)?.reason ?? null,
+    headlineSource: (g.textDecision ?? d.textDecision)?.headlineSource ?? null,
     qaPassed: g.qa ? !!g.qa.passed : null,
     qaIssues: g.qa?.issues?.length ?? 0,
     isMock: !!g.isMock,

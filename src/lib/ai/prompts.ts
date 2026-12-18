@@ -38,11 +38,11 @@ REGLAS DE FORMATO:
 const PURPOSE_HELP: Record<PiecePurpose, string> = {
   venta: "muestra el producto/servicio para vender (imagen protagonista, copy que invita a comprar o consultar)",
   producto: "presenta un producto/servicio puntual y sus detalles",
-  educativo: "enseña algo útil: tips, cómo se usa, errores comunes, mitos (va con texto sobre la imagen)",
-  promo: "oferta, descuento, lanzamiento o combo, con condiciones claras (va con texto sobre la imagen)",
-  testimonio: "prueba social: lo que dicen clientes, resultados, reseñas (va con texto sobre la imagen)",
+  educativo: "enseña algo útil: tips, cómo se usa, errores comunes, mitos",
+  promo: "oferta, descuento, lanzamiento o combo, con condiciones claras",
+  testimonio: "prueba social: lo que dicen clientes, resultados, reseñas",
   marca: "identidad, valores, por qué existe el negocio",
-  fecha_especial: "efeméride o fecha del calendario del negocio, con titular corto sobre la imagen",
+  fecha_especial: "efeméride o fecha del calendario del negocio",
   detras_de_escena: "cómo se hace, el proceso, el lugar, el día a día",
   equipo: "las personas del negocio (si es un profesional independiente y no hay foto suya, sin rostros)",
 };
@@ -149,7 +149,7 @@ Devolvé EXACTAMENTE este JSON:
 }`;
 }
 
-export function calendarPrompt(b: Business, s: Strategy, count: number, feedback?: string): string {
+export function calendarPrompt(b: Business, s: Strategy, count: number, feedback?: string, textPolicyBlock?: string): string {
   const purposes = PIECE_PURPOSES.map((p) => `  - ${p}: ${PURPOSE_HELP[p]}`).join("\n");
   const mix = s.contentMix?.length ? s.contentMix.map((m) => `${m.type} ${m.percentage}%`).join(", ") : "(sin mix definido)";
   return `${businessContext(b)}${brandContext(b)}
@@ -172,7 +172,7 @@ ${purposes}
 - Repartí los propósitos según el mix. Si no hay mix: ~40% venta/producto, ~25% educativo, ~15% promo, ~10% marca o detrás de escena, ~10% testimonio o fecha especial. Si el negocio tiene fechas especiales dentro del mes, incluilas con propósito fecha_especial.
 - NINGUNA pieza repite ángulo ni idea de hook con otra. Variá pilares, productos y escenas.
 - "visualConcept" en inglés, 1 a 3 frases, sin texto dentro de la imagen, pensado para el estilo visual de la marca.
-- "needsTextOverlay" = true para educativo, promo, testimonio y fecha_especial (la app compone el texto sobre la imagen).
+${textPolicyBlock ?? '- "needsTextOverlay" = true para educativo, promo, testimonio y fecha_especial (la app compone el texto sobre la imagen).'}
 
 Devolvé EXACTAMENTE este JSON:
 {
@@ -228,7 +228,9 @@ const OVERLAY_JSON = `"overlay": {            // texto que la app compone SOBRE 
 /** Parte variable del prompt de contenido (la pieza puntual). Va después del cachePrefix. */
 export function contentBriefPrompt(item: CalendarItem, opts?: { previousHooks?: string[] }): string {
   const purpose = item.purpose ?? "marca";
-  const needsOverlay = item.needsTextOverlay ?? ["educativo", "promo", "testimonio", "fecha_especial"].includes(purpose);
+  // La decisión la toma la política (text-policy.ts) y viaja en el ítem; el fallback es para calendarios viejos.
+  const needsOverlay =
+    item.textDecision?.needsText ?? item.needsTextOverlay ?? ["educativo", "promo", "testimonio", "fecha_especial"].includes(purpose);
   const isStory = item.format === "story";
   const prev = opts?.previousHooks?.filter(Boolean).slice(-12) ?? [];
   return `

@@ -245,6 +245,7 @@ export async function generatePieceImage(input: ImagePipelineInput): Promise<Ima
     isMock: false,
     createdAt: new Date().toISOString(),
     events,
+    textDecision: content.textDecision,
   });
 
   // 6. Ruteo + intentos

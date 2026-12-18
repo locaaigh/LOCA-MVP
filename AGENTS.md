@@ -193,6 +193,15 @@ La “memoria” del sistema es el objeto `Business` y los artefactos persistido
 
 ---
 
+## Política de texto sobre las imágenes (`image/text-policy.ts`)
+
+Decide si una pieza lleva un **titular compuesto por código** (overlay) o sale sin texto. Un solo lugar; antes estaba repartida entre el prompt del calendario, `calendarAgent` y `contentAgent`, sin mirar el tipo de negocio.
+
+- **Modos por propósito**: `always` · `never` · `by_business` (con texto si el negocio NO tiene fotos de producto). Stories: siempre con texto (regla fija).
+- **Defaults** en `DEFAULT_TEXT_POLICY`; **overrides** del admin en la tabla `image_text_policy` (migración 0014), editables en `/admin/text-policy`, caché 60 s.
+- **Dónde se aplica**: `calendarAgent` resuelve la política una vez, decide por ítem (`decideText`) y le describe la política resuelta al modelo; el código ignora el `needsTextOverlay` que devuelva el modelo. `contentAgent` respeta la decisión: si pide texto y el modelo no dio titular, lo deriva del hook (`headlineSource: "hook"`); si no pide texto, descarta cualquier overlay.
+- **Trazabilidad**: la decisión (`TextDecision`: regla, modo, origen, motivo, origen del titular) viaja en `CalendarItem.textDecision` → `ContentItem.textDecision` → `GenerationMeta.textDecision`, y se ve en `/admin/image-generations`.
+
 ## Infraestructura común
 
 | Pieza | Rol |

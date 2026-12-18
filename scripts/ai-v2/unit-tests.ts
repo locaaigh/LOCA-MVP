@@ -10,6 +10,7 @@ import { routeFor, DEFAULT_ROUTES } from "../../src/lib/ai/image/routing";
 import { getAgentConfig } from "../../src/lib/ai/models";
 import { estimateImageCostUsd, estimateTextCostUsd } from "../../src/lib/ai/pricing";
 import { contentOutputSchema, calendarOutputSchema } from "../../src/lib/ai/shared/schemas";
+import { decideText, describeTextPolicyForPrompt, DEFAULT_TEXT_POLICY, hasProductPhotos } from "../../src/lib/ai/image/text-policy";
 import type { Business } from "../../src/lib/types";
 
 let passed = 0;
@@ -23,6 +24,50 @@ function test(name: string, fn: () => void) {
     process.exitCode = 1;
   }
 }
+
+// ── text-policy ──
+const svcBiz = { productsServices: [{ type: "servicio", photos: [] }] } as unknown as Business;
+const prodBiz = { productsServices: [{ type: "producto", photos: [{ id: "p1" }] }] } as unknown as Business;
+test("text-policy: servicio sin fotos → venta/producto/marca CON texto (by_business)", () => {
+  assert.equal(hasProductPhotos(svcBiz), false);
+  for (const p of ["venta", "producto", "marca"] as const) {
+    const d = decideText(svcBiz, p, "post_estatico");
+    assert.equal(d.needsText, true, p);
+    assert.equal(d.rule, "business_no_product_photos");
+    assert.equal(d.source, "default");
+    assert.match(d.reason, /No tiene fotos de producto/);
+  }
+});
+test("text-policy: negocio con fotos de producto → venta/producto/marca SIN texto", () => {
+  assert.equal(hasProductPhotos(prodBiz), true);
+  const d = decideText(prodBiz, "venta", "post_estatico");
+  assert.equal(d.needsText, false);
+  assert.equal(d.rule, "business_has_product_photos");
+});
+test("text-policy: educativo/promo/testimonio/fecha_especial siempre; equipo/detrás nunca", () => {
+  for (const p of ["educativo", "promo", "testimonio", "fecha_especial"] as const) assert.equal(decideText(prodBiz, p, "post_estatico").rule, "purpose_always");
+  for (const p of ["equipo", "detras_de_escena"] as const) assert.equal(decideText(svcBiz, p, "post_estatico").rule, "purpose_never");
+});
+test("text-policy: story siempre con texto, aunque el propósito diga nunca", () => {
+  const d = decideText(svcBiz, "equipo", "story");
+  assert.equal(d.needsText, true);
+  assert.equal(d.rule, "story");
+  assert.equal(d.source, "fixed");
+});
+test("text-policy: override del admin manda y queda registrado como origen", () => {
+  const resolved = { policy: { ...DEFAULT_TEXT_POLICY, educativo: "never" as const }, overridden: new Set(["educativo" as const]) };
+  const d = decideText(svcBiz, "educativo", "post_estatico", resolved);
+  assert.equal(d.needsText, false);
+  assert.equal(d.source, "admin");
+  assert.match(d.reason, /Política del admin/);
+});
+test("text-policy: el bloque del prompt lista los 9 propósitos resueltos para el negocio", () => {
+  const block = describeTextPolicyForPrompt(svcBiz, { policy: DEFAULT_TEXT_POLICY, overridden: new Set() });
+  assert.match(block, /NO tiene fotos de producto/);
+  assert.match(block, /- venta: CON texto/);
+  assert.match(block, /- equipo: SIN texto/);
+  assert.equal((block.match(/^\s+- /gm) || []).length, 10); // 9 propósitos + stories
+});
 
 // ── formats ──
 test("feed IG/FB → 4:5 1080x1350", () => {

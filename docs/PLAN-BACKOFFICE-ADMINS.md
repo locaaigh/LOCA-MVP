@@ -158,6 +158,8 @@ create policy field_config_admin_write on public.onboarding_field_config
 | `/admin/onboarding-fields` | — | admin (layout server) | UI |
 | `/api/admin/image-generations` | GET | admin | Corridas de generación de imágenes (agrupadas por negocio + cercanía temporal, más reciente primero). `?id=` detalle de una pieza (prompt final, modelo, intentos, QA, overlay); `?run=` export completo de la corrida |
 | `/admin/image-generations` | — | admin (layout server) | UI: lista de corridas → piezas → detalle; botón JSON por corrida |
+| `/api/admin/text-policy` | GET / PATCH | admin + RLS | Política de texto sobre imágenes por propósito: defaults de código + overrides en `image_text_policy` (migración 0014). `{ purpose, mode }` o `{ purpose, reset }` |
+| `/admin/text-policy` | — | admin (layout server) | UI: un selector por propósito (siempre / nunca / según el negocio), restaurar default, auditoría |
 
 ### Archivos
 

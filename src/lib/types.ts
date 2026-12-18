@@ -10,6 +10,7 @@ import type {
   ContentVersion,
   GenerationMeta,
   ImageConsent,
+  TextDecision,
   OverlaySpec,
   PiecePurpose,
 } from "./ai/types";
@@ -290,6 +291,8 @@ export interface CalendarItem {
   hookIdea?: string;
   visualConcept?: string;
   needsTextOverlay?: boolean;
+  /** Decisión de texto (política): regla + motivo. needsTextOverlay es su resumen. */
+  textDecision?: TextDecision;
   status: CalendarStatus;
   createdAt: string;
   updatedAt: string;
@@ -414,6 +417,8 @@ export interface ContentItem {
   purpose?: PiecePurpose;
   // Texto compuesto por código sobre la imagen (si la pieza lleva texto).
   overlay?: OverlaySpec;
+  // Por qué lleva (o no) texto: regla de la política + motivo. Ver image/text-policy.ts.
+  textDecision?: TextDecision;
   // Prompt final, modelo que la produjo, QA, costo e intentos.
   generation?: GenerationMeta;
   // Versiones anteriores (V1, V2…) al aplicar feedback o regenerar.
