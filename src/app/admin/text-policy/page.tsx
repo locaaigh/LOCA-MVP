@@ -67,6 +67,20 @@ export default function TextPolicyAdminPage() {
 
   const modeLabel = (id: string) => modes.find((m) => m.id === id)?.label ?? id;
 
+  // Efecto de un modo para cada tipo de negocio (misma regla que decideText).
+  const withText = (mode: string, hasProductPhotos: boolean) => mode === "always" || (mode === "by_business" && !hasProductPhotos);
+  const effectLine = (mode: string) =>
+    mode === "always"
+      ? "Todos los negocios: CON texto"
+      : mode === "never"
+        ? "Todos los negocios: SIN texto"
+        : "Servicios y profesionales: CON texto · Negocios con fotos de producto: SIN texto";
+  const summary = (hasProductPhotos: boolean) => {
+    const yes = (rows ?? []).filter((r) => withText(r.mode, hasProductPhotos)).map((r) => r.label.toLowerCase());
+    const no = (rows ?? []).filter((r) => !withText(r.mode, hasProductPhotos)).map((r) => r.label.toLowerCase());
+    return { yes, no };
+  };
+
   return (
     <div className="space-y-6">
       {node}
@@ -102,6 +116,22 @@ export default function TextPolicyAdminPage() {
         </table>
       </Card>
 
+      {rows && (
+        <Card className="space-y-2 border-loca-200 bg-loca-50/40 p-4 text-sm dark:border-loca-900 dark:bg-loca-950/30">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Con la política actual (se recalcula al cambiar un selector)</p>
+          {[
+            { title: "Un negocio de SERVICIOS o un profesional (sin fotos de producto)", ...summary(false) },
+            { title: "Un negocio con FOTOS DE PRODUCTO", ...summary(true) },
+          ].map((s) => (
+            <p key={s.title} className="text-foreground-soft">
+              <strong className="text-foreground">{s.title}</strong> sale con texto en:{" "}
+              <span className="font-semibold">{s.yes.length ? s.yes.join(", ") : "ninguno"}</span>. Sin texto en:{" "}
+              <span className="font-semibold">{s.no.length ? s.no.join(", ") : "ninguno"}</span>. Stories: siempre con texto.
+            </p>
+          ))}
+        </Card>
+      )}
+
       {!rows ? (
         <Card className="py-12 text-center text-sm text-muted-foreground">Cargando…</Card>
       ) : (
@@ -129,6 +159,7 @@ export default function TextPolicyAdminPage() {
                     </button>
                   )}
                 </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">{effectLine(r.mode)}</p>
                 <p className="mt-0.5 text-[11px] text-faint">
                   Default: {modeLabel(r.defaultMode)}
                   {r.overridden && r.updatedByEmail
