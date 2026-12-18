@@ -25,13 +25,13 @@ export const TEXT_POLICY_MODES: TextPolicyMode[] = ["always", "never", "by_busin
 export const TEXT_POLICY_MODE_LABELS: Record<TextPolicyMode, string> = {
   always: "Siempre con texto",
   never: "Nunca con texto",
-  by_business: "Según el negocio",
+  by_business: "Con texto si no hay fotos de producto",
 };
 
 export const TEXT_POLICY_MODE_HELP: Record<TextPolicyMode, string> = {
   always: "La imagen siempre lleva un titular compuesto por código.",
   never: "La imagen sale sin texto; el mensaje va en el caption.",
-  by_business: "Con texto si el negocio no tiene fotos de producto (servicios, profesionales); sin texto si las tiene.",
+  by_business: "Servicios y profesionales (sin fotos de producto): con texto. Negocios con fotos de producto: sin texto, la imagen es el producto.",
 };
 
 /** Defaults de código. Cambiarlos acá cambia el comportamiento para todos los negocios sin override. */
