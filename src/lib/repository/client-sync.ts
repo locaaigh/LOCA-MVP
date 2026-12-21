@@ -95,6 +95,24 @@ export async function syncRepositoryToServer(opts?: SyncOptions): Promise<void> 
   }
 }
 
+/**
+ * Trae el snapshot del servidor y lo mezcla en el store (gana el más reciente
+ * por updatedAt). Sirve para ver cambios hechos por el servidor sin recargar,
+ * p. ej. piezas publicadas por el cron de programadas.
+ */
+export async function refreshFromServer(): Promise<void> {
+  const s = useStore.getState();
+  if (!hasSupabaseClientConfig() || s.user?.isDemo || isLocalOnlyUser(s.user)) return;
+  try {
+    const res = await fetch("/api/snapshot", { headers: locaUserHeaders() });
+    if (!res.ok) return;
+    const snap = await res.json();
+    useStore.getState().hydrateFromServer(snap);
+  } catch {
+    /* sin conexión: seguimos con los datos locales */
+  }
+}
+
 export function locaUserHeaders(business?: Business): Record<string, string> {
   const s = useStore.getState();
   const userId =

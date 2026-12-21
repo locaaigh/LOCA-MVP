@@ -39,4 +39,13 @@ export interface DataRepository {
   deleteBusiness(userId: string, businessId: string): Promise<void>;
   /** Borrado explícito de una pieza de contenido. */
   deleteContent(userId: string, contentId: string): Promise<void>;
+  /**
+   * Candidatas a publicación programada, de TODOS los usuarios: piezas en
+   * status "aprobado" con fecha programada ≤ `dateUpTo` (yyyy-mm-dd) y sin
+   * publicación registrada. El filtro fino (hora local, margen) lo hace el cron.
+   */
+  listApprovedForAutoPublish(opts: {
+    dateUpTo: string;
+    limit: number;
+  }): Promise<Array<{ userId: string; content: ContentItem }>>;
 }

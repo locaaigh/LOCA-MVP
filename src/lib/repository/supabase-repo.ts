@@ -126,6 +126,13 @@ export const supabaseRepository: DataRepository = {
         updated_at: now,
       }));
     const contentRows = [...new Map(rawContentRows.map((r) => [r.id, r])).values()];
+    // La publicación real la escribe el servidor (botón o cron). Un cliente
+    // con estado viejo (otra pestaña, localStorage) no debe "despublicar":
+    // si la fila ya tiene publishedAt y el snapshot no lo trae, se conservan
+    // los campos de publicación y el status.
+    if (contentRows.length) {
+      await preservePublishedFields(client, userId, contentRows);
+    }
     if (contentRows.length) {
       const { error } = await client
         .from("contents")
@@ -324,6 +331,23 @@ export const supabaseRepository: DataRepository = {
     if (error) throw new Error(`Guardar generación: ${error.message}`);
   },
 
+  async listApprovedForAutoPublish({ dateUpTo, limit }) {
+    // Filtro grueso en SQL sobre el jsonb; el fino (hora local, margen) va en el cron.
+    const { data, error } = await db()
+      .from("contents")
+      .select(`user_id, ${CONTENT_SELECT}`)
+      .eq("data->>status", "aprobado")
+      .lte("data->>scheduledDate", dateUpTo)
+      .is("data->>publishedAt", null)
+      .order("data->>scheduledDate", { ascending: true })
+      .limit(limit);
+    if (error) throw new Error(`Listar programadas: ${error.message}`);
+    return (data ?? []).map((row) => {
+      const r = row as unknown as ContentRow & { user_id: string };
+      return { userId: r.user_id, content: mergeContentRow(r) };
+    });
+  },
+
   async getSnapshot(userId) {
     const client = db();
     const [biz, strat, cal, cont] = await Promise.all([
@@ -354,6 +378,43 @@ export const supabaseRepository: DataRepository = {
     };
   },
 };
+
+const PUBLISH_FIELDS = [
+  "publishedAt",
+  "publishedPlatform",
+  "publishedUrl",
+  "publishedMediaId",
+  "publishAttemptedAt",
+  "publishError",
+  "publishResults",
+] as const;
+
+/** Mantiene en las filas entrantes los campos de publicación que ya tiene el servidor. */
+async function preservePublishedFields(
+  client: SupabaseClient,
+  userId: string,
+  rows: Array<{ id: string; business_id: string; data: ContentItem }>
+) {
+  const businessIds = [...new Set(rows.map((r) => r.business_id))];
+  const { data } = await client
+    .from("contents")
+    .select("id, data")
+    .eq("user_id", userId)
+    .in("business_id", businessIds)
+    .not("data->>publishedAt", "is", null);
+  if (!data?.length) return;
+  const existing = new Map(data.map((r) => [r.id as string, r.data as ContentItem]));
+  for (const row of rows) {
+    const server = existing.get(row.id);
+    if (!server || row.data.publishedAt) continue;
+    const merged: ContentItem = { ...row.data };
+    for (const f of PUBLISH_FIELDS) {
+      if (server[f] !== undefined) (merged as unknown as Record<string, unknown>)[f] = server[f];
+    }
+    if (server.status === "published" || server.status === "publicado_manualmente") merged.status = server.status;
+    row.data = merged;
+  }
+}
 
 async function deleteMissingInBusiness(
   client: SupabaseClient,

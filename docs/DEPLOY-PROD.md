@@ -56,7 +56,7 @@ Google Ads (cuenta propia de LOCA, verificación con la LLC — creada 2026-08-0
 | `META_OAUTH_REDIRECT_URI` | **debe apuntar al subdominio de la plataforma**: `https://app.heyloca.ai/api/integrations/meta/callback`. Si se deja vacío se deriva del origin del request (funciona, pero queda dependiendo de por qué host entró el usuario). Tiene que coincidir **exacto** con lo registrado en Meta Console. |
 | `META_TOKEN_ENCRYPTION_KEY` | 32 bytes base64 (`openssl rand -base64 32`). Cifra los tokens. **No rotar sin migrar** o se pierden las conexiones. |
 | `META_SCOPES` | opcional, para pisar scopes |
-| `CRON_SECRET` | protege el cron de refresh de tokens (`openssl rand -hex 32`) |
+| `CRON_SECRET` | protege los crons (refresh de tokens y publicación programada). `openssl rand -hex 32`. **Obligatoria**: sin ella `/api/cron/publish-scheduled` responde 503 y no publica nada. |
 
 ### Analytics (PostHog)
 | Var | Nota |
@@ -90,9 +90,34 @@ Plan completo de medición: `docs/ANALYTICS-PLAN.md`. Migración requerida: `000
   tampoco. No hay ventana en la que ambas versiones funcionen.
 - Storage: bucket de imágenes con **URLs públicas** (necesario para publicar en Instagram, que rechaza data URLs).
 
-## 4. Crons (Vercel)
-- `vercel.json` define el cron `/api/cron/meta/refresh-tokens` (6 AM diario). Requiere `CRON_SECRET`.
-- ⚠️ **Pendiente para auto-publicación programada**: hoy NO hay cron que publique según fecha. Cuando se implemente, requiere **Vercel Pro** (cron por minuto/hora) o un scheduler externo. Sin eso, la publicación es manual (botón "Publicar ahora" o export pack).
+## 4. Schedules (Vercel)
+`vercel.json` usa **Vercel Schedules** (reemplazan a los `crons` legacy; no mezclar los dos
+formatos o la ruta corre dos veces). Vercel manda `Authorization: Bearer $CRON_SECRET` en cada
+llamada; las rutas rechazan cualquier otra cosa.
+
+| Nombre | Ruta | Frecuencia | Qué hace |
+|---|---|---|---|
+| `meta-refresh-tokens` | `/api/cron/meta/refresh-tokens` | `0 6 * * *` | renueva tokens de Meta/IG/LinkedIn que vencen en <14 días |
+| `publish-scheduled` | `/api/cron/publish-scheduled` | `*/15 * * * *` | publica las piezas **aprobadas** cuya fecha y hora ya pasaron |
+
+**Publicación programada** (`src/app/api/cron/publish-scheduled/route.ts`, lógica compartida con
+"Publicar ahora" en `src/lib/publish/publish-content.ts`):
+- Solo piezas en `status: "aprobado"`. Lo pendiente de revisión nunca se publica solo.
+- Fecha y hora (`scheduledDate` + `scheduledTime`) se interpretan en hora local del negocio,
+  inferida del país (`src/lib/publish/schedule.ts`; default Buenos Aires; `business.timezone`
+  IANA opcional la pisa).
+- Margen: si la hora pasó hace más de 6 h no se publica sola (evita publicar en masa piezas
+  viejas al aprobar un lote); queda para "Publicar ahora" o cambiar la fecha.
+- Un intento por pieza: si falla, queda `publishError` en la pieza (alerta + "Reintentar
+  publicación" en la app) y no se reintenta en loop. Máximo 8 piezas por corrida; el resto
+  sale en la siguiente.
+- `GET /api/cron/publish-scheduled?dry=1` (con el Bearer) lista lo que publicaría sin publicar.
+- Plan **Hobby**: Schedules corre como mínimo cada 15 min y con jitter de hasta 15 min →
+  una pieza puede salir hasta ~30 min después de su hora (la app lo avisa en Aprobados).
+  Plan **Pro**: cambiar `schedule` a `* * * * *` (o `*/5`) en `vercel.json` y redeployar;
+  nada más cambia.
+- El sync del cliente (`/api/sync`) conserva los campos de publicación que ya tiene el
+  servidor: una pestaña vieja no "despublica" una pieza que el cron publicó.
 
 ## 5. Meta — checklist antes de usuarios reales
 > A Meta el producto se le presenta como `app.heyloca.ai`, así que las URLs cargadas ahí usan
