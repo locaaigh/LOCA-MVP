@@ -114,8 +114,9 @@ llamada; las rutas rechazan cualquier otra cosa.
 - `GET /api/cron/publish-scheduled?dry=1` (con el Bearer) lista lo que publicaría sin publicar.
 - Plan **Hobby**: Schedules corre como mínimo cada 15 min y con jitter de hasta 15 min →
   una pieza puede salir hasta ~30 min después de su hora (la app lo avisa en Aprobados).
-  Plan **Pro**: cambiar `schedule` a `* * * * *` (o `*/5`) en `vercel.json` y redeployar;
-  nada más cambia.
+  Plan **Pro**: cambiar `schedule` a `* * * * *` en `vercel.json` y poner
+  `AUTO_PUBLISH_MAX_DELAY_MIN = 0` en `src/lib/publish/schedule.ts` (el aviso de demora
+  desaparece). Nada más cambia.
 - El sync del cliente (`/api/sync`) conserva los campos de publicación que ya tiene el
   servidor: una pestaña vieja no "despublica" una pieza que el cron publicó.
 

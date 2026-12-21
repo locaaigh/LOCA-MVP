@@ -16,7 +16,7 @@ import { GenerationProgress } from "@/components/generation-progress";
 import { ProgressTracker, StickyApproveBar, buildFlowSteps } from "@/components/flow";
 import { FORMAT_LABELS, CONTENT_STATUS_LABELS } from "@/lib/constants";
 import { bucketOf, hasPublishError } from "@/lib/content-status";
-import { autoPublishState } from "@/lib/publish/schedule";
+import { AUTO_PUBLISH_MAX_DELAY_MIN, autoPublishState } from "@/lib/publish/schedule";
 import { refreshFromServer } from "@/lib/repository/client-sync";
 import { copyToClipboard, formatDate } from "@/lib/utils";
 import { track } from "@/lib/analytics";
@@ -512,7 +512,7 @@ function Gallery({
   );
 }
 
-/** Aviso de publicación programada (cron cada 15 min en Vercel Hobby → hasta ~30 min de demora). */
+/** Aviso de publicación programada; la demora que muestra sale de AUTO_PUBLISH_MAX_DELAY_MIN. */
 function AutoPublishHint({ c, business, dateOf }: { c: ContentItem; business: Business; dateOf: (c: ContentItem) => string }) {
   const sched = { scheduledDate: c.scheduledDate || dateOf(c), scheduledTime: c.scheduledTime };
   const state = autoPublishState(sched, business);
@@ -522,9 +522,9 @@ function AutoPublishHint({ c, business, dateOf }: { c: ContentItem; business: Bu
   const when = `${d}/${m}/${y?.slice(2)}${sched.scheduledTime ? ` · ${sched.scheduledTime} hs` : ""}`;
   const text =
     state === "pending"
-      ? `Se publica sola el ${when} (puede demorar hasta 30 min).`
+      ? `Se publica sola el ${when}${AUTO_PUBLISH_MAX_DELAY_MIN > 0 ? ` (puede demorar hasta ${AUTO_PUBLISH_MAX_DELAY_MIN} min)` : ""}.`
       : state === "due"
-        ? "Se está publicando sola: en los próximos minutos va a aparecer en Publicados."
+        ? "Se está publicando sola: en breve va a aparecer en Publicados."
         : "La hora programada ya pasó. Publicala con «Publicar ahora» o cambiá la fecha.";
   return (
     <p className="col-span-2 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
