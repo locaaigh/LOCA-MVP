@@ -138,6 +138,19 @@ export const serverMemoryRepository: DataRepository = {
     store.set(userId, { ...snap, contents });
   },
 
+  async listApprovedForAutoPublish({ dateUpTo, limit }) {
+    const out: Array<{ userId: string; content: ContentItem }> = [];
+    for (const [userId, snap] of store) {
+      for (const c of snap.contents as ContentItem[]) {
+        if (c.status !== "aprobado" || c.publishedAt) continue;
+        if (!c.scheduledDate || c.scheduledDate > dateUpTo) continue;
+        out.push({ userId, content: c });
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  },
+
   async getSnapshot(userId) {
     const snap = store.get(userId);
     return {

@@ -192,6 +192,12 @@ export interface Business {
   yearFounded?: string;
   employees?: string;
   country: string;
+  /**
+   * Zona horaria IANA (ej. "America/Argentina/Buenos_Aires") para la
+   * publicación programada. Opcional: si falta se infiere del país
+   * (lib/publish/schedule.ts). No se pide en el onboarding.
+   */
+  timezone?: string;
   state: string;
   city: string;
   shortDescription: string;

@@ -16,9 +16,11 @@ import { GenerationProgress } from "@/components/generation-progress";
 import { ProgressTracker, StickyApproveBar, buildFlowSteps } from "@/components/flow";
 import { FORMAT_LABELS, CONTENT_STATUS_LABELS } from "@/lib/constants";
 import { bucketOf, hasPublishError } from "@/lib/content-status";
+import { AUTO_PUBLISH_MAX_DELAY_MIN, autoPublishState } from "@/lib/publish/schedule";
+import { refreshFromServer } from "@/lib/repository/client-sync";
 import { copyToClipboard, formatDate } from "@/lib/utils";
 import { track } from "@/lib/analytics";
-import { CheckCheck, Copy, Eye, FileText, Library, Lock, Play, Sparkles, Unlock, CheckCircle2, Send, AlertTriangle, ExternalLink, Download } from "lucide-react";
+import { CalendarClock, CheckCheck, Copy, Eye, FileText, Library, Lock, Play, Sparkles, Unlock, CheckCircle2, Send, AlertTriangle, ExternalLink, Download } from "lucide-react";
 import type { Business, ContentItem } from "@/lib/types";
 
 const STATUS_TONE: Record<string, any> = {
@@ -210,6 +212,17 @@ export default function ContentStudioPage() {
     setReopenId(null);
   }
 
+  // El cron de programadas publica del lado del servidor: refrescar al entrar
+  // y al volver a la pestaña para ver "Publicado" sin recargar.
+  useEffect(() => {
+    refreshFromServer();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refreshFromServer();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   useEffect(() => {
     if (!business || autoTriggered.current || !strategyApproved) return;
     if (params.get("generate") !== "1") return;
@@ -335,6 +348,8 @@ export default function ContentStudioPage() {
               renderActions={(c) => (
                 <ApprovedActions
                   c={c}
+                  business={business}
+                  dateOf={dateOf}
                   onToast={show}
                   onReopen={() => setReopenId(c.id)}
                   onPublish={() => publishOne(c)}
@@ -497,13 +512,39 @@ function Gallery({
   );
 }
 
+/** Aviso de publicación programada; la demora que muestra sale de AUTO_PUBLISH_MAX_DELAY_MIN. */
+function AutoPublishHint({ c, business, dateOf }: { c: ContentItem; business: Business; dateOf: (c: ContentItem) => string }) {
+  const sched = { scheduledDate: c.scheduledDate || dateOf(c), scheduledTime: c.scheduledTime };
+  const state = autoPublishState(sched, business);
+  if (state === "not_scheduled") return null;
+  // dd/mm/aa directo del ISO (new Date("yyyy-mm-dd") es UTC y corre un día en AR).
+  const [y, m, d] = sched.scheduledDate.slice(0, 10).split("-");
+  const when = `${d}/${m}/${y?.slice(2)}${sched.scheduledTime ? ` · ${sched.scheduledTime} hs` : ""}`;
+  const text =
+    state === "pending"
+      ? `Se publica sola el ${when}${AUTO_PUBLISH_MAX_DELAY_MIN > 0 ? ` (puede demorar hasta ${AUTO_PUBLISH_MAX_DELAY_MIN} min)` : ""}.`
+      : state === "due"
+        ? "Se está publicando sola: en breve va a aparecer en Publicados."
+        : "La hora programada ya pasó. Publicala con «Publicar ahora» o cambiá la fecha.";
+  return (
+    <p className="col-span-2 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
+      <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-loca-500" />
+      <span>{text}</span>
+    </p>
+  );
+}
+
 function ApprovedActions({
   c,
+  business,
+  dateOf,
   onToast,
   onReopen,
   onPublish,
 }: {
   c: ContentItem;
+  business: Business;
+  dateOf: (c: ContentItem) => string;
   onToast: (m: string) => void;
   onReopen: () => void;
   onPublish: () => void;
@@ -528,6 +569,7 @@ function ApprovedActions({
           <span>No se pudo publicar: {c.publishError}</span>
         </div>
       )}
+      {!failed && <AutoPublishHint c={c} business={business} dateOf={dateOf} />}
       <Button
         size="sm"
         variant={failed ? "outline" : "primary"}
