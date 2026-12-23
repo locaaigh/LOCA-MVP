@@ -1,3 +1,4 @@
+import { parseDate } from "@/lib/utils";
 // ─────────────────────────────────────────────────────────────
 // Métricas de redes. HOY: mock/demo. Preparado para recibir data real
 // desde APIs de redes en el futuro (mismo shape ContentPerformance).
@@ -164,7 +165,7 @@ export function analyzeContentPerformance(
   const bestFormat = formatRanked[0]?.format;
   const dayAgg: Record<number, { er: number; n: number }> = {};
   for (const m of metrics) {
-    const d = new Date(m.date).getDay();
+    const d = parseDate(m.date).getDay();
     const v = dayAgg[d] || (dayAgg[d] = { er: 0, n: 0 });
     v.er += m.engagementRate;
     v.n++;

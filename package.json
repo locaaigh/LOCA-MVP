@@ -10,6 +10,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test:publish": "tsx scripts/publish/schedule-tests.ts",
+    "test:dates": "TZ=America/Argentina/Buenos_Aires tsx scripts/utils/date-tests.ts",
     "test:onboarding": "tsx scripts/onboarding/model-tests.ts",
     "test:onboarding:update": "tsx scripts/onboarding/model-tests.ts --update"
   },

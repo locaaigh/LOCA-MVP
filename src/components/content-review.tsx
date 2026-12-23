@@ -10,7 +10,7 @@ import { PlatformLogo, PlatformLogos, contentPlatforms } from "@/components/plat
 import { FORMAT_LABELS } from "@/lib/constants";
 import { bucketOf } from "@/lib/content-status";
 import { visualFeedbackConcept } from "@/lib/feedback";
-import { nowIso } from "@/lib/utils";
+import { nowIso, parseDate } from "@/lib/utils";
 import { track } from "@/lib/analytics";
 import type { Business, ContentItem } from "@/lib/types";
 import {
@@ -37,7 +37,7 @@ function typeTag(format: string): string {
 function publishLabel(dateIso: string, time?: string): string {
   let datePart = dateIso;
   try {
-    const d = new Date(dateIso);
+    const d = parseDate(dateIso);
     datePart = d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit" });
   } catch {
     /* noop */
