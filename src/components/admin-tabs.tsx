@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/ai-analysis", label: "Análisis de IA" },
   { href: "/admin/image-generations", label: "Generación de imágenes" },
   { href: "/admin/text-policy", label: "Política de texto" },
+  { href: "/admin/auto-publish", label: "Publicaciones automáticas" },
 ];
 
 export function AdminTabs() {

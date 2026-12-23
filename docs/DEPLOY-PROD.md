@@ -88,6 +88,8 @@ Plan completo de medición: `docs/ANALYTICS-PLAN.md`. Migración requerida: `000
   a `social_connections` y amplía la PK a `(user_id, business_id, provider)`; con la PK
   vieja el upsert nuevo no encuentra su constraint, y con la PK nueva el upsert viejo
   tampoco. No hay ventana en la que ambas versiones funcionen.
+- `0015_cron_runs.sql`: registro de corridas de los crons. Sin ella los crons funcionan igual, pero
+  `/admin/auto-publish` no puede mostrar última corrida ni consumo del mes (lo avisa en pantalla).
 - Storage: bucket de imágenes con **URLs públicas** (necesario para publicar en Instagram, que rechaza data URLs).
 
 ## 4. Schedules (Vercel)
@@ -114,9 +116,14 @@ llamada; las rutas rechazan cualquier otra cosa.
 - `GET /api/cron/publish-scheduled?dry=1` (con el Bearer) lista lo que publicaría sin publicar.
 - Plan **Hobby**: Schedules corre como mínimo cada 15 min y con jitter de hasta 15 min →
   una pieza puede salir hasta ~30 min después de su hora (la app lo avisa en Aprobados).
-  Plan **Pro**: cambiar `schedule` a `* * * * *` en `vercel.json` y poner
-  `AUTO_PUBLISH_MAX_DELAY_MIN = 0` en `src/lib/publish/schedule.ts` (el aviso de demora
-  desaparece). Nada más cambia.
+  Plan **Pro**: cambiar `schedule` a `* * * * *` en `vercel.json` y `CRON_PLAN = "pro"` en
+  `src/lib/cron/plan.ts`. La demora que avisa la app se recalcula sola (1 min + 1 min de jitter
+  → el aviso desaparece) y el backoffice muestra los límites del plan nuevo. Nada más cambia.
+- **Backoffice `/admin/auto-publish`**: plan actual y límites, corridas del mes vs tope (Hobby
+  5.000), última corrida de cada cron con alerta si dejó de correr (tope alcanzado, schedule
+  caído o `CRON_SECRET` cambiado), piezas aprobadas por salir con su hora local y zona,
+  publicadas/fallidas por el cron, historial, y "Simular corrida" (dry-run, no publica).
+  Requiere la migración `0015_cron_runs.sql`.
 - El sync del cliente (`/api/sync`) conserva los campos de publicación que ya tiene el
   servidor: una pestaña vieja no "despublica" una pieza que el cron publicó.
 

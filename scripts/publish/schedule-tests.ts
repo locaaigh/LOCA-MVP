@@ -10,6 +10,16 @@ import {
   localToUtcMs,
   scheduledAtUtcMs,
 } from "../../src/lib/publish/schedule";
+import {
+  CRON_PLAN,
+  PLAN_LIMITS,
+  cronIntervalMinutes,
+  cronJobs,
+  expectedRunsPerMonth,
+  maxPublishDelayMinutes,
+  planWarnings,
+  runsPerMonth,
+} from "../../src/lib/cron/plan";
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -89,6 +99,34 @@ test("intento posterior a la hora → no reintentar", () => {
 test("intento anterior a la hora (reprogramada) o sin intento → sí intentar", () => {
   assert.equal(attemptedAfterSchedule({ ...piece, publishAttemptedAt: "2026-12-20T10:00:00Z" }, biz), false);
   assert.equal(attemptedAfterSchedule({ ...piece, publishAttemptedAt: undefined }, biz), false);
+});
+
+// ── plan de Vercel y schedules (vercel.json) ──
+test("cronIntervalMinutes lee las formas que usamos", () => {
+  assert.equal(cronIntervalMinutes("* * * * *"), 1);
+  assert.equal(cronIntervalMinutes("*/15 * * * *"), 15);
+  assert.equal(cronIntervalMinutes("*/5 * * * *"), 5);
+  assert.equal(cronIntervalMinutes("0 */2 * * *"), 120);
+  assert.equal(cronIntervalMinutes("0 6 * * *"), 1440);
+  assert.equal(cronIntervalMinutes("0 6 * * 1"), null);
+  assert.equal(cronIntervalMinutes("garbage"), null);
+});
+test("vercel.json tiene los dos jobs y la frecuencia respeta el plan", () => {
+  const jobs = cronJobs();
+  assert.deepEqual(jobs.map((j) => j.id).sort(), ["meta-refresh-tokens", "publish-scheduled"]);
+  for (const j of jobs) assert.ok(j.intervalMin != null && j.intervalMin >= PLAN_LIMITS[CRON_PLAN].minIntervalMin, j.id);
+  assert.deepEqual(planWarnings(), []);
+});
+test("corridas por mes dentro del tope del plan", () => {
+  assert.equal(runsPerMonth(15), 2880);
+  assert.equal(runsPerMonth(1440), 30);
+  const cap = PLAN_LIMITS[CRON_PLAN].runsPerMonth;
+  if (cap != null) assert.ok(expectedRunsPerMonth() <= cap, `${expectedRunsPerMonth()} > ${cap}`);
+});
+test("demora máxima avisada = intervalo + jitter del plan", () => {
+  const job = cronJobs().find((j) => j.id === "publish-scheduled")!;
+  assert.equal(maxPublishDelayMinutes(), job.intervalMin! + PLAN_LIMITS[CRON_PLAN].jitterMin);
+  assert.equal(maxPublishDelayMinutes("pro"), job.intervalMin! + 1);
 });
 
 console.log(`\n${passed} pruebas OK${process.exitCode ? " (con fallos)" : ""}`);
