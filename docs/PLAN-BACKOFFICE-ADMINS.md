@@ -158,6 +158,9 @@ create policy field_config_admin_write on public.onboarding_field_config
 | `/admin/onboarding-fields` | — | admin (layout server) | UI |
 | `/api/admin/image-generations` | GET | admin | Corridas de generación de imágenes (agrupadas por negocio + cercanía temporal, más reciente primero). `?id=` detalle de una pieza (prompt final, modelo, intentos, QA, overlay); `?run=` export completo de la corrida |
 | `/admin/image-generations` | — | admin (layout server) | UI: lista de corridas → piezas → detalle; botón JSON por corrida |
+| `/api/admin/auto-publish` | GET | admin | Estado de los crons (Vercel Schedules): plan y límites (`lib/cron/plan.ts`), corridas del mes vs tope, última corrida por job y si dejó de correr, piezas aprobadas por salir (hora local + zona), publicadas/fallidas por el cron, historial (`cron_runs`, migración 0015) |
+| `/api/admin/auto-publish` | POST | admin | `{ action: "dry-run" }` → corre la lógica del cron sin publicar; queda registrada con trigger `admin_dry` |
+| `/admin/auto-publish` | — | admin (layout server) | UI "Publicaciones automáticas" |
 | `/api/admin/text-policy` | GET / PATCH | admin + RLS | Política de texto sobre imágenes por propósito: defaults de código + overrides en `image_text_policy` (migración 0014). `{ purpose, mode }` o `{ purpose, reset }` |
 | `/admin/text-policy` | — | admin (layout server) | UI: un selector por propósito (siempre / nunca / según el negocio), restaurar default, auditoría |
 

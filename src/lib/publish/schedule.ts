@@ -8,6 +8,7 @@
 // si el negocio tiene `timezone` (IANA) explícita, esa gana.
 // ─────────────────────────────────────────────────────────────
 import type { Business, ContentItem } from "@/lib/types";
+import { maxPublishDelayMinutes } from "@/lib/cron/plan";
 
 /** Zona por defecto cuando el país no se reconoce (LOCA nace en Argentina). */
 export const DEFAULT_TIME_ZONE = "America/Argentina/Buenos_Aires";
@@ -21,13 +22,11 @@ export const DEFAULT_TIME_ZONE = "America/Argentina/Buenos_Aires";
 export const AUTO_PUBLISH_GRACE_MS = 6 * 60 * 60 * 1000;
 
 /**
- * Demora máxima (minutos) entre la hora programada y la publicación real, según
- * la frecuencia del schedule en vercel.json. Es lo que la app le avisa al usuario.
- *  - Vercel Hobby: corre cada 15 min + jitter de hasta 15 min → 30.
- *  - Vercel Pro (schedule cada minuto): poner 0 y el aviso desaparece.
- * Cambiar este valor junto con el schedule de `publish-scheduled` en vercel.json.
+ * Demora máxima (minutos) entre la hora programada y la publicación real:
+ * frecuencia del schedule en vercel.json + jitter del plan (lib/cron/plan.ts).
+ * Hobby cada 15 min → 30. Pro cada minuto → 2 (y el aviso desaparece).
  */
-export const AUTO_PUBLISH_MAX_DELAY_MIN = 30;
+export const AUTO_PUBLISH_MAX_DELAY_MIN = maxPublishDelayMinutes();
 
 /** Hora local por defecto si una pieza tiene fecha pero no hora. */
 export const DEFAULT_PUBLISH_TIME = "10:00";

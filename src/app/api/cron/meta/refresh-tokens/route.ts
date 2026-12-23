@@ -6,6 +6,7 @@ import { hasSupabaseAdminConfig } from "@/lib/supabase/admin";
 import { hasMetaConfig } from "@/lib/meta/config";
 import { hasInstagramConfig } from "@/lib/instagram/config";
 import { hasLinkedInConfig } from "@/lib/linkedin/config";
+import { recordCronRun } from "@/lib/cron/runs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ skipped: true, reason: "Ningún proveedor o Supabase sin configurar" });
   }
 
+  const startedAt = new Date();
   try {
     // Cada proveedor renueva por su propio endpoint; corren independientes
     // para que un fallo en uno no impida el del otro.
@@ -42,10 +44,20 @@ export async function GET(req: NextRequest) {
     if (meta?.failed.length) console.warn("[meta/refresh-tokens]", meta.failed);
     if (instagram?.failed.length) console.warn("[instagram/refresh-tokens]", instagram.failed);
     if (linkedin?.failed.length) console.warn("[linkedin/refresh-tokens]", linkedin.failed);
+    const count = (r: { checked?: number; refreshed?: number; failed?: unknown[] } | null) =>
+      r ? { checked: r.checked ?? 0, refreshed: r.refreshed ?? 0, failed: r.failed?.length ?? 0 } : null;
+    await recordCronRun({
+      job: "meta-refresh-tokens",
+      trigger: "schedule",
+      startedAt,
+      ok: true,
+      summary: { meta: count(meta), instagram: count(instagram), linkedin: count(linkedin) },
+    });
     return NextResponse.json({ meta, instagram, linkedin });
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : "Error renovando tokens";
     console.error("[meta/refresh-tokens]", msg);
+    await recordCronRun({ job: "meta-refresh-tokens", trigger: "schedule", startedAt, ok: false, error: msg });
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

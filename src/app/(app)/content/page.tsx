@@ -522,7 +522,7 @@ function AutoPublishHint({ c, business, dateOf }: { c: ContentItem; business: Bu
   const when = `${d}/${m}/${y?.slice(2)}${sched.scheduledTime ? ` · ${sched.scheduledTime} hs` : ""}`;
   const text =
     state === "pending"
-      ? `Se publica sola el ${when}${AUTO_PUBLISH_MAX_DELAY_MIN > 0 ? ` (puede demorar hasta ${AUTO_PUBLISH_MAX_DELAY_MIN} min)` : ""}.`
+      ? `Se publica sola el ${when}${AUTO_PUBLISH_MAX_DELAY_MIN > 5 ? ` (puede demorar hasta ${AUTO_PUBLISH_MAX_DELAY_MIN} min)` : ""}.`
       : state === "due"
         ? "Se está publicando sola: en breve va a aparecer en Publicados."
         : "La hora programada ya pasó. Publicala con «Publicar ahora» o cambiá la fecha.";
