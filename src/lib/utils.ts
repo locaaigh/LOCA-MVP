@@ -12,9 +12,21 @@ export function nowIso(): string {
   return new Date().toISOString();
 }
 
+/**
+ * Parsea una fecha para mostrarla. Un string "yyyy-mm-dd" (sin hora) se toma
+ * como fecha LOCAL: `new Date("2026-08-24")` es medianoche UTC y en Argentina
+ * (UTC-3) cae al día anterior, lo que mostraba "23/08" para una pieza del 24.
+ * Un ISO con hora se parsea normal.
+ */
+export function parseDate(iso: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(iso);
+}
+
 export function formatDate(iso: string): string {
   try {
-    const d = new Date(iso);
+    const d = parseDate(iso);
     return d.toLocaleDateString("es-AR", {
       day: "2-digit",
       month: "short",
@@ -27,7 +39,7 @@ export function formatDate(iso: string): string {
 
 export function formatDateShort(iso: string): string {
   try {
-    const d = new Date(iso);
+    const d = parseDate(iso);
     return d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit" });
   } catch {
     return iso;
@@ -36,7 +48,7 @@ export function formatDateShort(iso: string): string {
 
 export function weekdayEs(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString("es-AR", { weekday: "short" });
+    return parseDate(iso).toLocaleDateString("es-AR", { weekday: "short" });
   } catch {
     return "";
   }

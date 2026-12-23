@@ -1,3 +1,4 @@
+import { parseDate } from "@/lib/utils";
 // ─────────────────────────────────────────────────────────────
 // Pack de contenidos (.zip) para publicar manualmente.
 // Por pieza: imagen + .txt con el copy estructurado, nombrados igual.
@@ -40,7 +41,7 @@ async function imageToBlob(imageUrl?: string): Promise<{ blob: Blob; ext: string
 function fmtDate(dateIso?: string): string {
   if (!dateIso) return "";
   try {
-    return new Date(dateIso).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
+    return parseDate(dateIso).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" });
   } catch {
     return dateIso;
   }
