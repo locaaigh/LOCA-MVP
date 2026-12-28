@@ -1,6 +1,6 @@
 "use client";
 
-import type {
+import type { CarouselSlide,
   AiMeta,
   CalendarItem,
   ContentItem,
@@ -105,7 +105,9 @@ export const api = {
     contentId: string,
     syncOpts?: SyncOptions & { skipSync?: boolean },
     // NUEVO-v2 fix 3: concepto nuevo (feedback visual) — va por acá, no pegado al prompt.
-    concept?: string
+    concept?: string,
+    // Carrusel: slide a generar (una por request).
+    slideId?: string
   ) =>
     aiPost<{
       imageUrl: string;
@@ -113,7 +115,11 @@ export const api = {
       provider: "openai" | "gemini" | "mock";
       status: "generada" | "error";
       error?: string;
-    }>("/api/image", { businessId, contentId, ...(concept ? { concept } : {}) }, syncOpts),
+      /** Solo carruseles: la slide generada (mezclar por id) y el avance. */
+      slide?: CarouselSlide;
+      slidesReady?: number;
+      slidesTotal?: number;
+    }>("/api/image", { businessId, contentId, ...(concept ? { concept } : {}), ...(slideId ? { slideId } : {}) }, syncOpts),
 
   metaAds: (businessId: string) =>
     aiPost<MetaAdsStrategy>("/api/ads", { businessId, platform: "meta" }),

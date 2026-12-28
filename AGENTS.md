@@ -93,7 +93,14 @@ Paralelo / bajo demanda
 
 ---
 
-### 4. `imageAgent` — Imagen de la pieza
+### 3b. `carouselAgent` — Carrusel (copy + slides) · `generateCarouselSlideImage` — imagen por slide
+- **Cuándo corre:** `/api/content` cuando el ítem del calendario es `format: "carrusel"`. El calendario solo propone carruseles si el admin los encendió (`/admin/carousels` → `app_settings.carousel.enabled`, default apagado); apagados, `gateFormat` los convierte en post estático.
+- **Entrada:** negocio, estrategia, ítem del calendario, `slideCount` (default del admin, 2..8).
+- **Salida:** `ContentItem` con `carouselSlides[]`: por slide `role` (portada / punto / cierre), `visualConcept`, `overlay` (titular que compone el código). Un solo caption. Si el modelo devuelve más slides que las pedidas, se conservan las primeras y el cierre.
+- **Imágenes:** una por slide, **un request por slide** (`POST /api/image { slideId }`): en Vercel Hobby cada función tiene 60 s y un carrusel entero no entra. El cliente (`lib/generators.ts`) dispara las slides con límite de paralelismo y mezcla cada respuesta por id. Misma variante de estilo (`pieceIndex` 0) y mismas referencias en todas. La **portada es la imagen principal** de la pieza (columnas `image_*`), así tarjetas, export y métricas no necesitan saber de carruseles. Se puede regenerar una slide sola desde la pieza.
+- **Publicación:** todavía no (issue #80): `publish-content.ts` rechaza carruseles para no publicar solo la portada; se publican a mano con el export pack (que incluye todas las slides).
+
+
 
 | | |
 |---|---|

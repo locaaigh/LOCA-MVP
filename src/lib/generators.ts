@@ -6,7 +6,7 @@ import { syncRepositoryToServer } from "./repository/client-sync";
 import { useStore } from "./store";
 import { mockStrategy, mockCalendar, mockContent } from "./ai/mock";
 import { brandedPlaceholder } from "./placeholder";
-import type { Business, CalendarItem, Channel, ContentItem, GoogleAdsStrategy, MetaAdsStrategy } from "./types";
+import type { Business, CalendarItem, CarouselSlide, Channel, ContentItem, GoogleAdsStrategy, MetaAdsStrategy } from "./types";
 
 // Modo demo: simula el tiempo de generación (todo corre con mock, sin server).
 const demoDelay = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -303,11 +303,116 @@ export function useGenerators() {
     await Promise.allSettled(imageTasks);
   }
 
+  /** Mezcla UNA slide (por id) en la pieza del store, sin pisar las demás. */
+  function patchSlide(contentId: string, slide: CarouselSlide) {
+    const current = useStore.getState().contents.find((c) => c.id === contentId);
+    if (!current?.carouselSlides) return;
+    store.updateContent(contentId, {
+      carouselSlides: current.carouselSlides.map((s) => (s.id === slide.id ? slide : s)),
+    });
+  }
+
+  /**
+   * Carrusel: una llamada a /api/image por slide (en Vercel Hobby cada función
+   * tiene 60 s), con límite de paralelismo. La portada es la imagen principal.
+   */
+  async function generateCarouselSlides(
+    content: ContentItem,
+    business: Business,
+    opts?: { skipSync?: boolean; concept?: string; onSlide?: (done: number, total: number) => void }
+  ) {
+    const slides = [...(content.carouselSlides ?? [])].sort((a, b) => a.order - b.order);
+    store.updateContent(content.id, {
+      imageStatus: "generando",
+      imageError: undefined,
+      carouselSlides: slides.map((s) => ({ ...s, imageStatus: "generando" as const, imageError: undefined })),
+    });
+    if (business.isDemo) {
+      await demoDelay(500);
+      const done = slides.map((s) => ({
+        ...s,
+        imageStatus: "generada" as const,
+        imageUrl: brandedPlaceholder({ format: content.imageFormat, label: business.name, concept: s.overlay?.headline || s.visualConcept }),
+        imageProvider: "mock" as const,
+      }));
+      store.updateContent(content.id, { imageStatus: "generada", imageUrl: done[0].imageUrl, imageProvider: "mock", carouselSlides: done });
+      return { imageUrl: done[0].imageUrl, prompt: content.imagePrompt, provider: "mock" as const, status: "generada" as const };
+    }
+    const limiter = createLimiter(IMAGE_CONCURRENCY);
+    let done = 0;
+    let firstSync = !opts?.skipSync;
+    const results = await Promise.all(
+      slides.map((slide) =>
+        limiter(async () => {
+          try {
+            // El primer request lleva el sync (si corresponde); los demás ya encuentran la pieza en el servidor.
+            const syncOpts = firstSync ? { includeBusiness: business, includeContent: content } : { skipSync: true as const };
+            firstSync = false;
+            const res = await api.image(business.id, content.id, syncOpts, opts?.concept, slide.id);
+            if (res.data.slide) patchSlide(content.id, res.data.slide);
+            if (slide.order === 0 && res.data.status === "generada") {
+              store.updateContent(content.id, { imageUrl: res.data.imageUrl, imageProvider: res.data.provider });
+            }
+            return res.data.slide ?? { ...slide, imageStatus: "error" as const, imageError: "Sin respuesta" };
+          } catch (e) {
+            const msg = e instanceof Error ? e.message : "Error";
+            const failed: CarouselSlide = { ...slide, imageStatus: "error", imageError: msg };
+            patchSlide(content.id, failed);
+            return failed;
+          } finally {
+            done++;
+            opts?.onSlide?.(done, slides.length);
+          }
+        })
+      )
+    );
+    const cover = results.find((s) => s.order === 0) ?? results[0];
+    const failed = results.filter((s) => s.imageStatus === "error").length;
+    const imageError = failed ? `${failed} slide${failed > 1 ? "s" : ""} sin imagen` : undefined;
+    store.updateContent(content.id, {
+      imageStatus: cover?.imageStatus === "generada" ? "generada" : "error",
+      imageError: cover?.imageStatus === "generada" ? imageError : cover?.imageError || imageError,
+    });
+    if (cover?.imageStatus !== "generada") {
+      throw new Error(cover?.imageError || "No se pudo generar la portada del carrusel");
+    }
+    return { imageUrl: cover.imageUrl || "", prompt: cover.imagePrompt, provider: (cover.imageProvider ?? "mock") as "openai" | "gemini" | "mock", status: "generada" as const, warning: imageError };
+  }
+
+  /** Regenera UNA slide de un carrusel (las demás quedan como están). */
+  async function generateCarouselSlide(content: ContentItem, business: Business, slideId: string, concept?: string) {
+    const slide = content.carouselSlides?.find((s) => s.id === slideId);
+    if (!slide) throw new Error("Slide no encontrada");
+    patchSlide(content.id, { ...slide, imageStatus: "generando", imageError: undefined });
+    if (business.isDemo) {
+      await demoDelay(400);
+      const url = brandedPlaceholder({ format: content.imageFormat, label: business.name, concept: slide.overlay?.headline || slide.visualConcept });
+      patchSlide(content.id, { ...slide, imageStatus: "generada", imageUrl: url, imageProvider: "mock" });
+      if (slide.order === 0) store.updateContent(content.id, { imageUrl: url, imageStatus: "generada" });
+      return;
+    }
+    try {
+      const res = await api.image(business.id, content.id, { includeBusiness: business, includeContent: content }, concept, slideId);
+      if (res.data.slide) patchSlide(content.id, res.data.slide);
+      if (slide.order === 0 && res.data.status === "generada") {
+        store.updateContent(content.id, { imageUrl: res.data.imageUrl, imageStatus: "generada", imageProvider: res.data.provider, imageError: undefined });
+      }
+      if (res.data.status === "error") throw new Error(res.data.error || "No se pudo generar la slide");
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "Error";
+      patchSlide(content.id, { ...slide, imageStatus: "error", imageError: msg });
+      throw e;
+    }
+  }
+
   async function generateImage(
     content: ContentItem,
     business: Business,
     opts?: { skipSync?: boolean; concept?: string }
   ) {
+    if (content.format === "carrusel" && content.carouselSlides?.length) {
+      return generateCarouselSlides(content, business, opts);
+    }
     store.updateContent(content.id, { imageStatus: "generando" });
     if (business.isDemo) {
       await demoDelay(500);
@@ -387,6 +492,7 @@ export function useGenerators() {
     generateContentForItem,
     generateAllContent,
     generateImage,
+    generateCarouselSlide,
     applyFeedback,
     generateAds,
   };

@@ -40,4 +40,4 @@ export {
   websiteExtractAgent,
   websiteVisionAgent,
 };
-export { generateCarouselImages } from "./carousel";
+export { generateCarouselImages, generateCarouselSlideImage } from "./carousel";
