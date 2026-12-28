@@ -69,7 +69,10 @@ export const carouselAgent: Agent<CarouselAgentInput, ContentItem> = {
           cachePrefix: stableContext(business, strategy),
           schema: carouselOutputSchema,
         });
-        const slides: CarouselSlide[] = j.slides.slice(0, CAROUSEL_SLIDES.max).map((s, i) => {
+        // El modelo a veces devuelve más slides que las pedidas: nos quedamos con
+        // las primeras (count-1) y la última (que es el cierre con CTA).
+        const raw = j.slides.length > count ? [...j.slides.slice(0, count - 1), j.slides[j.slides.length - 1]] : j.slides;
+        const slides: CarouselSlide[] = raw.slice(0, CAROUSEL_SLIDES.max).map((s, i) => {
           const overlay: OverlaySpec | undefined = s.overlay?.headline
             ? {
                 treatment: style.treatment.id,
@@ -82,7 +85,7 @@ export const carouselAgent: Agent<CarouselAgentInput, ContentItem> = {
           return {
             id: uid("sl"),
             order: i,
-            role: i === 0 ? "portada" : i === j.slides.length - 1 ? "cierre" : s.role,
+            role: i === 0 ? "portada" : i === raw.length - 1 ? "cierre" : s.role === "portada" || s.role === "cierre" ? "punto" : s.role,
             visualConcept: asString(s.visualConcept),
             imagePrompt: asString(s.visualConcept),
             imageStatus: "pendiente",
@@ -109,6 +112,46 @@ export const carouselAgent: Agent<CarouselAgentInput, ContentItem> = {
   },
 };
 
+export interface CarouselSlideImageResult {
+  /** Slide actualizada (imageUrl como data URL; la ruta la sube a Storage). */
+  slide: CarouselSlide;
+  result: ImagePipelineResult;
+}
+
+/**
+ * Imagen de UNA slide. Es la unidad de trabajo de /api/image para carruseles:
+ * cada slide va en su propio request (en Vercel Hobby cada función tiene 60 s
+ * y un carrusel entero no entra). Misma variante en todo el carrusel
+ * (pieceIndex fijo 0) y mismas referencias.
+ */
+export async function generateCarouselSlideImage(
+  business: Business,
+  content: ContentItem,
+  slide: CarouselSlide,
+  opts?: { conceptOverride?: string; references?: Awaited<ReturnType<typeof collectReferences>> }
+): Promise<CarouselSlideImageResult> {
+  const references = opts?.references ?? (await collectReferences(business, content));
+  const r = await generatePieceImage({
+    business,
+    content,
+    slide,
+    pieceIndex: 0,
+    references,
+    conceptOverride: opts?.conceptOverride,
+  });
+  const updated: CarouselSlide = {
+    ...slide,
+    imageStatus: r.status === "generada" ? "generada" : "error",
+    imageUrl: r.status === "generada" && r.bytes ? toDataUrl(r.bytes, r.mimeType || "image/jpeg") : slide.imageUrl,
+    imageProvider: r.generation.provider,
+    imageError: r.error,
+    imagePrompt: r.generation.prompt,
+    generation: { ...r.generation, warnings: r.warnings },
+    overlay: slide.overlay,
+  };
+  return { slide: updated, result: r };
+}
+
 export interface CarouselImagesResult {
   slides: CarouselSlide[];
   results: ImagePipelineResult[];
@@ -133,20 +176,10 @@ export async function generateCarouselImages(
     while (next < slides.length) {
       const i = next++;
       const slide = slides[i];
-      // Misma variante en todo el carrusel: pieceIndex fijo (0) → no rota.
-      const r = await generatePieceImage({ business, content, slide, pieceIndex: 0, references });
+      const { slide: updated, result: r } = await generateCarouselSlideImage(business, content, slide, { references });
       results[i] = r;
       cost += r.generation.costUsd;
-      slides[i] = {
-        ...slide,
-        imageStatus: r.status === "generada" ? "generada" : "error",
-        imageUrl: r.status === "generada" && r.bytes ? toDataUrl(r.bytes, r.mimeType || "image/jpeg") : slide.imageUrl,
-        imageProvider: r.generation.provider,
-        imageError: r.error,
-        imagePrompt: r.generation.prompt,
-        generation: r.generation,
-        overlay: slide.overlay,
-      };
+      slides[i] = updated;
       await opts?.onSlide?.(slides[i], r);
     }
   }

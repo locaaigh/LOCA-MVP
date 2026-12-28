@@ -17,6 +17,11 @@ import { STYLE_FAMILIES, TYPOGRAPHIC_TREATMENTS } from "./image/style-catalog";
 const CALENDAR_FORMATS: ContentFormat[] = ["post_estatico", "carrusel", "reel", "story"];
 export const ENABLED_FORMATS = CALENDAR_FORMATS.filter(isFormatEnabled);
 
+/** Formatos que puede usar el mes: los del flag estático, menos carrusel si el admin lo tiene apagado. */
+export function enabledFormatsFor(opts: { carouselEnabled: boolean }): ContentFormat[] {
+  return ENABLED_FORMATS.filter((f) => f !== "carrusel" || opts.carouselEnabled);
+}
+
 export const SYSTEM_EVA = `Sos Eva, la agente de marketing de LOCA ("Humanless marketing").
 Generás estrategia y contenido de marketing de altísima calidad para micro y pequeñas empresas de Latinoamérica.
 
@@ -125,10 +130,10 @@ export function brandContext(b: Business): string {
   return parts.length > 1 ? parts.join("\n") : "";
 }
 
-export function strategyPrompt(b: Business, feedback?: string): string {
+export function strategyPrompt(b: Business, feedback?: string, formats: ContentFormat[] = ENABLED_FORMATS): string {
   return `${businessContext(b)}${brandContext(b)}
 ${feedback ? `\nAJUSTE PEDIDO POR EL USUARIO (aplicalo): "${feedback}"\n` : ""}
-Generá una estrategia de marketing/contenido completa. Formatos disponibles hoy: ${ENABLED_FORMATS.join(", ")} (nada de reels ni video en el mix).
+Generá una estrategia de marketing/contenido completa. Formatos disponibles hoy: ${formats.join(", ")} (nada de reels ni video en el mix).
 Devolvé EXACTAMENTE este JSON:
 {
   "businessSummary": string,
@@ -149,7 +154,14 @@ Devolvé EXACTAMENTE este JSON:
 }`;
 }
 
-export function calendarPrompt(b: Business, s: Strategy, count: number, feedback?: string, textPolicyBlock?: string): string {
+export function calendarPrompt(
+  b: Business,
+  s: Strategy,
+  count: number,
+  feedback?: string,
+  textPolicyBlock?: string,
+  formats: ContentFormat[] = ENABLED_FORMATS
+): string {
   const purposes = PIECE_PURPOSES.map((p) => `  - ${p}: ${PURPOSE_HELP[p]}`).join("\n");
   const mix = s.contentMix?.length ? s.contentMix.map((m) => `${m.type} ${m.percentage}%`).join(", ") : "(sin mix definido)";
   return `${businessContext(b)}${brandContext(b)}
@@ -166,7 +178,7 @@ ${feedback ? `\nAJUSTE PEDIDO POR EL USUARIO (aplicalo): "${feedback}"\n` : ""}
 Generá un calendario de ${count} publicaciones para el próximo mes. Es un BRIEF por pieza: después otro paso escribe cada pieza, así que lo importante es que las ${count} sean distintas entre sí.
 
 REGLAS:
-- Usá SOLO estos formatos: ${ENABLED_FORMATS.join(", ")}. NO uses ningún otro (no hay carrusel ni reel por ahora${ENABLED_FORMATS.includes("story") ? "; las stories son imagen fija con texto" : ""}).
+- Usá SOLO estos formatos: ${formats.join(", ")}. NO uses ningún otro (${formats.includes("carrusel") ? "los carruseles son de 2 a 8 imágenes con una idea por slide; usalos para educativo, listas y paso a paso, no más de 1 de cada 4 piezas" : "no hay carrusel"}; no hay reel${formats.includes("story") ? "; las stories son imagen fija con texto" : ""}).
 - Propósitos posibles y qué significan:
 ${purposes}
 - Repartí los propósitos según el mix. Si no hay mix: ~40% venta/producto, ~25% educativo, ~15% promo, ~10% marca o detrás de escena, ~10% testimonio o fecha especial. Si el negocio tiene fechas especiales dentro del mes, incluilas con propósito fecha_especial.
@@ -181,7 +193,7 @@ Devolvé EXACTAMENTE este JSON:
       "dayOffset": number,        // días desde hoy (1..30), repartidos en el mes
       "suggestedTime": string,    // ej "18:30"
       "channel": string,          // ${s.recommendedChannels.join(" | ") || "Instagram | Facebook | LinkedIn"}
-      "format": string,           // usar SOLO: ${ENABLED_FORMATS.join(" | ")}
+      "format": string,           // usar SOLO: ${formats.join(" | ")}
       "contentPillar": string,
       "objective": string,        // Alcance | Engagement | Conversión
       "topic": string,            // tema concreto de la pieza

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { imageAgent } from "@/lib/ai/agents";
+import { imageAgent, generateCarouselSlideImage } from "@/lib/ai/agents";
 import { resolveContent, jsonError } from "@/lib/repository/resolve";
+import type { RepoContext } from "@/lib/repository";
 import { hasSupabaseAdminConfig } from "@/lib/supabase/admin";
 import { uploadContentImage } from "@/lib/supabase/storage";
 import { logAiUsage } from "@/lib/ai-usage";
@@ -23,11 +24,13 @@ export const maxDuration = 60;
  */
 export async function POST(req: NextRequest) {
   try {
-    const { businessId, contentId, concept } = (await req.json()) as {
+    const { businessId, contentId, concept, slideId } = (await req.json()) as {
       businessId: string;
       contentId: string;
       /** Concepto nuevo (regeneración con feedback visual). */
       concept?: string;
+      /** Carrusel: slide a generar (una por request). */
+      slideId?: string;
     };
     if (!businessId || !contentId)
       return NextResponse.json({ error: "Faltan businessId o contentId" }, { status: 400 });
@@ -36,6 +39,17 @@ export async function POST(req: NextRequest) {
     if ("error" in resolved) return jsonError(resolved);
 
     const { ctx, content, business } = resolved;
+
+    // Carrusel: una slide por request (ver generateCarouselSlide).
+    if (content.format === "carrusel" && content.carouselSlides?.length) {
+      if (!slideId) {
+        return NextResponse.json(
+          { error: "Los carruseles se generan slide por slide: falta slideId" },
+          { status: 400 }
+        );
+      }
+      return generateCarouselSlide({ ctx, content, business, slideId, concept: concept?.trim() || undefined });
+    }
     const result = await imageAgent.run({ business, content, conceptOverride: concept?.trim() || undefined });
     // NUEVO-v2 fix 1: los warnings de la generación se guardan EN la pieza (antes
     // se perdían). Así un fallo de overlay/resize queda visible en la UI.
@@ -110,4 +124,120 @@ export async function POST(req: NextRequest) {
     const msg = e instanceof Error ? e.message : "Error generando imagen";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
+}
+
+/**
+ * Carrusel: genera la imagen de UNA slide y la persiste en la pieza.
+ * Cada slide va en su propio request porque en Vercel Hobby una función tiene
+ * 60 s y un carrusel entero (2 a 8 imágenes) no entra. El cliente dispara
+ * una llamada por slide (lib/generators.ts) y mezcla cada respuesta por id.
+ *
+ * Persistencia: se relee la pieza justo antes de escribir y se reemplaza SOLO
+ * esta slide (dos slides en paralelo no se pisan). La portada (order 0) es
+ * también la imagen principal de la pieza (columnas image_*), así tarjetas,
+ * export y métricas siguen funcionando sin saber de carruseles.
+ */
+async function generateCarouselSlide(args: {
+  ctx: RepoContext;
+  content: ContentItem;
+  business: Parameters<typeof generateCarouselSlideImage>[0];
+  slideId: string;
+  concept?: string;
+}) {
+  const { ctx, content, business, slideId, concept } = args;
+  const slide = (content.carouselSlides ?? []).find((s) => s.id === slideId);
+  if (!slide) return NextResponse.json({ error: "Slide no encontrada" }, { status: 404 });
+
+  const { slide: generated, result } = await generateCarouselSlideImage(business, content, slide, {
+    conceptOverride: concept,
+  });
+
+  // Usuarios reales: subir a Storage (nombre con prefijo del contenido: la
+  // limpieza al borrar la pieza/negocio lo encuentra por `${contentId}-`).
+  let updated = generated;
+  if (
+    ctx.isAuthenticated &&
+    hasSupabaseAdminConfig() &&
+    updated.imageStatus === "generada" &&
+    updated.imageUrl?.startsWith("data:image")
+  ) {
+    try {
+      updated = { ...updated, imageUrl: await uploadContentImage(ctx.userId, `${content.id}-s${slide.order}`, updated.imageUrl) };
+    } catch (e) {
+      console.warn("[LOCA] Upload de slide a Storage falló:", e instanceof Error ? e.message : e);
+    }
+  }
+
+  // Releer y reemplazar SOLO esta slide (otras slides pueden haber terminado mientras tanto).
+  const fresh = (await ctx.repo.getContent(ctx.userId, content.businessId, content.id)) ?? content;
+  const slides = (fresh.carouselSlides ?? content.carouselSlides ?? []).map((s) => (s.id === slideId ? updated : s));
+  const isCover = slide.order === 0 || slides.findIndex((s) => s.id === slideId) === 0;
+  const failed = slides.filter((s) => s.imageStatus === "error").length;
+  const imageError = failed ? `${failed} slide${failed > 1 ? "s" : ""} sin imagen` : undefined;
+
+  const patched: ContentItem = {
+    ...fresh,
+    carouselSlides: slides,
+    ...(isCover ? { imagePrompt: updated.imagePrompt || fresh.imagePrompt, imageProvider: updated.imageProvider } : {}),
+    updatedAt: nowIso(),
+  };
+  await ctx.repo.upsertContent(ctx.userId, patched);
+  if (isCover) {
+    await ctx.repo.setContentImage(ctx.userId, content.id, {
+      imageUrl: updated.imageStatus === "generada" ? updated.imageUrl : undefined,
+      imageStatus: updated.imageStatus,
+      imageError: updated.imageError ?? imageError,
+    });
+    try {
+      await ctx.repo.setContentGeneration(ctx.userId, content.id, updated.generation);
+    } catch (e) {
+      console.warn("[LOCA] setContentGeneration (portada) falló:", e instanceof Error ? e.message : e);
+    }
+  } else if (imageError || updated.imageStatus === "generada") {
+    // Resumen de slides fallidas en la pieza (sin tocar la imagen principal).
+    await ctx.repo.setContentImage(ctx.userId, content.id, { imageError });
+  }
+
+  await logAiUsage({ userId: ctx.userId, businessId: content.businessId, agent: "carousel-image", meta: result.meta });
+  await logEvent({
+    userId: ctx.userId,
+    businessId: content.businessId,
+    name: updated.imageStatus === "generada" ? "image_generated" : "image_generation_failed",
+    props: {
+      contentId: content.id,
+      slideId,
+      slideOrder: slide.order,
+      provider: updated.generation?.provider,
+      model: updated.generation?.model,
+      useCase: updated.generation?.useCase,
+      family: updated.generation?.family,
+      attempts: updated.generation?.attempts.length,
+      overlayApplied: updated.generation?.overlayApplied,
+      costUsd: updated.generation?.costUsd,
+      error: updated.imageError,
+    },
+    isAuthenticated: ctx.isAuthenticated,
+  });
+  for (const ev of updated.generation?.events ?? []) {
+    await logEvent({ userId: ctx.userId, businessId: content.businessId, name: ev.name, props: { contentId: content.id, slideId, ...ev.props }, isAuthenticated: ctx.isAuthenticated });
+  }
+
+  const cover = slides[0];
+  return NextResponse.json({
+    data: {
+      // Contrato compatible con el post simple (imagen principal = portada)…
+      imageUrl: cover?.imageUrl || "",
+      prompt: updated.imagePrompt,
+      provider: updated.imageProvider ?? "mock",
+      status: updated.imageStatus,
+      error: updated.imageError,
+      generation: updated.generation,
+      warnings: updated.generation?.warnings ?? [],
+      // … más la slide generada (el cliente la mezcla por id).
+      slide: updated,
+      slidesReady: slides.filter((s) => s.imageStatus === "generada").length,
+      slidesTotal: slides.length,
+    },
+    meta: result.meta,
+  });
 }

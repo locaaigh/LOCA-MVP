@@ -51,6 +51,11 @@ async function publishOnePlatform(
   caption: string,
   conns: Connections
 ): Promise<OneResult> {
+  // Carruseles: hasta que exista la publicación multi-imagen (issue #80) no se
+  // publica solo la portada como si fuera un post simple.
+  if (content.format === "carrusel") {
+    throw new Error("La publicación automática de carruseles todavía no está disponible. Publicalo a mano con el export pack.");
+  }
   const usingFacebook = !!(conns.fb && conns.fb.status === "active" && conns.fb.page_access_token_enc);
 
   if (platform === "Instagram") {

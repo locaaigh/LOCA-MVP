@@ -1,6 +1,7 @@
 import type { Business, Strategy } from "@/lib/types";
 import { mockStrategy } from "../mock";
-import { SYSTEM_EVA, strategyPrompt } from "../prompts";
+import { SYSTEM_EVA, strategyPrompt, enabledFormatsFor } from "../prompts";
+import { getCarouselSettings } from "@/lib/settings/carousel";
 import { asArray, asChannel, asString } from "../shared/normalize";
 import { strategyOutputSchema } from "../shared/schemas";
 import { stripReelsFromMix } from "../shared/validators";
@@ -21,7 +22,8 @@ export const strategyAgent: Agent<StrategyAgentInput, Strategy> = {
       "strategy",
       () => fallback,
       async (chatJson) => {
-        const j = await chatJson(SYSTEM_EVA, strategyPrompt(business, feedback), { schema: strategyOutputSchema });
+        const carousel = await getCarouselSettings();
+        const j = await chatJson(SYSTEM_EVA, strategyPrompt(business, feedback, enabledFormatsFor({ carouselEnabled: carousel.enabled })), { schema: strategyOutputSchema });
         const pillars = j.contentPillars.map((p) => ({ name: asString(p.name), description: asString(p.description) })).filter((p) => p.name);
         // Reels/video fuera del mix (B4): si el modelo los mete igual, se sacan y se renormaliza.
         const { mix: contentMix } = stripReelsFromMix(

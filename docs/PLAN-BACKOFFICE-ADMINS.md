@@ -161,6 +161,9 @@ create policy field_config_admin_write on public.onboarding_field_config
 | `/api/admin/auto-publish` | GET | admin | Estado de los crons (Vercel Schedules): plan y límites (`lib/cron/plan.ts`), corridas del mes vs tope, última corrida por job y si dejó de correr, piezas aprobadas por salir (hora local + zona), publicadas/fallidas por el cron, historial (`cron_runs`, migración 0015) |
 | `/api/admin/auto-publish` | POST | admin | `{ action: "dry-run" }` → corre la lógica del cron sin publicar; queda registrada con trigger `admin_dry` |
 | `/admin/auto-publish` | — | admin (layout server) | UI "Publicaciones automáticas" |
+| `/api/admin/carousels` | GET | admin | Settings de carruseles (`app_settings.carousel`, migración 0016): encendido, slides por defecto, máximo + defaults de código + auditoría |
+| `/api/admin/carousels` | PATCH | admin + RLS | `{ enabled?, defaultSlides?, maxSlides? }` o `{ reset: true }`; valida 2..8 y default ≤ máximo |
+| `/admin/carousels` | — | admin (layout server) | UI "Carruseles" |
 | `/api/admin/text-policy` | GET / PATCH | admin + RLS | Política de texto sobre imágenes por propósito: defaults de código + overrides en `image_text_policy` (migración 0014). `{ purpose, mode }` o `{ purpose, reset }` |
 | `/admin/text-policy` | — | admin (layout server) | UI: un selector por propósito (siempre / nunca / según el negocio), restaurar default, auditoría |
 

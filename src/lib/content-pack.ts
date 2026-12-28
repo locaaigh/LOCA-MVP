@@ -107,13 +107,26 @@ export async function exportContentPack(
     // Copy .txt
     zip.file(`${name}.txt`, copyText(c, date));
 
-    // Imagen (best-effort: si no se puede bajar, igual queda el .txt)
-    const img = await imageToBlob(c.imageUrl);
-    if (img) zip.file(`${name}.${img.ext}`, img.blob);
+    // Imagen (best-effort: si no se puede bajar, igual queda el .txt).
+    // Carrusel: una imagen por slide, numeradas (nombre-1, nombre-2, …).
+    const slides = c.format === "carrusel" && c.carouselSlides?.length ? [...c.carouselSlides].sort((a, b) => a.order - b.order) : null;
+    let img: { blob: Blob; ext: string } | null = null;
+    if (slides) {
+      for (let i = 0; i < slides.length; i++) {
+        const si = await imageToBlob(slides[i].imageUrl);
+        if (si) {
+          zip.file(`${name}-${i + 1}.${si.ext}`, si.blob);
+          img ??= si;
+        }
+      }
+    } else {
+      img = await imageToBlob(c.imageUrl);
+      if (img) zip.file(`${name}.${img.ext}`, img.blob);
+    }
 
     csvRows.push(
       [
-        csvCell(img ? `${name}.${img.ext}` : `${name}.txt`),
+        csvCell(img ? (slides ? `${name}-1..${slides.length}.${img.ext}` : `${name}.${img.ext}`) : `${name}.txt`),
         csvCell(fmtDate(date)),
         csvCell(c.channel),
         csvCell(FORMAT_LABELS[c.format] || c.format),

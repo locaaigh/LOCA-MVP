@@ -74,7 +74,7 @@ Paso 0 "Empecemos fácil", 1 Negocio, 2 Marca, 3 Identidad visual (Brand Kit), 4
 - **Estado vacío:** `EmptyState` "Generá los contenidos del mes".
 
 #### `/content/[id]` — Detalle interno (`src/app/(app)/content/[id]/page.tsx`)
-- **Qué hace:** editor completo interno (biblioteca). Desktop: imagen/preview izquierda, texto derecha. Campos editables: fecha/hora, título, hook, caption, body, CTA, texto sobre imagen, hashtags. Bloque Imagen (formato, prompt, generar/modificar imagen, copiar prompt, descargar). Video script / photo brief si existen. Decisión (Aprobar/Rechazar). `FeedbackPanel` "Modificar contenido" (IA, `CONTENT_FEEDBACK`). Eliminar pieza.
+- **Qué hace:** editor completo interno (biblioteca). Desktop: imagen/preview izquierda, texto derecha. Campos editables: fecha/hora, título, hook, caption, body, CTA, texto sobre imagen, hashtags. Bloque Imagen (formato, prompt, generar/modificar imagen, copiar prompt, descargar). **Carrusel:** el preview navega slide por slide (flechas + puntos) y hay un bloque "Slides del carrusel" con estado por slide y "Regenerar" individual; "Generar las slides" genera todas. Video script / photo brief si existen. Decisión (Aprobar/Rechazar). `FeedbackPanel` "Modificar contenido" (IA, `CONTENT_FEEDBACK`). Eliminar pieza.
 - **Protección:** si `isLocked` (aprobado/publicado): banner + edición deshabilitada (`fieldset disabled`), oculta Aprobar/Rechazar, oculta FeedbackPanel; botón **"Reabrir edición"** (modal de confirmación → `needs_changes`).
 - **Burbuja de Eva:** `eva:action` `"imagen"`/`"modificar"` hace scroll a la sección.
 - **Edge:** si no existe la pieza → card "No se encontró la pieza".

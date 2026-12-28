@@ -11,6 +11,8 @@ import { getAgentConfig } from "../../src/lib/ai/models";
 import { estimateImageCostUsd, estimateTextCostUsd } from "../../src/lib/ai/pricing";
 import { contentOutputSchema, calendarOutputSchema } from "../../src/lib/ai/shared/schemas";
 import { decideText, describeTextPolicyForPrompt, DEFAULT_TEXT_POLICY, hasProductPhotos } from "../../src/lib/ai/image/text-policy";
+import { DEFAULT_CAROUSEL_SETTINGS, normalizeCarouselSettings, resolveSlideCount } from "../../src/lib/ai/carousel-settings";
+import { enabledFormatsFor } from "../../src/lib/ai/prompts";
 import type { Business } from "../../src/lib/types";
 
 let passed = 0;
@@ -151,10 +153,37 @@ test("story: texto sin problemas no cambia", () => {
   const r = sanitizeStoryText("Nuevo horario de verano. Respondeme por mensaje si querés reservar.");
   assert.equal(r.hits.length, 0);
 });
-test("reel → post_estatico (bloqueado)", () => {
+test("reel → post_estatico (bloqueado); carrusel según el setting del admin", () => {
   assert.deepEqual(gateFormat("reel"), { format: "post_estatico", blocked: "reel" });
   assert.deepEqual(gateFormat("carrusel"), { format: "post_estatico", blocked: "carrusel" });
+  assert.deepEqual(gateFormat("carrusel", { carouselEnabled: false }), { format: "post_estatico", blocked: "carrusel" });
+  assert.deepEqual(gateFormat("carrusel", { carouselEnabled: true }), { format: "carrusel" });
+  assert.deepEqual(gateFormat("reel", { carouselEnabled: true }), { format: "post_estatico", blocked: "reel" });
   assert.deepEqual(gateFormat("story"), { format: "story" });
+});
+
+// ── carruseles: settings del admin ──
+test("carousel settings: defaults apagados, 5 por defecto, máx 8", () => {
+  assert.deepEqual(DEFAULT_CAROUSEL_SETTINGS, { enabled: false, defaultSlides: 5, maxSlides: 8 });
+  assert.deepEqual(normalizeCarouselSettings(null), DEFAULT_CAROUSEL_SETTINGS);
+  assert.deepEqual(normalizeCarouselSettings({}), DEFAULT_CAROUSEL_SETTINGS);
+});
+test("carousel settings: valores inválidos se acotan a 2..8 y default ≤ máximo", () => {
+  assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 20, maxSlides: 3 }), { enabled: true, defaultSlides: 3, maxSlides: 3 });
+  assert.deepEqual(normalizeCarouselSettings({ enabled: "yes", defaultSlides: 1, maxSlides: "x" }), { enabled: false, defaultSlides: 2, maxSlides: 8 });
+  assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 4.6 }), { enabled: true, defaultSlides: 5, maxSlides: 8 });
+});
+test("resolveSlideCount: pedido acotado por el máximo; sin pedido → default", () => {
+  const st = normalizeCarouselSettings({ enabled: true, defaultSlides: 5, maxSlides: 6 });
+  assert.equal(resolveSlideCount(st), 5);
+  assert.equal(resolveSlideCount(st, 8), 6);
+  assert.equal(resolveSlideCount(st, 3), 3);
+  assert.equal(resolveSlideCount(st, 0), 5);
+});
+test("enabledFormatsFor: carrusel solo si el admin lo encendió", () => {
+  assert.ok(!enabledFormatsFor({ carouselEnabled: false }).includes("carrusel"));
+  assert.ok(enabledFormatsFor({ carouselEnabled: true }).includes("carrusel"));
+  assert.ok(!enabledFormatsFor({ carouselEnabled: true }).includes("reel"));
 });
 test("mix sin reels renormaliza a 100", () => {
   const { mix, removed } = stripReelsFromMix([{ type: "Reels", percentage: 40 }, { type: "Posts", percentage: 30 }, { type: "Stories", percentage: 30 }]);

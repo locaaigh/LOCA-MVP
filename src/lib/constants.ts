@@ -157,9 +157,11 @@ export const VISUAL_STYLES: { id: VisualStyleId; label: string; description: str
 ];
 
 // ── Flag de formatos habilitados end-to-end (A2) ─────────────
-// Solo los formatos completos (generación + publicación) se proponen en
-// estrategia y se generan. Encender carrusel/reel al construirlos (items 13/14).
-export const DISABLED_CONTENT_FORMATS: ContentFormat[] = ["carrusel", "reel"];
+// Solo los formatos completos se proponen en estrategia y se generan.
+// "reel" sigue apagado (video, fuera de alcance). "carrusel" ya no está acá:
+// lo enciende/apaga el admin sin redeploy (app_settings → carousel.enabled,
+// ver lib/ai/carousel-settings.ts); el calendario lo gatea con ese valor.
+export const DISABLED_CONTENT_FORMATS: ContentFormat[] = ["reel"];
 export function isFormatEnabled(f: ContentFormat): boolean {
   return !DISABLED_CONTENT_FORMATS.includes(f);
 }

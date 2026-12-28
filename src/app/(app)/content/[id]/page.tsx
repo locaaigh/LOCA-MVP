@@ -83,6 +83,18 @@ export default function ContentDetailPage() {
     show("Edición reabierta. Volvió a pendiente de revisión.");
   }
 
+  const isCarousel = c.format === "carrusel" && !!c.carouselSlides?.length;
+  const slidesSorted = isCarousel ? [...c.carouselSlides!].sort((a, b) => a.order - b.order) : [];
+
+  async function regenSlide(slideId: string) {
+    try {
+      await gen.generateCarouselSlide(c, business!, slideId);
+      show("Slide lista ✨");
+    } catch (e: unknown) {
+      show(e instanceof Error ? e.message : "No se pudo generar la slide");
+    }
+  }
+
   async function genImage() {
     setImgLoading(true);
     try {
@@ -193,7 +205,7 @@ export default function ContentDetailPage() {
             <div className="flex flex-wrap gap-2">
               <Button onClick={genImage} loading={imgLoading} disabled={locked}>
                 <ImageIcon className="h-4 w-4" />
-                {c.imageUrl ? "Modificar imagen" : "Generar imagen"}
+                {isCarousel ? (c.imageUrl ? "Regenerar todas las slides" : "Generar las slides") : c.imageUrl ? "Modificar imagen" : "Generar imagen"}
               </Button>
               <Button variant="outline" onClick={() => copy(c.imagePrompt, "Prompt")}>
                 <Copy className="h-4 w-4" /> Copiar prompt
@@ -214,6 +226,54 @@ export default function ContentDetailPage() {
             </div>
             <p className="text-xs text-faint">{c.visualConcept}</p>
           </Card>
+
+          {/* Carrusel: slides con su estado y regeneración individual */}
+          {isCarousel && (
+            <Card className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold">Slides del carrusel</h3>
+                <Badge tone="default">{slidesSorted.length} slides</Badge>
+              </div>
+              <ul className="space-y-2">
+                {slidesSorted.map((sl, i) => (
+                  <li key={sl.id} className="flex items-center gap-3 rounded-xl bg-surface-subtle p-2">
+                    <div className="h-16 w-[52px] shrink-0 overflow-hidden rounded-lg bg-surface-muted">
+                      {sl.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={sl.imageUrl} alt={`Slide ${i + 1}`} className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
+                          {sl.imageStatus === "generando" ? "…" : "—"}
+                        </div>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {i + 1}. {sl.overlay?.headline || sl.visualConcept}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {sl.role === "portada" ? "Portada" : sl.role === "cierre" ? "Cierre (CTA)" : "Punto"}
+                        {sl.overlay?.subheadline ? ` · ${sl.overlay.subheadline}` : ""}
+                      </p>
+                      {sl.imageError && <p className="text-[11px] text-red-500 dark:text-red-400">{sl.imageError}</p>}
+                    </div>
+                    <ImageStatusBadge status={sl.imageStatus} provider={sl.imageProvider} />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={locked || sl.imageStatus === "generando"}
+                      onClick={() => regenSlide(sl.id)}
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" /> {sl.imageUrl ? "Regenerar" : "Generar"}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-faint">
+                Cada slide se genera por separado, con el mismo estilo y las mismas referencias. La portada es la imagen principal de la pieza.
+              </p>
+            </Card>
+          )}
 
           {/* Video / Foto brief */}
           {c.videoScript && (

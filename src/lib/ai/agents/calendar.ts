@@ -1,9 +1,10 @@
 import type { Business, CalendarItem, Strategy } from "@/lib/types";
 import { nowIso, uid } from "@/lib/utils";
 import { mockCalendar } from "../mock";
-import { SYSTEM_EVA, calendarPrompt } from "../prompts";
+import { SYSTEM_EVA, calendarPrompt, enabledFormatsFor } from "../prompts";
 import { asChannel, asFormat, asString } from "../shared/normalize";
 import { calendarOutputSchema } from "../shared/schemas";
+import { getCarouselSettings } from "@/lib/settings/carousel";
 import { gateFormat } from "../shared/validators";
 import type { Agent, AgentResult } from "../shared/result";
 import type { PiecePurpose } from "../types";
@@ -32,7 +33,11 @@ export const calendarAgent: Agent<CalendarAgentInput, CalendarItem[]> = {
       const textDecision = decideText(business, c.purpose ?? "marca", c.format, textPolicy);
       return { ...c, needsTextOverlay: textDecision.needsText, textDecision };
     };
-    const fallback = mockCalendar(business, strategy, count).map((c) => withText({ ...c, format: gateFormat(c.format).format }));
+    // Carruseles: los enciende el admin (app_settings); apagados → post estático.
+    const carousel = await getCarouselSettings();
+    const gate = { carouselEnabled: carousel.enabled };
+    const formats = enabledFormatsFor(gate);
+    const fallback = mockCalendar(business, strategy, count).map((c) => withText({ ...c, format: gateFormat(c.format, gate).format }));
     const blocked: string[] = [];
     const result = await withTextAgent(
       "calendar",
@@ -40,7 +45,7 @@ export const calendarAgent: Agent<CalendarAgentInput, CalendarItem[]> = {
       async (chatJson) => {
         const j = await chatJson(
           SYSTEM_EVA,
-          calendarPrompt(business, strategy, count, feedback, describeTextPolicyForPrompt(business, textPolicy)),
+          calendarPrompt(business, strategy, count, feedback, describeTextPolicyForPrompt(business, textPolicy), formats),
           { schema: calendarOutputSchema }
         );
         const today = new Date();
@@ -49,7 +54,7 @@ export const calendarAgent: Agent<CalendarAgentInput, CalendarItem[]> = {
           const off = Math.max(1, Math.min(30, Number(o.dayOffset) || i + 1));
           const d = new Date(today);
           d.setDate(today.getDate() + off);
-          const gated = gateFormat(asFormat(o.format, "post_estatico"));
+          const gated = gateFormat(asFormat(o.format, "post_estatico"), gate);
           if (gated.blocked) blocked.push(gated.blocked);
           // Hooks repetidos entre piezas: se marcan para que el contenido los esquive.
           const hookKey = asString(o.hookIdea).toLowerCase().replace(/\W+/g, " ").trim();

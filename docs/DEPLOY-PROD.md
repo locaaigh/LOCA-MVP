@@ -88,6 +88,9 @@ Plan completo de medición: `docs/ANALYTICS-PLAN.md`. Migración requerida: `000
   a `social_connections` y amplía la PK a `(user_id, business_id, provider)`; con la PK
   vieja el upsert nuevo no encuentra su constraint, y con la PK nueva el upsert viejo
   tampoco. No hay ventana en la que ambas versiones funcionen.
+- `0016_app_settings.sql`: settings editables desde el backoffice (clave → jsonb). Primer uso:
+  carruseles (`/admin/carousels`: encendido, slides por defecto, máximo). Sin ella, defaults de código
+  (carruseles apagados).
 - `0015_cron_runs.sql`: registro de corridas de los crons. Sin ella los crons funcionan igual, pero
   `/admin/auto-publish` no puede mostrar última corrida ni consumo del mes (lo avisa en pantalla).
 - Storage: bucket de imágenes con **URLs públicas** (necesario para publicar en Instagram, que rechaza data URLs).

@@ -65,9 +65,17 @@ export function sanitizeStoryFields<T extends Record<string, unknown>>(
   return { value, hits: Array.from(hits) };
 }
 
-/** Formato apagado (reel, carrusel por flag) → post_estatico. Devuelve si hubo corrección. */
-export function gateFormat(format: ContentFormat): { format: ContentFormat; blocked?: ContentFormat } {
+/**
+ * Formato apagado → post_estatico. Devuelve si hubo corrección.
+ * reel: siempre apagado. carrusel: según el setting del admin (`carouselEnabled`,
+ * default apagado). El resto, según DISABLED_CONTENT_FORMATS.
+ */
+export function gateFormat(
+  format: ContentFormat,
+  opts?: { carouselEnabled?: boolean }
+): { format: ContentFormat; blocked?: ContentFormat } {
   if (format === "reel") return { format: "post_estatico", blocked: "reel" };
+  if (format === "carrusel" && !opts?.carouselEnabled) return { format: "post_estatico", blocked: "carrusel" };
   if (!isFormatEnabled(format)) return { format: "post_estatico", blocked: format };
   return { format };
 }
