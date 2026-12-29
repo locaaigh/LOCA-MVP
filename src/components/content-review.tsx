@@ -11,9 +11,10 @@ import { FORMAT_LABELS } from "@/lib/constants";
 import { bucketOf } from "@/lib/content-status";
 import { visualFeedbackConcept } from "@/lib/feedback";
 import { carouselChanges, orderedSlides, planCarouselFeedback, slideChangeUsed } from "@/lib/carousel-feedback";
+import { applyPlatformSelection, businessPlatformOptions, contentTargets, platformsChanged } from "@/lib/content-platforms";
 import { nowIso, parseDate } from "@/lib/utils";
 import { track } from "@/lib/analytics";
-import type { Business, CarouselSlide, ContentItem } from "@/lib/types";
+import type { Business, CarouselSlide, Channel, ContentItem } from "@/lib/types";
 import {
   Check,
   ChevronLeft,
@@ -52,13 +53,15 @@ function contentDate(c: ContentItem, calendars: Record<string, any[]>): string {
   return items.find((it) => it.id === c.calendarItemId)?.date || c.createdAt.slice(0, 10);
 }
 
-// ── Editar copy y fecha (manual, SIN IA) ─────────────────────
+// ── Editar copy, fecha y redes (manual, SIN IA) ──────────────
 export function ContentManualEditModal({
+  business,
   content,
   open,
   onClose,
   onToast,
 }: {
+  business: Business;
   content: ContentItem;
   open: boolean;
   onClose: () => void;
@@ -68,24 +71,43 @@ export function ContentManualEditModal({
   const [caption, setCaption] = React.useState(content.caption);
   const [date, setDate] = React.useState(content.scheduledDate || "");
   const [time, setTime] = React.useState(content.scheduledTime || "");
+  // Redes: el usuario agrega o quita entre las configuradas en su negocio;
+  // nunca puede quedar sin ninguna (ver lib/content-platforms.ts).
+  const [platforms, setPlatforms] = React.useState<Channel[]>(() => contentTargets(content, business));
+  const platformOptions = businessPlatformOptions(business, content);
 
   React.useEffect(() => {
     if (open) {
       setCaption(content.caption);
       setDate(content.scheduledDate || "");
       setTime(content.scheduledTime || "");
+      setPlatforms(contentTargets(content, business));
     }
   }, [open, content.id]);
+
+  const togglePlatform = (p: Channel) =>
+    setPlatforms((cur) => (cur.includes(p) ? (cur.length > 1 ? cur.filter((x) => x !== p) : cur) : [...cur, p]));
 
   function save() {
     const edited: string[] = [];
     if (caption !== content.caption) edited.push("caption");
     if (date !== (content.scheduledDate || "")) edited.push("scheduledDate");
     if (time !== (content.scheduledTime || "")) edited.push("scheduledTime");
+    let platformPatch: Partial<ContentItem> = {};
+    if (platformsChanged(content, business, platforms)) {
+      const sel = applyPlatformSelection(content, platforms);
+      if (!sel.ok) {
+        onToast(sel.error);
+        return;
+      }
+      platformPatch = sel.patch;
+      edited.push("platforms");
+    }
     updateContent(content.id, {
       caption,
       scheduledDate: date || undefined,
       scheduledTime: time || undefined,
+      ...platformPatch,
       lastManualEditAt: nowIso(),
       manuallyEditedFields: Array.from(new Set([...(content.manuallyEditedFields || []), ...edited])),
     });
@@ -97,9 +119,42 @@ export function ContentManualEditModal({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Editar copy y fecha">
+    <Modal open={open} onClose={onClose} title="Editar copy, fecha y redes">
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">Editás vos, sin usar IA ni gastar créditos. La pieza sigue aprobada.</p>
+        {/* Redes donde se publica: chips con logo, de las configuradas en el negocio */}
+        <div className="rounded-xl bg-surface-subtle p-3">
+          <p className="loca-label">Redes donde se publica</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {platformOptions.map((p) => {
+              const on = platforms.includes(p);
+              const last = on && platforms.length === 1;
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => togglePlatform(p)}
+                  disabled={last}
+                  aria-pressed={on}
+                  title={last ? "Tiene que quedar al menos una red" : on ? `Quitar ${p}` : `Agregar ${p}`}
+                  className={
+                    "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition disabled:cursor-not-allowed " +
+                    (on
+                      ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+                      : "border-border bg-card text-muted-foreground-2 hover:border-border-strong hover:bg-surface-subtle")
+                  }
+                >
+                  <PlatformLogo channel={p} size={18} tone={on ? "color" : "mono"} />
+                  {p}
+                  {on && <Check className="h-3.5 w-3.5" />}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            Podés agregar o quitar redes de las que configuraste en tu negocio. Tiene que quedar al menos una.
+          </p>
+        </div>
         {/* Copy primero y grande: es lo que más se lee/edita */}
         <Field label="Copy / caption">
           <Textarea
@@ -608,22 +663,29 @@ export function ContentReviewDeck({
     setCurrentId(next ? next.id : null);
   }
 
-  const platforms = contentPlatforms(current.channel, current.distributionPlatforms, business.marketingChannels);
+  const platforms = contentPlatforms(current.channel, current.distributionPlatforms, business.marketingChannels, current.platformsEdited);
 
   return (
     <div className="space-y-3">
       {/* Encabezado compacto: plataforma + formato · progreso + navegación (item 9) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => setManualOpen(true)}
+          title="Agregar o quitar redes"
+          className="flex items-center gap-2.5 rounded-xl text-left transition hover:bg-surface-subtle"
+        >
           <PlatformLogos channels={platforms} size={32} />
           <div>
-            <p className="text-sm font-bold leading-tight text-foreground">{platforms.join(" + ")}</p>
+            <p className="text-sm font-bold leading-tight text-foreground">
+              {platforms.join(" + ")} <PencilLine className="ml-0.5 inline h-3 w-3 text-muted-foreground" />
+            </p>
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">{typeTag(current.format)}</span>
               {current.status === "needs_changes" && <Badge tone="yellow">Con cambios</Badge>}
             </div>
           </div>
-        </div>
+        </button>
         <div className="flex items-center gap-2">
           <span className="text-xs text-faint">
             Pieza {index + 1}/{ordered.length} por revisar
@@ -670,7 +732,7 @@ export function ContentReviewDeck({
             </Button>
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <Button variant="outline" size="lg" className="flex-1" onClick={() => setManualOpen(true)}>
-                <PencilLine className="h-4 w-4" /> Editar copy y fecha
+                <PencilLine className="h-4 w-4" /> Editar copy, fecha y redes
               </Button>
               <Button variant="outline" size="lg" className="flex-1" onClick={() => setVisualOpen(true)}>
                 <ImageIcon className="h-4 w-4" /> Cambiar imagen/video
@@ -696,7 +758,7 @@ export function ContentReviewDeck({
         </div>
       </div>
 
-      <ContentManualEditModal content={current} open={manualOpen} onClose={() => setManualOpen(false)} onToast={onToast} />
+      <ContentManualEditModal business={business} content={current} open={manualOpen} onClose={() => setManualOpen(false)} onToast={onToast} />
       <ContentVisualEditModal business={business} content={current} open={visualOpen} onClose={() => setVisualOpen(false)} onToast={onToast} />
     </div>
   );

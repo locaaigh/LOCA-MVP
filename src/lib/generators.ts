@@ -12,7 +12,7 @@ import type { Business, CalendarItem, CarouselSlide, Channel, ContentItem, Googl
 const demoDelay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function withCrosspost(content: ContentItem, business: Business): ContentItem {
-  if (content.distributionPlatforms?.length) return content;
+  if (content.platformsEdited || content.distributionPlatforms?.length) return content;
   const usesFacebook = (business.marketingChannels || []).some((c) => /face/i.test(c));
   const platforms: Channel[] = [content.channel];
   if (/insta/i.test(content.channel) && usesFacebook && !platforms.includes("Facebook")) {

@@ -12,6 +12,7 @@
     "test:publish": "tsx scripts/publish/schedule-tests.ts",
     "test:carousel-publish": "tsx scripts/publish/carousel-tests.ts",
     "test:carousel-feedback": "tsx scripts/content/carousel-feedback-tests.ts",
+    "test:platforms": "tsx scripts/content/platforms-tests.ts",
     "test:dates": "TZ=America/Argentina/Buenos_Aires tsx scripts/utils/date-tests.ts",
     "test:onboarding": "tsx scripts/onboarding/model-tests.ts",
     "test:onboarding:update": "tsx scripts/onboarding/model-tests.ts --update"

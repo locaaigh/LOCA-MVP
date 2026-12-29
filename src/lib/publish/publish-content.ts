@@ -14,6 +14,7 @@ import {
 import { publishToLinkedIn, publishDocumentToLinkedIn } from "@/lib/linkedin/publish";
 import { carouselImageUrls, isCarousel } from "./carousel-media";
 import { buildCarouselPdfFromUrls } from "./carousel-pdf";
+import { contentTargets } from "@/lib/content-platforms";
 import { logEvent } from "@/lib/events";
 import type { DataRepository } from "@/lib/repository/types";
 import type { Business, Channel, ContentItem, ContentPublishRecord } from "@/lib/types";
@@ -21,22 +22,12 @@ import type { Business, Channel, ContentItem, ContentPublishRecord } from "@/lib
 export type PublishTrigger = "manual" | "scheduled";
 
 /**
- * Plataformas destino de una pieza (crosspost): el canal principal + las
- * distributionPlatforms. Si no hay explícitas, infiere Instagram → +Facebook
- * cuando el negocio también usa Facebook. Espeja contentPlatforms() del cliente
- * para que "lo que se ve" sea "lo que se publica".
+ * Plataformas destino de una pieza (crosspost): canal principal + extras, con
+ * la inferencia Instagram → +Facebook salvo que el usuario haya editado las
+ * redes (`platformsEdited`). Espeja lo que muestra el cliente.
  */
 export function targetPlatforms(content: ContentItem, business: Business): Channel[] {
-  const out: Channel[] = [content.channel];
-  const add = (p: Channel) => {
-    if (!out.includes(p)) out.push(p);
-  };
-  (content.distributionPlatforms || []).forEach(add);
-  if (!content.distributionPlatforms?.length) {
-    const usesFacebook = (business.marketingChannels || []).some((c) => /face/i.test(c));
-    if (/insta/i.test(content.channel) && usesFacebook) add("Facebook");
-  }
-  return out;
+  return contentTargets(content, business);
 }
 
 function requireImage(content: ContentItem, red: string): string {
