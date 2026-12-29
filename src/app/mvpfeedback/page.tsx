@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand";
+import { ForceLightTheme } from "@/components/force-light-theme";
 import { MvpFeedbackEmbed } from "./mvp-feedback-embed";
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function MvpFeedbackPage() {
   return (
-    <main className="loca-soft-bg min-h-screen px-5 py-10 sm:px-6">
+    <main className="force-light min-h-screen bg-white px-5 py-10 text-foreground sm:px-6">
+      <ForceLightTheme />
       <div className="mx-auto max-w-2xl">
         <div className="flex justify-center">
           <Link href="/dashboard" aria-label="LOCA — dashboard" className="transition hover:opacity-80">
