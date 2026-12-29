@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { SiteNav } from "@/components/marketing/site-nav";
-import { SiteFooter } from "@/components/marketing/site-footer";
+import Link from "next/link";
+import { Logo } from "@/components/brand";
 import { MvpFormEmbed } from "./mvp-form-embed";
 
 export const metadata: Metadata = {
@@ -10,28 +10,31 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+/** Página limpia: sin nav ni footer, solo logo centrado + form. */
 export default function MvpFormPage() {
   return (
-    <main className="min-h-screen">
-      <SiteNav />
+    <main className="loca-soft-bg min-h-screen px-5 py-10 sm:px-6">
+      <div className="mx-auto max-w-2xl">
+        <div className="flex justify-center">
+          <Link href="/" aria-label="LOCA — inicio" className="transition hover:opacity-80">
+            <Logo className="text-3xl" />
+          </Link>
+        </div>
 
-      <section className="loca-hero-bg">
-        <div className="mx-auto max-w-2xl px-5 pb-8 pt-16 text-center sm:px-6 sm:pt-24">
+        <div className="mt-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">MVP</p>
-          <h1 className="mx-auto mt-3 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mt-3 text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Sumate al MVP de LOCA.
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-muted-foreground-2">
+          <p className="mx-auto mt-4 max-w-xl text-balance text-base text-muted-foreground-2">
             Completá el formulario y seguís directo al onboarding para armar tu negocio con Eva.
           </p>
         </div>
-      </section>
 
-      <section className="mx-auto max-w-2xl px-5 pb-24 sm:px-6">
-        <MvpFormEmbed />
-      </section>
-
-      <SiteFooter />
+        <div className="mt-8">
+          <MvpFormEmbed />
+        </div>
+      </div>
     </main>
   );
 }
