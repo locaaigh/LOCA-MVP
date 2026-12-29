@@ -93,7 +93,7 @@ test("post solo LinkedIn → 1.91:1; con crosspost a IG → 4:5", () => {
 test("carrusel → 4:5 y slides 2..8", () => {
   const r = formatRules("Instagram", "carrusel");
   assert.equal(r.aspect, "4:5");
-  assert.deepEqual(r.slides, { min: 2, max: 8 });
+  assert.deepEqual(r.slides, { min: 2, max: 10 });
 });
 test("proporción real → formato (tolerancia 2%)", () => {
   assert.equal(aspectFromDimensions(1856, 2304), "4:5");
@@ -108,6 +108,11 @@ test("assertImageMatchesFormat lanza error claro", () => {
   assert.throws(() => assertImageMatchesFormat({ channel: "Instagram", format: "reel" }), /reel|deshabilitado/i);
   assert.doesNotThrow(() => assertImageMatchesFormat({ channel: "Facebook", format: "post_estatico", width: 1080, height: 1350 }));
   assert.equal(isPublishable("TikTok", "post_estatico"), false);
+  // Carruseles y LinkedIn se publican por API (issue #80): IG CAROUSEL, FB multi-foto, LinkedIn documento PDF.
+  assert.equal(isPublishable("Instagram", "carrusel"), true);
+  assert.equal(isPublishable("LinkedIn", "carrusel"), true);
+  assert.equal(isPublishable("LinkedIn", "post_estatico"), true);
+  assert.equal(isPublishable("Instagram", "story"), false);
 });
 
 // ── prompt builder ──
@@ -164,14 +169,14 @@ test("reel → post_estatico (bloqueado); carrusel según el setting del admin",
 
 // ── carruseles: settings del admin ──
 test("carousel settings: defaults apagados, 5 por defecto, máx 8", () => {
-  assert.deepEqual(DEFAULT_CAROUSEL_SETTINGS, { enabled: false, defaultSlides: 5, maxSlides: 8 });
+  assert.deepEqual(DEFAULT_CAROUSEL_SETTINGS, { enabled: false, defaultSlides: 5, maxSlides: 10 });
   assert.deepEqual(normalizeCarouselSettings(null), DEFAULT_CAROUSEL_SETTINGS);
   assert.deepEqual(normalizeCarouselSettings({}), DEFAULT_CAROUSEL_SETTINGS);
 });
 test("carousel settings: valores inválidos se acotan a 2..8 y default ≤ máximo", () => {
   assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 20, maxSlides: 3 }), { enabled: true, defaultSlides: 3, maxSlides: 3 });
-  assert.deepEqual(normalizeCarouselSettings({ enabled: "yes", defaultSlides: 1, maxSlides: "x" }), { enabled: false, defaultSlides: 2, maxSlides: 8 });
-  assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 4.6 }), { enabled: true, defaultSlides: 5, maxSlides: 8 });
+  assert.deepEqual(normalizeCarouselSettings({ enabled: "yes", defaultSlides: 1, maxSlides: "x" }), { enabled: false, defaultSlides: 2, maxSlides: 10 });
+  assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 4.6 }), { enabled: true, defaultSlides: 5, maxSlides: 10 });
 });
 test("resolveSlideCount: pedido acotado por el máximo; sin pedido → default", () => {
   const st = normalizeCarouselSettings({ enabled: true, defaultSlides: 5, maxSlides: 6 });

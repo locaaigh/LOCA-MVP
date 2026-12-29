@@ -5,14 +5,14 @@
 //  - enabled:       si el calendario puede proponer carruseles. Apagado por
 //                   defecto hasta validar generación + publicación.
 //  - defaultSlides: cuántas slides genera el agente si nadie pide otra cosa.
-//  - maxSlides:     tope por carrusel (Instagram admite 10; el agente, 8).
+//  - maxSlides:     tope por carrusel (Instagram admite 10 imágenes por post).
 // Se edita en /admin/carousels sin redeploy (tabla app_settings, clave "carousel").
 // ─────────────────────────────────────────────────────────────
 
 export const CAROUSEL_SETTINGS_KEY = "carousel";
 
-/** Límites duros: debajo de 2 no es carrusel; arriba de 8 el agente no lo soporta. */
-export const CAROUSEL_LIMITS = { min: 2, max: 8 } as const;
+/** Límites duros: debajo de 2 no es carrusel; 10 es el máximo que publica Instagram (decisión 29-12-2026). */
+export const CAROUSEL_LIMITS = { min: 2, max: 10 } as const;
 
 export interface CarouselSettings {
   enabled: boolean;
@@ -23,7 +23,7 @@ export interface CarouselSettings {
 export const DEFAULT_CAROUSEL_SETTINGS: CarouselSettings = {
   enabled: false,
   defaultSlides: 5,
-  maxSlides: 8,
+  maxSlides: 10,
 };
 
 function clampInt(v: unknown, fallback: number): number {

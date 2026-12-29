@@ -114,7 +114,7 @@ export const carouselOutputSchema = z
           .passthrough()
       )
       .min(2)
-      .max(8),
+      .max(10),
   })
   .passthrough();
 
