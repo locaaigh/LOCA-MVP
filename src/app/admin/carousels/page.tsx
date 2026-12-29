@@ -121,7 +121,7 @@ export default function CarouselsAdminPage() {
               ))}
             </select>
             <p className="mt-1 text-[11px] text-muted-foreground">
-              Tope duro {limits.min} a {limits.max} (Instagram admite hasta 10; el agente, 8). Cada slide es una imagen generada: más slides, más costo.
+              Tope duro {limits.min} a {limits.max} (Instagram publica hasta 10 imágenes por carrusel). Cada slide es una imagen generada: más slides, más costo.
             </p>
           </label>
         </div>
@@ -146,7 +146,7 @@ export default function CarouselsAdminPage() {
           <li>Eva escribe el copy y, por slide, el concepto visual y el titular (portada → puntos → cierre con CTA).</li>
           <li>Cada slide se genera como imagen propia (mismo estilo y referencias). La portada es la imagen principal.</li>
           <li>En la pieza se puede regenerar una slide sin tocar las demás. El export pack incluye todas las slides.</li>
-          <li>La publicación automática de carruseles todavía no está: se publican a mano con el export pack (issue #80).</li>
+          <li>Se publican solos (botón y programación): Instagram como carrusel, Facebook como post multi-foto y LinkedIn como documento PDF deslizable. Todas las slides tienen que tener imagen; si falta una, la publicación avisa cuál.</li>
         </ul>
       </Card>
     </div>

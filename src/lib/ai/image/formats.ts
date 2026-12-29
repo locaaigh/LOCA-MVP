@@ -79,10 +79,8 @@ export function imageFormatFor(
 function publishability(channel: Channel, format: ContentFormat): { ok: boolean; reason?: string } {
   if (!isFormatEnabled(format)) return { ok: false, reason: `El formato ${format} está deshabilitado (flag DISABLED_CONTENT_FORMATS).` };
   if (channel === "TikTok") return { ok: false, reason: "TikTok no tiene publicación automática en LOCA." };
-  if (channel === "LinkedIn") return { ok: false, reason: "La publicación en LinkedIn todavía no está implementada." };
-  if (format === "post_estatico") return { ok: true };
+  if (format === "post_estatico" || format === "carrusel") return { ok: true };
   if (format === "story") return { ok: false, reason: "La publicación de stories (B5) todavía no está implementada: se sube a mano desde el celular." };
-  if (format === "carrusel") return { ok: false, reason: "La publicación de carruseles (B3) todavía no está implementada." };
   if (format === "reel") return { ok: false, reason: "Los reels están fuera de alcance (B4)." };
   return { ok: false, reason: `El formato ${format} no se publica en redes.` };
 }
@@ -110,7 +108,7 @@ export function formatRules(
     height: h,
     publishable: pub.ok,
     reason: pub.reason,
-    slides: format === "carrusel" ? { min: 2, max: 8 } : undefined,
+    slides: format === "carrusel" ? { min: 2, max: 10 } : undefined,
     safeArea: format === "story" ? { top: 0.15, bottom: 0.15 } : { top: 0, bottom: 0 },
     composition: COMPOSITION[aspect],
     notes,

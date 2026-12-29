@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// Carrusel (B3, capa de agentes): narrativa de 2 a 8 slides con rol, misma
+// Carrusel (B3, capa de agentes): narrativa de 2 a 10 slides con rol, misma
 // variante de estilo y mismas referencias en todas. Las imágenes se generan
 // en paralelo (límite 2) con estado por slide: una slide que falla no tumba
 // el carrusel. El flag `carrusel` sigue apagado hasta que exista UI y publicación.
@@ -27,7 +27,7 @@ export interface CarouselAgentInput {
   slideCount?: number;
 }
 
-export const CAROUSEL_SLIDES = { min: 2, max: 8, default: 5 } as const;
+export const CAROUSEL_SLIDES = { min: 2, max: 10, default: 5 } as const;
 
 /** Paso 1: copy + slides (texto). */
 export const carouselAgent: Agent<CarouselAgentInput, ContentItem> = {

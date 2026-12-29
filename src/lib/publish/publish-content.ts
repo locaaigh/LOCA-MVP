@@ -6,9 +6,14 @@
 // ─────────────────────────────────────────────────────────────
 import { getConnection, type ConnectionRow } from "@/lib/connections/repository";
 import { decryptToken } from "@/lib/connections/crypto";
-import { publishToInstagram, publishToFacebook } from "@/lib/meta/publish";
-import { publishToInstagram as publishToInstagramDirect } from "@/lib/instagram/publish";
-import { publishToLinkedIn } from "@/lib/linkedin/publish";
+import { publishToInstagram, publishToFacebook, publishCarouselToInstagram, publishCarouselToFacebook } from "@/lib/meta/publish";
+import {
+  publishToInstagram as publishToInstagramDirect,
+  publishCarouselToInstagram as publishCarouselToInstagramDirect,
+} from "@/lib/instagram/publish";
+import { publishToLinkedIn, publishDocumentToLinkedIn } from "@/lib/linkedin/publish";
+import { carouselImageUrls, isCarousel } from "./carousel-media";
+import { buildCarouselPdfFromUrls } from "./carousel-pdf";
 import { logEvent } from "@/lib/events";
 import type { DataRepository } from "@/lib/repository/types";
 import type { Business, Channel, ContentItem, ContentPublishRecord } from "@/lib/types";
@@ -44,24 +49,28 @@ function requireImage(content: ContentItem, red: string): string {
 type OneResult = { mediaId: string; permalink?: string };
 type Connections = { fb: ConnectionRow | null; ig: ConnectionRow | null; li: ConnectionRow | null };
 
-/** Publica la pieza en UNA plataforma. Lanza Error si no se puede. */
+/**
+ * Publica la pieza en UNA plataforma. Lanza Error si no se puede.
+ * Carruseles (issue #80): Instagram = post CAROUSEL con todas las slides;
+ * Facebook = post multi-foto; LinkedIn = documento PDF (carrusel deslizable).
+ * Si falta alguna slide, `carouselImageUrls` corta antes de tocar la red.
+ */
 async function publishOnePlatform(
   platform: Channel,
   content: ContentItem,
   caption: string,
   conns: Connections
 ): Promise<OneResult> {
-  // Carruseles: hasta que exista la publicación multi-imagen (issue #80) no se
-  // publica solo la portada como si fuera un post simple.
-  if (content.format === "carrusel") {
-    throw new Error("La publicación automática de carruseles todavía no está disponible. Publicalo a mano con el export pack.");
-  }
+  const carousel = isCarousel(content);
   const usingFacebook = !!(conns.fb && conns.fb.status === "active" && conns.fb.page_access_token_enc);
 
   if (platform === "Instagram") {
     // Preferimos la cuenta de IG vinculada a la página (conexión de Meta).
     if (usingFacebook && conns.fb!.ig_user_id) {
       const pageToken = decryptToken(conns.fb!.page_access_token_enc!);
+      if (carousel) {
+        return publishCarouselToInstagram(conns.fb!.ig_user_id, pageToken, { imageUrls: carouselImageUrls(content, "Instagram"), caption });
+      }
       return publishToInstagram(conns.fb!.ig_user_id, pageToken, {
         imageUrl: requireImage(content, "Instagram"),
         caption,
@@ -70,6 +79,9 @@ async function publishOnePlatform(
     // Fallback: conexión de Instagram Login (negocios sin página de FB).
     if (conns.ig && conns.ig.status === "active" && conns.ig.account_id) {
       const igToken = decryptToken(conns.ig.user_access_token_enc);
+      if (carousel) {
+        return publishCarouselToInstagramDirect(conns.ig.account_id, igToken, { imageUrls: carouselImageUrls(content, "Instagram"), caption });
+      }
       return publishToInstagramDirect(conns.ig.account_id, igToken, {
         imageUrl: requireImage(content, "Instagram"),
         caption,
@@ -83,6 +95,9 @@ async function publishOnePlatform(
       throw new Error("No hay una página de Facebook conectada. Conectá Facebook en Configuración.");
     }
     const pageToken = decryptToken(conns.fb!.page_access_token_enc!);
+    if (carousel) {
+      return publishCarouselToFacebook(conns.fb!.account_id, pageToken, { message: caption, imageUrls: carouselImageUrls(content, "Facebook") });
+    }
     return publishToFacebook(conns.fb!.account_id, pageToken, {
       message: caption,
       imageUrl: content.imageUrl,
@@ -94,7 +109,13 @@ async function publishOnePlatform(
       throw new Error("No hay una conexión de LinkedIn activa con una página. Conectá LinkedIn en Configuración.");
     }
     const liToken = decryptToken(conns.li.user_access_token_enc);
-    return publishToLinkedIn(`urn:li:organization:${conns.li.account_id}`, liToken, {
+    const orgUrn = `urn:li:organization:${conns.li.account_id}`;
+    if (carousel) {
+      const urls = carouselImageUrls(content, "LinkedIn");
+      const pdf = await buildCarouselPdfFromUrls(urls, { title: content.title });
+      return publishDocumentToLinkedIn(orgUrn, liToken, { pdf, title: content.title || "Carrusel", caption });
+    }
+    return publishToLinkedIn(orgUrn, liToken, {
       imageUrl: requireImage(content, "LinkedIn"),
       caption,
     });

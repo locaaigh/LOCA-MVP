@@ -178,7 +178,7 @@ ${feedback ? `\nAJUSTE PEDIDO POR EL USUARIO (aplicalo): "${feedback}"\n` : ""}
 Generá un calendario de ${count} publicaciones para el próximo mes. Es un BRIEF por pieza: después otro paso escribe cada pieza, así que lo importante es que las ${count} sean distintas entre sí.
 
 REGLAS:
-- Usá SOLO estos formatos: ${formats.join(", ")}. NO uses ningún otro (${formats.includes("carrusel") ? "los carruseles son de 2 a 8 imágenes con una idea por slide; usalos para educativo, listas y paso a paso, no más de 1 de cada 4 piezas" : "no hay carrusel"}; no hay reel${formats.includes("story") ? "; las stories son imagen fija con texto" : ""}).
+- Usá SOLO estos formatos: ${formats.join(", ")}. NO uses ningún otro (${formats.includes("carrusel") ? "los carruseles son de 2 a 10 imágenes con una idea por slide; usalos para educativo, listas y paso a paso, no más de 1 de cada 4 piezas" : "no hay carrusel"}; no hay reel${formats.includes("story") ? "; las stories son imagen fija con texto" : ""}).
 - Propósitos posibles y qué significan:
 ${purposes}
 - Repartí los propósitos según el mix. Si no hay mix: ~40% venta/producto, ~25% educativo, ~15% promo, ~10% marca o detrás de escena, ~10% testimonio o fecha especial. Si el negocio tiene fechas especiales dentro del mes, incluilas con propósito fecha_especial.
@@ -326,7 +326,7 @@ Devolvé EXACTAMENTE este JSON:
 }`;
 }
 
-/** Carrusel: narrativa de 2 a 8 slides con rol, mismo estilo y mismas referencias. */
+/** Carrusel: narrativa de 2 a 10 slides con rol, mismo estilo y mismas referencias. */
 export function carouselPrompt(item: CalendarItem, slideCount: number): string {
   const purpose = item.purpose ?? "educativo";
   return `
