@@ -19,6 +19,7 @@ const APP_PREFIXES = [
   "/demo",
   "/auth",
   "/admin",
+  "/mvpfeedback",
 ];
 
 /** Rutas que pertenecen solo a la WEB de marketing (heyloca.ai). */
@@ -28,6 +29,7 @@ const MARKETING_ONLY_PREFIXES = [
   "/como-funciona",
   "/funcionalidades",
   "/contacto",
+  "/mvpform",
 ];
 
 /** Compartidas por ambos dominios (nunca se redirigen): legal, api, assets. */

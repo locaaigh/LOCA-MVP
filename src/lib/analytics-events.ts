@@ -90,6 +90,9 @@ export const CLIENT_ONLY_EVENTS = [
   "ads_generated",
   "calendar_item_clicked",
   "cta_clicked",
+  // Forms de Tally embebidos (/mvpform en la web, /mvpfeedback en la app)
+  "mvp_form_submitted",
+  "mvp_feedback_submitted",
 ] as const;
 
 export type ServerEventName = (typeof SERVER_EVENTS)[number];
