@@ -44,6 +44,12 @@ function createLimiter(limit: number) {
 // Máximo de imágenes generándose a la vez (no saturar el rate limit de Gemini).
 const IMAGE_CONCURRENCY = 2;
 
+/** Errores por los que vale la pena reintentar una slide una vez (timeout/504 de Vercel, red caída). */
+export function isRetryable(e: unknown): boolean {
+  const msg = (e instanceof Error ? e.message : String(e ?? "")).toLowerCase();
+  return /504|502|503|timeout|timed out|gateway|failed to fetch|network|load failed|aborted/.test(msg);
+}
+
 /** Evita duplicar batch al aprobar estrategia y al montar /content?generate=1. */
 const contentGenInFlight = new Set<string>();
 const contentGenListeners = new Set<() => void>();
@@ -319,14 +325,28 @@ export function useGenerators() {
   async function generateCarouselSlides(
     content: ContentItem,
     business: Business,
-    opts?: { skipSync?: boolean; concept?: string; onSlide?: (done: number, total: number) => void }
+    opts?: {
+      skipSync?: boolean;
+      /** Concepto ajustado para TODAS las slides (legacy). Preferir conceptFor. */
+      concept?: string;
+      /** Concepto ajustado por slide (feedback visual): cada slide parte de su propio concepto. */
+      conceptFor?: (slide: CarouselSlide) => string | undefined;
+      /** Solo estas slides (feedback a una, reintento). Sin esto, todas. */
+      slideIds?: string[];
+      onSlide?: (done: number, total: number) => void;
+    }
   ) {
-    const slides = [...(content.carouselSlides ?? [])].sort((a, b) => a.order - b.order);
+    const all = [...(content.carouselSlides ?? [])].sort((a, b) => a.order - b.order);
+    const only = opts?.slideIds ? new Set(opts.slideIds) : null;
+    const slides = only ? all.filter((s) => only.has(s.id)) : all;
+    const targetIds = new Set(slides.map((s) => s.id));
+    // Mientras se regenera, la slide se ve "Eva trabajando" (sin la imagen vieja).
+    const marked = all.map((s) => (targetIds.has(s.id) ? { ...s, imageUrl: undefined, imageStatus: "generando" as const, imageError: undefined } : s));
     store.updateContent(content.id, {
-      imageStatus: "generando",
-      imageError: undefined,
-      carouselSlides: slides.map((s) => ({ ...s, imageStatus: "generando" as const, imageError: undefined })),
+      ...(targetIds.has(all[0]?.id) ? { imageUrl: undefined, imageStatus: "generando" as const, imageError: undefined } : {}),
+      carouselSlides: marked,
     });
+    const syncContent: ContentItem = { ...content, carouselSlides: marked };
     if (business.isDemo) {
       await demoDelay(500);
       const done = slides.map((s) => ({
@@ -344,11 +364,12 @@ export function useGenerators() {
     const results = await Promise.all(
       slides.map((slide) =>
         limiter(async () => {
+          const concept = opts?.conceptFor ? opts.conceptFor(slide) : opts?.concept;
           try {
             // El primer request lleva el sync (si corresponde); los demás ya encuentran la pieza en el servidor.
-            const syncOpts = firstSync ? { includeBusiness: business, includeContent: content } : { skipSync: true as const };
+            const syncOpts = firstSync ? { includeBusiness: business, includeContent: syncContent } : { skipSync: true as const };
             firstSync = false;
-            const res = await api.image(business.id, content.id, syncOpts, opts?.concept, slide.id);
+            const res = await requestSlide(business, content.id, syncOpts, concept, slide);
             if (res.data.slide) patchSlide(content.id, res.data.slide);
             if (slide.order === 0 && res.data.status === "generada") {
               store.updateContent(content.id, { imageUrl: res.data.imageUrl, imageProvider: res.data.provider });
@@ -366,8 +387,10 @@ export function useGenerators() {
         })
       )
     );
-    const cover = results.find((s) => s.order === 0) ?? results[0];
-    const failed = results.filter((s) => s.imageStatus === "error").length;
+    const current = useStore.getState().contents.find((c) => c.id === content.id);
+    const finalSlides = current?.carouselSlides ?? results;
+    const cover = finalSlides.find((s) => s.order === 0) ?? finalSlides[0];
+    const failed = finalSlides.filter((s) => s.imageStatus === "error").length;
     const imageError = failed ? `${failed} slide${failed > 1 ? "s" : ""} sin imagen` : undefined;
     store.updateContent(content.id, {
       imageStatus: cover?.imageStatus === "generada" ? "generada" : "error",
@@ -379,11 +402,33 @@ export function useGenerators() {
     return { imageUrl: cover.imageUrl || "", prompt: cover.imagePrompt, provider: (cover.imageProvider ?? "mock") as "openai" | "gemini" | "mock", status: "generada" as const, warning: imageError };
   }
 
+  /**
+   * Pide UNA slide a /api/image con un reintento automático si el request
+   * falla (504 de Vercel, red). Sebi 28-12: carruseles con slides "vacías"
+   * por un 504 aislado.
+   */
+  async function requestSlide(
+    business: Business,
+    contentId: string,
+    syncOpts: Parameters<typeof api.image>[2],
+    concept: string | undefined,
+    slide: CarouselSlide
+  ) {
+    try {
+      return await api.image(business.id, contentId, syncOpts, concept, slide.id);
+    } catch (e) {
+      if (!isRetryable(e)) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
+      return api.image(business.id, contentId, { skipSync: true }, concept, slide.id);
+    }
+  }
+
   /** Regenera UNA slide de un carrusel (las demás quedan como están). */
   async function generateCarouselSlide(content: ContentItem, business: Business, slideId: string, concept?: string) {
     const slide = content.carouselSlides?.find((s) => s.id === slideId);
     if (!slide) throw new Error("Slide no encontrada");
-    patchSlide(content.id, { ...slide, imageStatus: "generando", imageError: undefined });
+    patchSlide(content.id, { ...slide, imageUrl: undefined, imageStatus: "generando", imageError: undefined });
+    if (slide.order === 0) store.updateContent(content.id, { imageUrl: undefined, imageStatus: "generando", imageError: undefined });
     if (business.isDemo) {
       await demoDelay(400);
       const url = brandedPlaceholder({ format: content.imageFormat, label: business.name, concept: slide.overlay?.headline || slide.visualConcept });
@@ -392,7 +437,7 @@ export function useGenerators() {
       return;
     }
     try {
-      const res = await api.image(business.id, content.id, { includeBusiness: business, includeContent: content }, concept, slideId);
+      const res = await requestSlide(business, content.id, { includeBusiness: business, includeContent: content }, concept, slide);
       if (res.data.slide) patchSlide(content.id, res.data.slide);
       if (slide.order === 0 && res.data.status === "generada") {
         store.updateContent(content.id, { imageUrl: res.data.imageUrl, imageStatus: "generada", imageProvider: res.data.provider, imageError: undefined });
@@ -493,6 +538,7 @@ export function useGenerators() {
     generateAllContent,
     generateImage,
     generateCarouselSlide,
+    generateCarouselSlides,
     applyFeedback,
     generateAds,
   };

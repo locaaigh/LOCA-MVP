@@ -106,7 +106,8 @@ function CarouselPreview({
   const go = (e: React.MouseEvent, d: number) => {
     e.preventDefault();
     e.stopPropagation();
-    setI((v) => (v + d + slides.length) % slides.length);
+    // Sin "wrap": en la última no se vuelve a la primera (Sebi, 28-12-2026).
+    setI((v) => Math.max(0, Math.min(slides.length - 1, v + d)));
   };
 
   return (
@@ -130,7 +131,8 @@ function CarouselPreview({
             type="button"
             aria-label="Slide anterior"
             onClick={(e) => go(e, -1)}
-            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white transition hover:bg-black/70"
+            disabled={i === 0}
+            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white transition hover:bg-black/70 disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -138,7 +140,8 @@ function CarouselPreview({
             type="button"
             aria-label="Slide siguiente"
             onClick={(e) => go(e, 1)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white transition hover:bg-black/70"
+            disabled={i >= slides.length - 1}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 p-1.5 text-white transition hover:bg-black/70 disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

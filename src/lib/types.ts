@@ -341,6 +341,12 @@ export interface CarouselSlide {
   role?: CarouselSlideRole;
   overlay?: OverlaySpec;
   generation?: GenerationMeta;
+  // Feedback visual POR SLIDE (29-12-2026): cada imagen del carrusel tiene su
+  // propio cambio incluido. Un feedback general consume el de cada slide.
+  visualChangeCount?: number;
+  selectedVisualFeedbackTags?: string[];
+  customVisualFeedback?: string;
+  visualChangeRequestedAt?: string;
 }
 
 export interface FeedbackEntry {
@@ -433,6 +439,9 @@ export interface ContentItem {
   isMock?: boolean;
   visualChangeRequestedAt?: string;
   visualChangeCount?: number;
+  // Carrusel: camino elegido para el cambio incluido (excluyentes, 29-12-2026):
+  // "all" = un solo prompt para todo el carrusel; "slides" = un cambio por slide.
+  carouselFeedbackMode?: "all" | "slides";
   createdAt: string;
   updatedAt: string;
 }
