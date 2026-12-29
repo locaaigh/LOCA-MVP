@@ -4,7 +4,9 @@
 //
 //  - enabled:       si el calendario puede proponer carruseles. Apagado por
 //                   defecto hasta validar generación + publicación.
-//  - defaultSlides: cuántas slides genera el agente si nadie pide otra cosa.
+//  - defaultSlides: cantidad SUGERIDA. Eva elige la cantidad según el
+//                   contenido (una slide por paso/ítem + portada + cierre); este
+//                   valor es la referencia cuando el tema no fija cantidad.
 //  - maxSlides:     tope por carrusel (Instagram admite 10 imágenes por post).
 // Se edita en /admin/carousels sin redeploy (tabla app_settings, clave "carousel").
 // ─────────────────────────────────────────────────────────────
@@ -40,8 +42,19 @@ export function normalizeCarouselSettings(raw: unknown): CarouselSettings {
   return { enabled: r.enabled === true, defaultSlides, maxSlides };
 }
 
-/** Cantidad de slides efectiva para un pedido (sin pedido → default; siempre dentro del tope). */
-export function resolveSlideCount(settings: CarouselSettings, requested?: number): number {
+export interface SlideBudget {
+  /** Referencia para Eva cuando el tema no fija cantidad (default del admin o pedido explícito). */
+  suggested: number;
+  /** Tope duro: nunca se generan más slides que esto. */
+  max: number;
+}
+
+/**
+ * Presupuesto de slides para un carrusel: Eva elige la cantidad según el
+ * contenido, entre CAROUSEL_LIMITS.min y `max`; `suggested` orienta cuando el
+ * tema no fija cantidad (sin pedido → default del admin; siempre ≤ máximo).
+ */
+export function slideBudget(settings: CarouselSettings, requested?: number): SlideBudget {
   const n = requested == null || !(requested > 0) ? settings.defaultSlides : clampInt(requested, settings.defaultSlides);
-  return Math.min(n, settings.maxSlides);
+  return { suggested: Math.min(n, settings.maxSlides), max: settings.maxSlides };
 }

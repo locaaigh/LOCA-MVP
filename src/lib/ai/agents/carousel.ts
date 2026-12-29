@@ -9,6 +9,7 @@ import { nowIso, uid } from "@/lib/utils";
 import { mockContent } from "../mock";
 import { SYSTEM_EVA, carouselPrompt, stableContext } from "../prompts";
 import { asString } from "../shared/normalize";
+import type { SlideBudget } from "../carousel-settings";
 import { carouselOutputSchema } from "../shared/schemas";
 import type { Agent, AgentResult } from "../shared/result";
 import type { AiMeta } from "@/lib/types";
@@ -24,17 +25,35 @@ export interface CarouselAgentInput {
   business: Business;
   strategy: Strategy;
   calendarItem: CalendarItem;
-  slideCount?: number;
+  /** Presupuesto de slides (admin): sugeridas + tope. Sin él, CAROUSEL_SLIDES. */
+  slides?: SlideBudget;
 }
 
 export const CAROUSEL_SLIDES = { min: 2, max: 10, default: 5 } as const;
+
+/** Acota el presupuesto a los límites duros del agente. */
+function budgetOf(input?: SlideBudget): SlideBudget {
+  const max = Math.max(CAROUSEL_SLIDES.min, Math.min(CAROUSEL_SLIDES.max, input?.max ?? CAROUSEL_SLIDES.max));
+  const suggested = Math.max(CAROUSEL_SLIDES.min, Math.min(max, input?.suggested ?? CAROUSEL_SLIDES.default));
+  return { suggested, max };
+}
+
+/**
+ * Si el modelo devuelve más slides que el tope, nos quedamos con las primeras
+ * (max-1) y la última (que es el cierre con CTA). Debajo del tope, la cantidad
+ * la eligió Eva según el contenido y se respeta.
+ */
+export function capSlides<T>(slides: T[], max: number): T[] {
+  return slides.length > max ? [...slides.slice(0, max - 1), slides[slides.length - 1]] : slides;
+}
 
 /** Paso 1: copy + slides (texto). */
 export const carouselAgent: Agent<CarouselAgentInput, ContentItem> = {
   id: "carousel",
 
-  async run({ business, strategy, calendarItem, slideCount }): Promise<AgentResult<ContentItem>> {
-    const count = Math.max(CAROUSEL_SLIDES.min, Math.min(CAROUSEL_SLIDES.max, slideCount ?? CAROUSEL_SLIDES.default));
+  async run({ business, strategy, calendarItem, slides: budgetIn }): Promise<AgentResult<ContentItem>> {
+    const budget = budgetOf(budgetIn);
+    const count = budget.suggested; // solo para el mock
     const fb = mockContent(business, strategy, { ...calendarItem, format: "carrusel" });
     const purpose = calendarItem.purpose ?? "educativo";
     const style = resolvePieceStyle(business, purpose);
@@ -65,14 +84,12 @@ export const carouselAgent: Agent<CarouselAgentInput, ContentItem> = {
       "carousel",
       () => ({ ...base, carouselSlides: mockSlides(), isMock: true }),
       async (chatJson) => {
-        const j = await chatJson(SYSTEM_EVA, carouselPrompt(calendarItem, count), {
+        const j = await chatJson(SYSTEM_EVA, carouselPrompt(calendarItem, budget), {
           cachePrefix: stableContext(business, strategy),
           schema: carouselOutputSchema,
         });
-        // El modelo a veces devuelve más slides que las pedidas: nos quedamos con
-        // las primeras (count-1) y la última (que es el cierre con CTA).
-        const raw = j.slides.length > count ? [...j.slides.slice(0, count - 1), j.slides[j.slides.length - 1]] : j.slides;
-        const slides: CarouselSlide[] = raw.slice(0, CAROUSEL_SLIDES.max).map((s, i) => {
+        const raw = capSlides(j.slides, budget.max);
+        const slides: CarouselSlide[] = raw.map((s, i) => {
           const overlay: OverlaySpec | undefined = s.overlay?.headline
             ? {
                 treatment: style.treatment.id,
