@@ -154,9 +154,9 @@ Legales (páginas Next que deployan con la app; también hay HTML autocontenidos
 ## 6. Dominios — split web de marketing / plataforma
 
 ```
-www.heyloca.ai  → web de marketing   (/, /precios, /funcionalidades, /como-funciona, /contacto, /para/*)
+www.heyloca.ai  → web de marketing   (/, /precios, /funcionalidades, /como-funciona, /contacto, /para/*, /mvpform)
 heyloca.ai      → 308 a www.heyloca.ai (redirect de dominio en Vercel; www es el canónico)
-app.heyloca.ai  → plataforma          (/dashboard, /onboarding, /login, /signup, /strategy, /content, …)
+app.heyloca.ai  → plataforma          (/dashboard, /onboarding, /login, /signup, /strategy, /content, /mvpfeedback, …)
 /legal/*, /api/*                      → compartidas, se sirven en ambos hosts sin redirect
 ```
 
