@@ -494,7 +494,7 @@ function Gallery({
           <Link href={`/content/${c.id}`} className="relative block">
             <ContentPreview content={c} business={business} className="!shadow-none" />
             <PlatformLogos
-              channels={contentPlatforms(c.channel, c.distributionPlatforms, business.marketingChannels)}
+              channels={contentPlatforms(c.channel, c.distributionPlatforms, business.marketingChannels, c.platformsEdited)}
               size={28}
               className="absolute right-2.5 top-2.5 drop-shadow-lg"
             />
@@ -655,7 +655,7 @@ function BibliotecaGallery({
                 <div className="relative">
                   <ContentPreview content={c} business={business} className="!shadow-none" />
                   <PlatformLogos
-                    channels={contentPlatforms(c.channel, c.distributionPlatforms, business.marketingChannels)}
+                    channels={contentPlatforms(c.channel, c.distributionPlatforms, business.marketingChannels, c.platformsEdited)}
                     size={28}
                     className="absolute right-2.5 top-2.5 drop-shadow-lg"
                   />

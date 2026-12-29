@@ -161,15 +161,17 @@ export function PlatformLogo({
 export function contentPlatforms(
   channel: string,
   distributionPlatforms?: string[],
-  businessChannels?: string[]
+  businessChannels?: string[],
+  /** true si el usuario eligió las redes a mano: sin inferencia (ver lib/content-platforms.ts). */
+  platformsEdited?: boolean
 ): string[] {
   const out: string[] = [channel];
   const add = (p: string) => {
     if (!out.some((x) => normalize(x) === normalize(p))) out.push(p);
   };
   (distributionPlatforms || []).forEach(add);
-  // Inferencia por defecto (solo si no se definieron explícitas).
-  if (!distributionPlatforms?.length) {
+  // Inferencia por defecto (solo si no se definieron explícitas ni se editaron).
+  if (!platformsEdited && !distributionPlatforms?.length) {
     const usesFacebook = (businessChannels || []).some((c) => /face/i.test(c));
     if (normalize(channel) === "instagram" && usesFacebook) add("Facebook");
   }

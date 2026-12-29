@@ -394,6 +394,9 @@ export interface ContentItem {
   // Redes adicionales donde se publica el mismo contenido (crosspost). Opcional.
   // Si está vacío, se infiere en presentación (ej: Instagram → Facebook si el negocio lo usa).
   distributionPlatforms?: Channel[];
+  // true cuando el usuario eligió las redes a mano (Revisión): se publica en
+  // channel + distributionPlatforms tal cual, sin inferir Facebook.
+  platformsEdited?: boolean;
   format: ContentFormat;
   objective: string;
   contentPillar: string;
