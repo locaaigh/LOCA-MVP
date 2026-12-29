@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/brand";
+import { ForceLightTheme } from "@/components/force-light-theme";
 import { MvpFormEmbed } from "./mvp-form-embed";
 
 export const metadata: Metadata = {
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 /** Página limpia: sin nav ni footer, solo logo centrado + form. */
 export default function MvpFormPage() {
   return (
-    <main className="loca-soft-bg min-h-screen px-5 py-10 sm:px-6">
+    <main className="force-light min-h-screen bg-white px-5 py-10 text-foreground sm:px-6">
+      <ForceLightTheme />
       <div className="mx-auto max-w-2xl">
         <div className="flex justify-center">
           <Link href="/" aria-label="LOCA — inicio" className="transition hover:opacity-80">

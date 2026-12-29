@@ -3,7 +3,12 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  /* `.force-light`: páginas que se ven siempre claras aunque <html> tenga
+     `.dark` (forms de Tally). Al declarar los tokens light en el wrapper,
+     pisan a los heredados del html sin depender de JS (sin flash). */
+  :root,
+  .force-light {
+    color-scheme: light;
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
     /* ── Tokens semánticos · LIGHT ──
