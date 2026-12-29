@@ -13,16 +13,13 @@ export default function MvpFeedbackPage() {
   return (
     <main className="loca-soft-bg min-h-screen px-5 py-10 sm:px-6">
       <div className="mx-auto max-w-2xl">
-        <div className="flex items-center justify-between">
+        <div className="flex justify-center">
           <Link href="/dashboard" aria-label="LOCA — dashboard" className="transition hover:opacity-80">
-            <Logo className="text-2xl" />
-          </Link>
-          <Link href="/dashboard" className="text-sm font-medium text-muted-foreground-2 transition hover:text-foreground">
-            Volver al dashboard
+            <Logo className="text-3xl" />
           </Link>
         </div>
 
-        <div className="mt-10 text-center">
+        <div className="mt-8 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">MVP</p>
           <h1 className="mt-3 text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             ¿Cómo te fue con LOCA?
