@@ -46,13 +46,13 @@ export async function PATCH(req: NextRequest) {
   const current = (await getCarouselSettingsRow(true)).settings;
   const merged = normalizeCarouselSettings({ ...current, ...body });
   if (body.defaultSlides != null && (body.defaultSlides < CAROUSEL_LIMITS.min || body.defaultSlides > CAROUSEL_LIMITS.max)) {
-    return NextResponse.json({ error: `Las slides por defecto van de ${CAROUSEL_LIMITS.min} a ${CAROUSEL_LIMITS.max}` }, { status: 400 });
+    return NextResponse.json({ error: `Las slides sugeridas van de ${CAROUSEL_LIMITS.min} a ${CAROUSEL_LIMITS.max}` }, { status: 400 });
   }
   if (body.maxSlides != null && (body.maxSlides < CAROUSEL_LIMITS.min || body.maxSlides > CAROUSEL_LIMITS.max)) {
     return NextResponse.json({ error: `El máximo va de ${CAROUSEL_LIMITS.min} a ${CAROUSEL_LIMITS.max}` }, { status: 400 });
   }
   if (body.defaultSlides != null && body.maxSlides == null && body.defaultSlides > current.maxSlides) {
-    return NextResponse.json({ error: `Las slides por defecto no pueden superar el máximo (${current.maxSlides})` }, { status: 400 });
+    return NextResponse.json({ error: `Las slides sugeridas no pueden superar el máximo (${current.maxSlides})` }, { status: 400 });
   }
 
   const { error } = await supabase.from("app_settings").upsert(

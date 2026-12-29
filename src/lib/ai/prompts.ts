@@ -327,10 +327,10 @@ Devolvé EXACTAMENTE este JSON:
 }
 
 /** Carrusel: narrativa de 2 a 10 slides con rol, mismo estilo y mismas referencias. */
-export function carouselPrompt(item: CalendarItem, slideCount: number): string {
+export function carouselPrompt(item: CalendarItem, slides: { suggested: number; max: number }): string {
   const purpose = item.purpose ?? "educativo";
   return `
-CARRUSEL A GENERAR (${slideCount} slides, 4:5 todas):
+CARRUSEL A GENERAR (entre 2 y ${slides.max} slides, 4:5 todas):
 Canal: ${item.channel} | Pilar: ${item.contentPillar} | Objetivo: ${item.objective}
 Propósito: ${purpose} (${PURPOSE_HELP[purpose]})
 Tema: ${item.topic}
@@ -338,6 +338,7 @@ ${item.angle ? `Ángulo: ${item.angle}` : ""}
 ${item.hookIdea ? `Idea de hook: ${item.hookIdea}` : ""}
 
 REGLAS:
+- CANTIDAD DE SLIDES: la elegís vos según el contenido. Si el tema enumera N pasos, ítems, mitos o tips, va UNA slide por cada uno más la portada y el cierre (ej: "6 pasos" = 8 slides); nunca juntes dos ítems en una slide ni dejes ítems afuera. Si el tema no fija cantidad, apuntá a ${slides.suggested} slides en total. Tope: ${slides.max}.
 - Slide 1 = "portada" (hook fuerte, invita a deslizar). Slides del medio = "punto" (una idea por slide). Última = "cierre" con CTA.
 - Cada slide tiene su "visualConcept" en inglés (1 a 2 frases, misma escena/estilo/paleta en todas, SIN texto en la imagen) y su "overlay" (titular corto exacto que la app compone sobre la imagen; "subheadline" opcional).
 - El caption es UNO solo para todo el post. Sin hashtags.

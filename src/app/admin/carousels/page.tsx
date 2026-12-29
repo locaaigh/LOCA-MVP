@@ -7,7 +7,7 @@ import type { CarouselSettings } from "@/lib/ai/carousel-settings";
 
 // ─────────────────────────────────────────────────────────────
 // Backoffice: carruseles. Encendido/apagado (el calendario los propone o no),
-// slides por defecto y máximo por carrusel. Se guarda en app_settings
+// slides sugeridas y máximo por carrusel. Se guarda en app_settings
 // (migración 0016) y aplica sin redeploy a los próximos calendarios/piezas.
 // ─────────────────────────────────────────────────────────────
 
@@ -89,7 +89,7 @@ export default function CarouselsAdminPage() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="loca-label">Slides por defecto</span>
+            <span className="loca-label">Slides sugeridas</span>
             <select
               className="loca-input mt-1"
               value={settings.defaultSlides}
@@ -104,7 +104,7 @@ export default function CarouselsAdminPage() {
                   </option>
                 ))}
             </select>
-            <p className="mt-1 text-[11px] text-muted-foreground">Cuántas slides pide Eva cuando nadie indica otra cosa.</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Eva elige la cantidad según el contenido (una slide por paso o ítem, más portada y cierre). Este valor es la referencia cuando el tema no fija cantidad.</p>
           </label>
           <label className="block">
             <span className="loca-label">Máximo por carrusel</span>
@@ -143,7 +143,7 @@ export default function CarouselsAdminPage() {
       <Card className="p-5 text-sm text-muted-foreground">
         <p className="font-semibold text-foreground">Qué pasa hoy con un carrusel</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Eva escribe el copy y, por slide, el concepto visual y el titular (portada → puntos → cierre con CTA).</li>
+          <li>Eva escribe el copy y decide cuántas slides lleva el tema (ej: "6 pasos" = 6 + portada + cierre, dentro del máximo); por slide, el concepto visual y el titular (portada → puntos → cierre con CTA).</li>
           <li>Cada slide se genera como imagen propia (mismo estilo y referencias). La portada es la imagen principal.</li>
           <li>En la pieza se puede regenerar una slide sin tocar las demás. El export pack incluye todas las slides.</li>
           <li>Se publican solos (botón y programación): Instagram como carrusel, Facebook como post multi-foto y LinkedIn como documento PDF deslizable. Todas las slides tienen que tener imagen; si falta una, la publicación avisa cuál.</li>

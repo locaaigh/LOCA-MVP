@@ -11,7 +11,8 @@ import { getAgentConfig } from "../../src/lib/ai/models";
 import { estimateImageCostUsd, estimateTextCostUsd } from "../../src/lib/ai/pricing";
 import { contentOutputSchema, calendarOutputSchema } from "../../src/lib/ai/shared/schemas";
 import { decideText, describeTextPolicyForPrompt, DEFAULT_TEXT_POLICY, hasProductPhotos } from "../../src/lib/ai/image/text-policy";
-import { DEFAULT_CAROUSEL_SETTINGS, normalizeCarouselSettings, resolveSlideCount } from "../../src/lib/ai/carousel-settings";
+import { DEFAULT_CAROUSEL_SETTINGS, normalizeCarouselSettings, slideBudget } from "../../src/lib/ai/carousel-settings";
+import { capSlides } from "../../src/lib/ai/agents/carousel";
 import { ctaForOverlay, estimateLines, fitOverlayScale, OVERLAY_MIN_SCALE } from "../../src/lib/ai/image/overlay-fit";
 import { enabledFormatsFor } from "../../src/lib/ai/prompts";
 import type { Business } from "../../src/lib/types";
@@ -179,12 +180,18 @@ test("carousel settings: valores inválidos se acotan a 2..8 y default ≤ máxi
   assert.deepEqual(normalizeCarouselSettings({ enabled: "yes", defaultSlides: 1, maxSlides: "x" }), { enabled: false, defaultSlides: 2, maxSlides: 10 });
   assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 4.6 }), { enabled: true, defaultSlides: 5, maxSlides: 10 });
 });
-test("resolveSlideCount: pedido acotado por el máximo; sin pedido → default", () => {
+test("slideBudget: sugeridas acotadas por el máximo; sin pedido → default del admin", () => {
   const st = normalizeCarouselSettings({ enabled: true, defaultSlides: 5, maxSlides: 6 });
-  assert.equal(resolveSlideCount(st), 5);
-  assert.equal(resolveSlideCount(st, 8), 6);
-  assert.equal(resolveSlideCount(st, 3), 3);
-  assert.equal(resolveSlideCount(st, 0), 5);
+  assert.deepEqual(slideBudget(st), { suggested: 5, max: 6 });
+  assert.deepEqual(slideBudget(st, 8), { suggested: 6, max: 6 });
+  assert.deepEqual(slideBudget(st, 3), { suggested: 3, max: 6 });
+  assert.deepEqual(slideBudget(st, 0), { suggested: 5, max: 6 });
+});
+test("capSlides: Eva elige la cantidad; solo se recorta por encima del tope (y se conserva el cierre)", () => {
+  assert.deepEqual(capSlides([1, 2, 3], 10), [1, 2, 3]);
+  assert.deepEqual(capSlides([1, 2, 3, 4, 5, 6, 7, 8], 10), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(capSlides([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 10), [1, 2, 3, 4, 5, 6, 7, 8, 9, 12]);
+  assert.deepEqual(capSlides([1, 2, 3, 4], 3), [1, 2, 4]);
 });
 test("enabledFormatsFor: carrusel solo si el admin lo encendió", () => {
   assert.ok(!enabledFormatsFor({ carouselEnabled: false }).includes("carrusel"));

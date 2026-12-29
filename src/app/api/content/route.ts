@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contentAgent, carouselAgent } from "@/lib/ai/agents";
 import { getCarouselSettings } from "@/lib/settings/carousel";
-import { resolveSlideCount } from "@/lib/ai/carousel-settings";
+import { slideBudget } from "@/lib/ai/carousel-settings";
 import { resolveCalendarItem, jsonError } from "@/lib/repository/resolve";
 import { logAiUsage } from "@/lib/ai-usage";
 import { logEvent } from "@/lib/events";
@@ -23,14 +23,15 @@ export async function POST(req: NextRequest) {
     if ("error" in resolved) return jsonError(resolved);
 
     // Carrusel: agente propio (copy + N slides con su concepto y titular).
-    // La cantidad de slides la define el admin (app_settings → carousel).
+    // Eva elige la cantidad según el contenido; el admin fija la sugerida y el
+    // tope (app_settings → carousel).
     const isCarousel = resolved.calendarItem.format === "carrusel";
     const result = isCarousel
       ? await carouselAgent.run({
           business: resolved.business,
           strategy: resolved.strategy,
           calendarItem: resolved.calendarItem,
-          slideCount: resolveSlideCount(await getCarouselSettings()),
+          slides: slideBudget(await getCarouselSettings()),
         })
       : await contentAgent.run({
           business: resolved.business,
