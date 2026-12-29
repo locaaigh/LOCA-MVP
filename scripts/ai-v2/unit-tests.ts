@@ -11,7 +11,9 @@ import { getAgentConfig } from "../../src/lib/ai/models";
 import { estimateImageCostUsd, estimateTextCostUsd } from "../../src/lib/ai/pricing";
 import { contentOutputSchema, calendarOutputSchema } from "../../src/lib/ai/shared/schemas";
 import { decideText, describeTextPolicyForPrompt, DEFAULT_TEXT_POLICY, hasProductPhotos } from "../../src/lib/ai/image/text-policy";
-import { DEFAULT_CAROUSEL_SETTINGS, normalizeCarouselSettings, resolveSlideCount } from "../../src/lib/ai/carousel-settings";
+import { DEFAULT_CAROUSEL_SETTINGS, normalizeCarouselSettings, slideBudget } from "../../src/lib/ai/carousel-settings";
+import { capSlides } from "../../src/lib/ai/agents/carousel";
+import { ctaForOverlay, estimateLines, fitOverlayScale, OVERLAY_MIN_SCALE } from "../../src/lib/ai/image/overlay-fit";
 import { enabledFormatsFor } from "../../src/lib/ai/prompts";
 import type { Business } from "../../src/lib/types";
 
@@ -178,12 +180,18 @@ test("carousel settings: valores inválidos se acotan a 2..8 y default ≤ máxi
   assert.deepEqual(normalizeCarouselSettings({ enabled: "yes", defaultSlides: 1, maxSlides: "x" }), { enabled: false, defaultSlides: 2, maxSlides: 10 });
   assert.deepEqual(normalizeCarouselSettings({ enabled: true, defaultSlides: 4.6 }), { enabled: true, defaultSlides: 5, maxSlides: 10 });
 });
-test("resolveSlideCount: pedido acotado por el máximo; sin pedido → default", () => {
+test("slideBudget: sugeridas acotadas por el máximo; sin pedido → default del admin", () => {
   const st = normalizeCarouselSettings({ enabled: true, defaultSlides: 5, maxSlides: 6 });
-  assert.equal(resolveSlideCount(st), 5);
-  assert.equal(resolveSlideCount(st, 8), 6);
-  assert.equal(resolveSlideCount(st, 3), 3);
-  assert.equal(resolveSlideCount(st, 0), 5);
+  assert.deepEqual(slideBudget(st), { suggested: 5, max: 6 });
+  assert.deepEqual(slideBudget(st, 8), { suggested: 6, max: 6 });
+  assert.deepEqual(slideBudget(st, 3), { suggested: 3, max: 6 });
+  assert.deepEqual(slideBudget(st, 0), { suggested: 5, max: 6 });
+});
+test("capSlides: Eva elige la cantidad; solo se recorta por encima del tope (y se conserva el cierre)", () => {
+  assert.deepEqual(capSlides([1, 2, 3], 10), [1, 2, 3]);
+  assert.deepEqual(capSlides([1, 2, 3, 4, 5, 6, 7, 8], 10), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(capSlides([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 10), [1, 2, 3, 4, 5, 6, 7, 8, 9, 12]);
+  assert.deepEqual(capSlides([1, 2, 3, 4], 3), [1, 2, 4]);
 });
 test("enabledFormatsFor: carrusel solo si el admin lo encendió", () => {
   assert.ok(!enabledFormatsFor({ carouselEnabled: false }).includes("carrusel"));
@@ -292,6 +300,36 @@ test("precios por tier / quality / referencias", () => {
 });
 
 // ── schemas ──
+// ── overlay: que el texto entre y el CTA no se trunque (bug 28-12-2026) ──
+test("ctaForOverlay: slides solo con CTA propio; piezas simples heredan el del caption si es corto; nunca con …", () => {
+  assert.equal(ctaForOverlay({ own: "Completá el formulario", isCarouselSlide: true }), "Completá el formulario");
+  assert.equal(ctaForOverlay({ own: "", fallback: "Completá el formulario y un asesor responde", isCarouselSlide: true }), undefined);
+  assert.equal(ctaForOverlay({ own: undefined, fallback: "Escribinos por WhatsApp", isCarouselSlide: false }), "Escribinos por WhatsApp");
+  assert.equal(ctaForOverlay({ own: undefined, fallback: "Escribinos por WhatsApp y te pasamos el presupuesto hoy mismo", isCarouselSlide: false }), undefined);
+  assert.equal(ctaForOverlay({ own: "👉 Pedila hoy  ✨", isCarouselSlide: false }), "Pedila hoy");
+  assert.equal(ctaForOverlay({ own: "x".repeat(49), isCarouselSlide: false }), undefined);
+});
+test("estimateLines: crece con el largo y baja con el ancho", () => {
+  assert.equal(estimateLines("", 40, 900, 0.6), 0);
+  assert.equal(estimateLines("Hola", 40, 900, 0.6), 1);
+  const short = estimateLines("Expandirte a México tiene un orden", 124, 920, 0.66);
+  const long = estimateLines("Startup, pyme o compañía: cuál es tu plan para aterrizar en México este año", 124, 920, 0.66);
+  assert.ok(short >= 2 && short <= 4, `short=${short}`);
+  assert.ok(long > short, `long=${long} short=${short}`);
+});
+test("fitOverlayScale: texto corto no se reduce; texto largo en formato apaisado se reduce pero no por debajo del mínimo", () => {
+  const sizes = { headline: 124, subheadline: 39, cta: 35, price: 0 };
+  const corto = fitOverlayScale({ spec: { treatment: "bold_oversized", zone: "center", headline: "Expandirte a México tiene un orden", subheadline: "Los 6 pasos, en secuencia", cta: "Deslizá para ver el mapa" }, textWidth: 920, textHeight: 1190, sizes });
+  assert.equal(corto, 1);
+  const largo = fitOverlayScale({
+    spec: { treatment: "bold_oversized", zone: "left", headline: "El registro en el IMPI viene incluido en el Plan StartUp para tu marca", subheadline: "Plan StartUp desde 636 USD. Sin letra chica. Incluye constitución, SAT y domicilio fiscal.", cta: "Agendá una reunión y expandite a México" },
+    textWidth: (1200 - 178) * 0.62,
+    textHeight: 628 - 178,
+    sizes: { headline: 100, subheadline: 43, cta: 34, price: 0 },
+  });
+  assert.ok(largo < 1 && largo >= OVERLAY_MIN_SCALE, `largo=${largo}`);
+});
+
 test("schema de contenido: overlay opcional, visualConcept obligatorio", () => {
   const ok = contentOutputSchema.safeParse({ title: "t", caption: "c", hook: "h", body: "", cta: "cta", visualConcept: "A cup of coffee on a table", overlay: null });
   assert.ok(ok.success);

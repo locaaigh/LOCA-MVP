@@ -538,7 +538,10 @@ export function ContentReviewDeck({
   const updateContent = useStore((s) => s.updateContent);
   const calendars = useStore((s) => s.calendars);
 
-  const [index, setIndex] = React.useState(0);
+  // La cola muestra SOLO las pendientes (aprobadas y publicadas viven en sus
+  // tabs). Se recuerda la pieza actual por id, no por posición: si se edita la
+  // fecha y cambia el orden, se sigue viendo la misma pieza (bug 29-12-2026).
+  const [currentId, setCurrentId] = React.useState<string | null>(null);
   const [manualOpen, setManualOpen] = React.useState(false);
   const [visualOpen, setVisualOpen] = React.useState(false);
 
@@ -546,16 +549,20 @@ export function ContentReviewDeck({
   const isPending = React.useCallback((c: ContentItem) => bucketOf(c, dateOf(c)) === "revision", [dateOf]);
 
   const ordered = React.useMemo(
-    () => [...contents].sort((a, b) => dateOf(a).localeCompare(dateOf(b))),
-    [contents, dateOf]
+    () => contents.filter(isPending).sort((a, b) => dateOf(a).localeCompare(dateOf(b))),
+    [contents, isPending, dateOf]
   );
-  const pendingCount = ordered.filter(isPending).length;
+
+  const foundIndex = currentId ? ordered.findIndex((c) => c.id === currentId) : -1;
+  const index = foundIndex >= 0 ? foundIndex : 0;
+  const current = ordered[index];
 
   React.useEffect(() => {
-    if (index > ordered.length - 1) setIndex(Math.max(0, ordered.length - 1));
-  }, [ordered.length, index]);
+    // Sin pieza actual (o ya no está en la cola): quedarse en la primera pendiente.
+    if (current && current.id !== currentId) setCurrentId(current.id);
+  }, [current, currentId]);
 
-  if (pendingCount === 0 && ordered.length > 0) {
+  if (ordered.length === 0 && contents.length > 0) {
     return (
       <Card className="flex flex-col items-center px-6 py-14 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300">
@@ -570,15 +577,17 @@ export function ContentReviewDeck({
     );
   }
 
-  const current = ordered[index];
   if (!current) return null;
 
-  function goNextPending(fromIdx: number) {
-    for (let i = fromIdx + 1; i < ordered.length; i++) if (isPending(ordered[i])) return setIndex(i);
-    for (let i = 0; i < ordered.length; i++) if (isPending(ordered[i])) return setIndex(i);
-  }
+  const goTo = (i: number) => {
+    const target = ordered[Math.max(0, Math.min(ordered.length - 1, i))];
+    if (target) setCurrentId(target.id);
+  };
 
   function approve() {
+    // Siguiente pendiente a partir de la pieza real (no de la posición): la
+    // aprobada sale de la cola y el resto conserva su orden.
+    const next = ordered[index + 1] ?? ordered[index - 1] ?? null;
     updateContent(current.id, { status: "aprobado" });
     // firstPass = "aprobado de una": sin feedback de copy, sin edición
     // manual y sin cambio de imagen (campos de auditoría del ContentItem).
@@ -596,7 +605,7 @@ export function ContentReviewDeck({
       { businessId: current.businessId }
     );
     onToast("Aprobado. Vamos con la siguiente.");
-    goNextPending(index);
+    setCurrentId(next ? next.id : null);
   }
 
   const platforms = contentPlatforms(current.channel, current.distributionPlatforms, business.marketingChannels);
@@ -617,10 +626,10 @@ export function ContentReviewDeck({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-faint">
-            Pieza {index + 1}/{ordered.length} · {pendingCount} sin aprobar
+            Pieza {index + 1}/{ordered.length} por revisar
           </span>
           <button
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+            onClick={() => goTo(index - 1)}
             disabled={index === 0}
             className="rounded-full border border-border bg-card p-1.5 text-muted-foreground transition hover:bg-surface-subtle disabled:opacity-40"
             aria-label="Anterior"
@@ -628,7 +637,7 @@ export function ContentReviewDeck({
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
-            onClick={() => setIndex((i) => Math.min(ordered.length - 1, i + 1))}
+            onClick={() => goTo(index + 1)}
             disabled={index === ordered.length - 1}
             className="rounded-full border border-border bg-card p-1.5 text-muted-foreground transition hover:bg-surface-subtle disabled:opacity-40"
             aria-label="Siguiente"

@@ -95,8 +95,8 @@ Paralelo / bajo demanda
 
 ### 3b. `carouselAgent` — Carrusel (copy + slides) · `generateCarouselSlideImage` — imagen por slide
 - **Cuándo corre:** `/api/content` cuando el ítem del calendario es `format: "carrusel"`. El calendario solo propone carruseles si el admin los encendió (`/admin/carousels` → `app_settings.carousel.enabled`, default apagado); apagados, `gateFormat` los convierte en post estático.
-- **Entrada:** negocio, estrategia, ítem del calendario, `slideCount` (default del admin, 2..10).
-- **Salida:** `ContentItem` con `carouselSlides[]`: por slide `role` (portada / punto / cierre), `visualConcept`, `overlay` (titular que compone el código). Un solo caption. Si el modelo devuelve más slides que las pedidas, se conservan las primeras y el cierre.
+- **Entrada:** negocio, estrategia, ítem del calendario, `slides: { suggested, max }` (`slideBudget()` con los settings del admin). **Eva elige la cantidad de slides según el contenido** (una por paso/ítem + portada + cierre; "6 pasos" = 8); `suggested` orienta cuando el tema no fija cantidad y `max` es el tope (2..10).
+- **Salida:** `ContentItem` con `carouselSlides[]`: por slide `role` (portada / punto / cierre), `visualConcept`, `overlay` (titular que compone el código). Un solo caption. Si el modelo supera el tope, `capSlides` conserva las primeras (max-1) y el cierre; por debajo del tope se respeta la cantidad elegida.
 - **Imágenes:** una por slide, **un request por slide** (`POST /api/image { slideId }`): en Vercel Hobby cada función tiene 60 s y un carrusel entero no entra. El cliente (`lib/generators.ts`) dispara las slides con límite de paralelismo y mezcla cada respuesta por id. Misma variante de estilo (`pieceIndex` 0) y mismas referencias en todas. La **portada es la imagen principal** de la pieza (columnas `image_*`), así tarjetas, export y métricas no necesitan saber de carruseles. Se puede regenerar una slide sola desde la pieza. **Feedback visual por slide** (`lib/carousel-feedback.ts`, puro): dos caminos excluyentes (`ContentItem.carouselFeedbackMode`): "all" = un prompt regenera todas las slides, cada una con su PROPIO concepto ajustado (`visualFeedbackConcept(slide.visualConcept, …)`) y agota el cambio; "slides" = un cambio por slide (`CarouselSlide.visualChangeCount`) y el general queda bloqueado; corregir el texto del overlay no consume el cambio y recompone la slide. `ContentItem.visualChangeCount` = slides que usaron su cambio. Cada request de slide se reintenta una vez ante 504/timeout (`generators.ts` `requestSlide`). Tests: `npm run test:carousel-feedback`.
 - **Publicación (issue #80):** `publish-content.ts` publica el carrusel entero en cada red: Instagram = contenedores hijo (`is_carousel_item`) + contenedor `CAROUSEL` (`lib/meta/publish.ts`, `lib/instagram/publish.ts`); Facebook = fotos `published=false` + post del feed con `attached_media`; LinkedIn = documento PDF (una página por slide, `lib/publish/carousel-pdf.ts` con pdf-lib) vía Documents API (`lib/linkedin/publish.ts`), que LinkedIn muestra como carrusel deslizable. `lib/publish/carousel-media.ts` (puro) exige 2..10 slides todas con URL pública; si falta una, corta con error antes de tocar la red. Tests: `npm run test:carousel-publish`.
 
@@ -208,6 +208,14 @@ Decide si una pieza lleva un **titular compuesto por código** (overlay) o sale 
 - **Defaults** en `DEFAULT_TEXT_POLICY`; **overrides** del admin en la tabla `image_text_policy` (migración 0014), editables en `/admin/text-policy`, caché 60 s.
 - **Dónde se aplica**: `calendarAgent` resuelve la política una vez, decide por ítem (`decideText`) y le describe la política resuelta al modelo; el código ignora el `needsTextOverlay` que devuelva el modelo. `contentAgent` respeta la decisión: si pide texto y el modelo no dio titular, lo deriva del hook (`headlineSource: "hook"`); si no pide texto, descarta cualquier overlay.
 - **Trazabilidad**: la decisión (`TextDecision`: regla, modo, origen, motivo, origen del titular) viaja en `CalendarItem.textDecision` → `ContentItem.textDecision` → `GenerationMeta.textDecision`, y se ve en `/admin/image-generations`.
+
+## Composición del overlay (`image/overlay.ts` + `image/overlay-fit.ts`)
+
+El fondo lo genera el modelo sin texto; titular, bajada, precio y CTA los compone el código (Satori). Reglas de layout (bug 28-12-2026: texto pisado y CTA cortado con "…"):
+
+- **Ajuste de tamaño** (`fitOverlayScale`, puro): estima la altura de titular + bajada + CTA y reduce las fuentes de a 5% hasta que entren en la zona útil (mínimo 0.55). Los bloques llevan `flexShrink: 0`: Satori no los encoge y nada se superpone.
+- **CTA** (`ctaForOverlay`, puro): nunca se trunca. Slides de carrusel: solo el CTA propio de la slide (las del medio no llevan). Piezas simples: el del overlay, o el del caption si tiene ≤ 48 caracteres; más largo, va solo en el caption. La píldora envuelve el texto (`flexWrap`) y baja de tamaño a partir de 28 caracteres. En `minimal_serif` el CTA va en el color del texto (el acento no se leía sobre el scrim claro).
+- Tests: `scripts/ai-v2/unit-tests.ts` (`ctaForOverlay`, `estimateLines`, `fitOverlayScale`).
 
 ## Infraestructura común
 
