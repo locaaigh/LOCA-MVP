@@ -13,6 +13,7 @@ import { TYPOGRAPHIC_TREATMENTS } from "./style-catalog";
 import { resolveOverlayFont } from "./fonts";
 import { compositeOverlay, finalizeImage, readImageDimensions } from "./raster";
 import { FINAL_DIMENSIONS } from "./formats";
+import { fitOverlayScale } from "./overlay-fit";
 
 export interface OverlayPalette {
   primary: string;
@@ -51,6 +52,15 @@ function headlineSize(text: string, width: number, base: number): number {
   if (len > 44) size *= 0.78;
   if (len > 64) size *= 0.75;
   if (len > 90) size *= 0.75;
+  return Math.round(size);
+}
+
+/** Tamaño del CTA: más corto, más grande; de 28 caracteres en adelante baja para que la píldora no ocupe todo el ancho. */
+function ctaSize(text: string, width: number): number {
+  const len = text.length;
+  let size = width * 0.032;
+  if (len > 28) size *= 0.9;
+  if (len > 38) size *= 0.88;
   return Math.round(size);
 }
 
@@ -93,6 +103,26 @@ function renderTree(l: Layout): React.ReactElement {
   const textColor = l.overImage ? (dark ? "#ffffff" : "#111111") : readableTextOn(palette.background);
   const accentText = readableTextOn(palette.accent);
 
+  // Tamaños base y factor de ajuste para que titular + bajada + CTA entren
+  // sin pisarse (ver overlay-fit.ts). Los bloques llevan flexShrink 0: Satori
+  // no los encoge, y si algo no entra se desborda hacia abajo en vez de superponerse.
+  const base = spec.treatment === "bold_oversized" ? 0.115 : spec.treatment === "promo" ? 0.085 : 0.082;
+  const sizes = {
+    headline: headlineSize(spec.headline, width, base),
+    subheadline: Math.round(width * 0.036),
+    cta: spec.cta ? ctaSize(spec.cta, width) : 0,
+    price: spec.price ? headlineSize(spec.price, width, spec.treatment === "promo" ? 0.11 : 0.06) : 0,
+  };
+  const zoneFactor = zone === "left" ? 0.62 : 1;
+  const scale = fitOverlayScale({
+    spec,
+    textWidth: (width - pad * 2) * zoneFactor,
+    textHeight: height - padTop - padBottom,
+    sizes,
+    charWidthEm: { headline: spec.treatment === "bold_oversized" ? 0.66 : spec.treatment === "minimal_serif" ? 0.5 : 0.58 },
+  });
+  const px = (n: number) => Math.max(10, Math.round(n * scale));
+
   const children: React.ReactElement[] = [];
 
   if (spec.treatment === "promo" && spec.price) {
@@ -103,9 +133,10 @@ function renderTree(l: Layout): React.ReactElement {
           style: {
             display: "flex",
             alignSelf: "flex-start",
+            flexShrink: 0,
             background: palette.accent,
             color: accentText,
-            fontSize: headlineSize(spec.price, width, 0.11),
+            fontSize: px(sizes.price),
             fontWeight: 800,
             padding: `${Math.round(width * 0.015)}px ${Math.round(width * 0.04)}px`,
             borderRadius: Math.round(width * 0.03),
@@ -118,14 +149,14 @@ function renderTree(l: Layout): React.ReactElement {
     );
   }
 
-  const base = spec.treatment === "bold_oversized" ? 0.115 : spec.treatment === "promo" ? 0.085 : 0.082;
   children.push(
     h(
       "div",
       {
         style: {
           display: "flex",
-          fontSize: headlineSize(spec.headline, width, base),
+          flexShrink: 0,
+          fontSize: px(sizes.headline),
           fontWeight: spec.treatment === "minimal_serif" ? 600 : 900,
           lineHeight: 1.05,
           color: textColor,
@@ -146,11 +177,12 @@ function renderTree(l: Layout): React.ReactElement {
         {
           style: {
             display: "flex",
-            fontSize: Math.round(width * 0.036),
+            flexShrink: 0,
+            fontSize: px(sizes.subheadline),
             lineHeight: 1.3,
             color: textColor,
             opacity: 0.92,
-            marginTop: Math.round(width * 0.025),
+            marginTop: Math.round(width * 0.025 * scale),
             width: zone === "left" ? "62%" : "92%",
             flexWrap: "wrap",
           },
@@ -164,7 +196,7 @@ function renderTree(l: Layout): React.ReactElement {
     children.push(
       h(
         "div",
-        { style: { display: "flex", fontSize: Math.round(width * 0.06), fontWeight: 800, color: textColor, marginTop: Math.round(width * 0.02) } },
+        { style: { display: "flex", flexShrink: 0, fontSize: px(sizes.price), fontWeight: 800, color: textColor, marginTop: Math.round(width * 0.02) } },
         spec.price
       )
     );
@@ -172,20 +204,26 @@ function renderTree(l: Layout): React.ReactElement {
 
   if (spec.cta) {
     const pill = spec.treatment !== "minimal_serif";
+    // Sin píldora (minimal_serif) el CTA va en el color del texto: el acento
+    // de la marca sobre el scrim claro no se leía.
     children.push(
       h(
         "div",
         {
           style: {
             display: "flex",
+            flexShrink: 0,
+            flexWrap: "wrap",
             alignSelf: "flex-start",
-            marginTop: Math.round(width * 0.04),
-            fontSize: Math.round(width * 0.032),
+            maxWidth: zone === "left" ? "62%" : "100%",
+            marginTop: Math.round(width * 0.04 * scale),
+            fontSize: px(sizes.cta),
+            lineHeight: 1.3,
             fontWeight: 700,
-            color: pill ? accentText : palette.accent === palette.primary ? textColor : palette.accent,
+            color: pill ? accentText : textColor,
             background: pill ? palette.accent : "transparent",
-            padding: pill ? `${Math.round(width * 0.016)}px ${Math.round(width * 0.036)}px` : "0",
-            borderRadius: pill ? 999 : 0,
+            padding: pill ? `${Math.round(width * 0.016 * scale)}px ${Math.round(width * 0.036 * scale)}px` : "0",
+            borderRadius: pill ? Math.round(width * 0.06) : 0,
             letterSpacing: pill ? "0.02em" : "0.08em",
             textTransform: pill ? "none" : "uppercase",
           },

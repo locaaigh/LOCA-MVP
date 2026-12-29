@@ -12,6 +12,7 @@ import { estimateImageCostUsd, estimateTextCostUsd } from "../../src/lib/ai/pric
 import { contentOutputSchema, calendarOutputSchema } from "../../src/lib/ai/shared/schemas";
 import { decideText, describeTextPolicyForPrompt, DEFAULT_TEXT_POLICY, hasProductPhotos } from "../../src/lib/ai/image/text-policy";
 import { DEFAULT_CAROUSEL_SETTINGS, normalizeCarouselSettings, resolveSlideCount } from "../../src/lib/ai/carousel-settings";
+import { ctaForOverlay, estimateLines, fitOverlayScale, OVERLAY_MIN_SCALE } from "../../src/lib/ai/image/overlay-fit";
 import { enabledFormatsFor } from "../../src/lib/ai/prompts";
 import type { Business } from "../../src/lib/types";
 
@@ -292,6 +293,36 @@ test("precios por tier / quality / referencias", () => {
 });
 
 // ── schemas ──
+// ── overlay: que el texto entre y el CTA no se trunque (bug 28-12-2026) ──
+test("ctaForOverlay: slides solo con CTA propio; piezas simples heredan el del caption si es corto; nunca con …", () => {
+  assert.equal(ctaForOverlay({ own: "Completá el formulario", isCarouselSlide: true }), "Completá el formulario");
+  assert.equal(ctaForOverlay({ own: "", fallback: "Completá el formulario y un asesor responde", isCarouselSlide: true }), undefined);
+  assert.equal(ctaForOverlay({ own: undefined, fallback: "Escribinos por WhatsApp", isCarouselSlide: false }), "Escribinos por WhatsApp");
+  assert.equal(ctaForOverlay({ own: undefined, fallback: "Escribinos por WhatsApp y te pasamos el presupuesto hoy mismo", isCarouselSlide: false }), undefined);
+  assert.equal(ctaForOverlay({ own: "👉 Pedila hoy  ✨", isCarouselSlide: false }), "Pedila hoy");
+  assert.equal(ctaForOverlay({ own: "x".repeat(49), isCarouselSlide: false }), undefined);
+});
+test("estimateLines: crece con el largo y baja con el ancho", () => {
+  assert.equal(estimateLines("", 40, 900, 0.6), 0);
+  assert.equal(estimateLines("Hola", 40, 900, 0.6), 1);
+  const short = estimateLines("Expandirte a México tiene un orden", 124, 920, 0.66);
+  const long = estimateLines("Startup, pyme o compañía: cuál es tu plan para aterrizar en México este año", 124, 920, 0.66);
+  assert.ok(short >= 2 && short <= 4, `short=${short}`);
+  assert.ok(long > short, `long=${long} short=${short}`);
+});
+test("fitOverlayScale: texto corto no se reduce; texto largo en formato apaisado se reduce pero no por debajo del mínimo", () => {
+  const sizes = { headline: 124, subheadline: 39, cta: 35, price: 0 };
+  const corto = fitOverlayScale({ spec: { treatment: "bold_oversized", zone: "center", headline: "Expandirte a México tiene un orden", subheadline: "Los 6 pasos, en secuencia", cta: "Deslizá para ver el mapa" }, textWidth: 920, textHeight: 1190, sizes });
+  assert.equal(corto, 1);
+  const largo = fitOverlayScale({
+    spec: { treatment: "bold_oversized", zone: "left", headline: "El registro en el IMPI viene incluido en el Plan StartUp para tu marca", subheadline: "Plan StartUp desde 636 USD. Sin letra chica. Incluye constitución, SAT y domicilio fiscal.", cta: "Agendá una reunión y expandite a México" },
+    textWidth: (1200 - 178) * 0.62,
+    textHeight: 628 - 178,
+    sizes: { headline: 100, subheadline: 43, cta: 34, price: 0 },
+  });
+  assert.ok(largo < 1 && largo >= OVERLAY_MIN_SCALE, `largo=${largo}`);
+});
+
 test("schema de contenido: overlay opcional, visualConcept obligatorio", () => {
   const ok = contentOutputSchema.safeParse({ title: "t", caption: "c", hook: "h", body: "", cta: "cta", visualConcept: "A cup of coffee on a table", overlay: null });
   assert.ok(ok.success);

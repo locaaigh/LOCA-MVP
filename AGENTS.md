@@ -209,6 +209,14 @@ Decide si una pieza lleva un **titular compuesto por código** (overlay) o sale 
 - **Dónde se aplica**: `calendarAgent` resuelve la política una vez, decide por ítem (`decideText`) y le describe la política resuelta al modelo; el código ignora el `needsTextOverlay` que devuelva el modelo. `contentAgent` respeta la decisión: si pide texto y el modelo no dio titular, lo deriva del hook (`headlineSource: "hook"`); si no pide texto, descarta cualquier overlay.
 - **Trazabilidad**: la decisión (`TextDecision`: regla, modo, origen, motivo, origen del titular) viaja en `CalendarItem.textDecision` → `ContentItem.textDecision` → `GenerationMeta.textDecision`, y se ve en `/admin/image-generations`.
 
+## Composición del overlay (`image/overlay.ts` + `image/overlay-fit.ts`)
+
+El fondo lo genera el modelo sin texto; titular, bajada, precio y CTA los compone el código (Satori). Reglas de layout (bug 28-12-2026: texto pisado y CTA cortado con "…"):
+
+- **Ajuste de tamaño** (`fitOverlayScale`, puro): estima la altura de titular + bajada + CTA y reduce las fuentes de a 5% hasta que entren en la zona útil (mínimo 0.55). Los bloques llevan `flexShrink: 0`: Satori no los encoge y nada se superpone.
+- **CTA** (`ctaForOverlay`, puro): nunca se trunca. Slides de carrusel: solo el CTA propio de la slide (las del medio no llevan). Piezas simples: el del overlay, o el del caption si tiene ≤ 48 caracteres; más largo, va solo en el caption. La píldora envuelve el texto (`flexWrap`) y baja de tamaño a partir de 28 caracteres. En `minimal_serif` el CTA va en el color del texto (el acento no se leía sobre el scrim claro).
+- Tests: `scripts/ai-v2/unit-tests.ts` (`ctaForOverlay`, `estimateLines`, `fitOverlayScale`).
+
 ## Infraestructura común
 
 | Pieza | Rol |

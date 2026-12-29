@@ -19,6 +19,7 @@ import { routeFor, type ImageModelRef } from "./routing";
 import { runImageQa } from "./qa";
 import { finalizeImage, imageMatchesAspectLoose, readImageDimensions } from "./raster-extra";
 import { applyOverlay, paletteFromBusiness } from "./overlay";
+import { ctaForOverlay } from "./overlay-fit";
 
 export interface ImagePipelineInput {
   business: Business;
@@ -103,11 +104,6 @@ function pickConcept(content: ContentItem, slide?: CarouselSlide, override?: str
   return content.title;
 }
 
-function shortCta(cta: string): string {
-  const c = (cta || "").replace(/[👉🎉💛✨]/g, "").trim();
-  return c.length > 40 ? c.slice(0, 37).trim() + "…" : c;
-}
-
 function buildOverlaySpec(style: ResolvedPieceStyle, content: ContentItem, slide: CarouselSlide | undefined, isStory: boolean): OverlaySpec | undefined {
   if (!style.usesTypographic && !style.headlineOverlay) return undefined;
   const src = slide?.overlay ?? content.overlay;
@@ -116,14 +112,16 @@ function buildOverlaySpec(style: ResolvedPieceStyle, content: ContentItem, slide
   const zone: OverlaySpec["zone"] = isStory ? "center" : style.treatment.zone;
   if (style.headlineOverlay) {
     // Fecha especial: titular corto sobre la imagen, sin bajada ni precio.
-    return { treatment: style.treatment.id, headline: headline.slice(0, 70), cta: src?.cta ? shortCta(src.cta) : undefined, zone };
+    return { treatment: style.treatment.id, headline: headline.slice(0, 70), cta: ctaForOverlay({ own: src?.cta, isCarouselSlide: !!slide }), zone };
   }
   return {
     treatment: style.treatment.id,
     headline: headline.slice(0, 90),
     subheadline: src?.subheadline?.trim() || undefined,
     price: src?.price?.trim() || undefined,
-    cta: shortCta(src?.cta || content.cta) || undefined,
+    // Slides: solo su propio CTA (las del medio no llevan). Piezas simples:
+    // el del overlay o el del caption si es corto. Nunca truncado con "…".
+    cta: ctaForOverlay({ own: src?.cta, fallback: content.cta, isCarouselSlide: !!slide }),
     zone,
   };
 }
