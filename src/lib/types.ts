@@ -439,6 +439,9 @@ export interface ContentItem {
   isMock?: boolean;
   visualChangeRequestedAt?: string;
   visualChangeCount?: number;
+  // Carrusel: camino elegido para el cambio incluido (excluyentes, 29-12-2026):
+  // "all" = un solo prompt para todo el carrusel; "slides" = un cambio por slide.
+  carouselFeedbackMode?: "all" | "slides";
   createdAt: string;
   updatedAt: string;
 }

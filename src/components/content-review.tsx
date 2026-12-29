@@ -327,7 +327,7 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
 
   React.useEffect(() => {
     if (open) {
-      setScope("all");
+      setScope(carouselChanges(content).canAll ? "all" : "one");
       setSlideId(slides[0]?.id ?? "");
       setTags([]);
       setOtherText("");
@@ -344,7 +344,9 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
 
   const hasOther = tags.includes("Otro");
   const toggle = (t: string) => setTags((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]));
-  const feedbackLeft = scope === "all" ? changes.used < changes.total : !!slide && !slideChangeUsed(slide);
+  // Caminos excluyentes: general solo si no se eligió ninguno; por slide solo
+  // si no se usó el general y esa slide no gastó el suyo.
+  const feedbackLeft = scope === "all" ? changes.canAll : changes.canSlides && !!slide && !slideChangeUsed(slide);
   const hasText = !!slide?.overlay && scope === "one";
   const textEdited =
     hasText &&
@@ -402,20 +404,26 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
     <Modal open={open} onClose={onClose} title="¿Qué querés cambiar del carrusel?">
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Podés pedir un cambio para todo el carrusel o para una slide. Cada slide incluye 1 cambio.
+          Elegí un camino: un solo pedido para todo el carrusel, o cambios slide por slide (1 por slide). Una vez que elegís uno, el otro no está disponible.
         </p>
 
         <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-100 dark:ring-amber-900">
-          {changes.used >= changes.total
-            ? "Ya usaste el cambio incluido de todas las slides. Todavía podés corregir el texto."
-            : `Cambios usados: ${changes.used} de ${changes.total} slides.`}
+          {changes.mode === "all"
+            ? "Ya usaste el cambio de todo el carrusel. Todavía podés corregir el texto de cada slide."
+            : changes.mode === "slides"
+              ? changes.used >= changes.total
+                ? "Ya usaste el cambio de todas las slides. Todavía podés corregir el texto."
+                : `Estás cambiando slide por slide: ${changes.used} de ${changes.total} usados. El cambio de todo el carrusel ya no está disponible.`
+              : `Todo el carrusel: 1 pedido. Slide por slide: 1 cambio por cada una de las ${changes.total} slides.`}
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setScope("all")}
+            disabled={!changes.canAll}
             className={
+              "disabled:opacity-40 " +
               "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
               (scope === "all" ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring" : "border-border bg-card text-muted-foreground-2 hover:bg-surface-subtle")
             }
@@ -425,7 +433,9 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
           <button
             type="button"
             onClick={() => setScope("one")}
+            disabled={changes.mode === "all" && !slides.some((x) => x.overlay)}
             className={
+              "disabled:opacity-40 " +
               "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
               (scope === "one" ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring" : "border-border bg-card text-muted-foreground-2 hover:bg-surface-subtle")
             }
@@ -470,7 +480,9 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
 
         <fieldset disabled={!feedbackLeft} className="space-y-4 disabled:opacity-60">
           {!feedbackLeft && scope === "one" && slide && (
-            <p className="text-xs text-muted-foreground">Ya usaste el cambio de la slide {slide.order + 1}. Podés corregir su texto abajo.</p>
+            <p className="text-xs text-muted-foreground">
+              {changes.mode === "all" ? "Ya usaste el cambio de todo el carrusel." : `Ya usaste el cambio de la slide ${slide.order + 1}.`} Podés corregir su texto abajo.
+            </p>
           )}
           <VisualTagPicker tags={tags} toggle={toggle} />
           {hasOther && (
@@ -658,7 +670,12 @@ export function ContentReviewDeck({
             <p className="text-center text-xs text-faint">
               {current.format === "carrusel" && current.carouselSlides?.length ? (
                 <>
-                  Cada slide incluye <span className="font-semibold text-muted-foreground">1 cambio</span> ({carouselChanges(current).used} de {carouselChanges(current).total} usados). Editar copy, fecha o el texto de una slide no lo consume.
+                  {carouselChanges(current).mode === "all"
+                    ? "Cambio de todo el carrusel usado."
+                    : carouselChanges(current).mode === "slides"
+                      ? `Cambios slide por slide: ${carouselChanges(current).used} de ${carouselChanges(current).total} usados.`
+                      : "Incluye 1 cambio: todo el carrusel de una vez, o slide por slide (1 por slide)."}{" "}
+                  Editar copy, fecha o el texto de una slide no lo consume.
                 </>
               ) : (
                 <>

@@ -33,13 +33,16 @@ function carousel(slides: CarouselSlide[], over: Partial<ContentItem> = {}): Con
   return { id: "c1", format: "carrusel", status: "pending_review", visualConcept: "piece concept", imageUrl: "https://cdn/x-0.jpg", imageStatus: "generada", carouselSlides: slides, ...over } as unknown as ContentItem;
 }
 
-test("carouselChanges cuenta las slides que usaron su cambio", () => {
-  assert.deepEqual(carouselChanges(carousel([slide(0), slide(1, { visualChangeCount: 1 }), slide(2)])), { used: 1, total: 3 });
+test("carouselChanges: sin camino elegido ambos disponibles; con slides usadas, solo por slide; con general, ninguno", () => {
+  assert.deepEqual(carouselChanges(carousel([slide(0), slide(1), slide(2)])), { used: 0, total: 3, mode: undefined, canAll: true, canSlides: true });
+  assert.deepEqual(carouselChanges(carousel([slide(0), slide(1, { visualChangeCount: 1 }), slide(2)])), { used: 1, total: 3, mode: "slides", canAll: false, canSlides: true });
+  const all = carousel([slide(0, { visualChangeCount: 1 }), slide(1, { visualChangeCount: 1 })], { carouselFeedbackMode: "all" });
+  assert.deepEqual(carouselChanges(all), { used: 2, total: 2, mode: "all", canAll: false, canSlides: false });
   assert.equal(slideChangeUsed(slide(0)), false);
   assert.equal(slideChangeUsed(slide(0, { visualChangeCount: 1 })), true);
 });
 
-test("feedback general: regenera todas las slides con su PROPIO concepto y consume el cambio de cada una", () => {
+test("feedback general (camino a): un prompt regenera TODAS las slides con su PROPIO concepto y agota el cambio", () => {
   const plan = planCarouselFeedback(carousel([slide(0), slide(1), slide(2)]), { scope: "all", tags: ["Colores incorrectos"], custom: "más azul", now: NOW });
   assert.equal(plan.error, undefined);
   assert.equal(plan.consumesChange, true);
@@ -49,19 +52,24 @@ test("feedback general: regenera todas las slides con su PROPIO concepto y consu
   const slides = plan.content.carouselSlides!;
   assert.ok(slides.every((s) => s.visualChangeCount === 1 && s.imageStatus === "generando" && s.imageUrl === undefined));
   assert.equal(plan.content.visualChangeCount, 3);
+  assert.equal(plan.content.carouselFeedbackMode, "all");
   assert.equal(plan.content.status, "needs_changes");
   assert.equal(plan.content.imageUrl, undefined); // portada en regeneración → sin imagen vieja
   assert.equal(plan.content.imageStatus, "generando");
 });
 
-test("feedback general: salta las slides que ya usaron su cambio; si ninguna queda, error", () => {
-  const c = carousel([slide(0, { visualChangeCount: 1 }), slide(1), slide(2)]);
-  const plan = planCarouselFeedback(c, { scope: "all", tags: ["Baja calidad"], now: NOW });
-  assert.deepEqual(plan.targets.map((t) => t.slideId), ["s1", "s2"]);
-  assert.equal(plan.content.carouselSlides![0].imageStatus, "generada"); // la 0 no se toca
-  const all = carousel([slide(0, { visualChangeCount: 1 }), slide(1, { visualChangeCount: 1 })]);
-  assert.match(planCarouselFeedback(all, { scope: "all", tags: ["Baja calidad"], now: NOW }).error!, /todas las slides/);
-  assert.match(planCarouselFeedback(c, { scope: "all", tags: [], now: NOW }).error!, /Elegí qué cambiar/);
+test("caminos excluyentes: con slides ya cambiadas el general se bloquea; con el general usado no hay cambios por slide", () => {
+  const porSlide = carousel([slide(0, { visualChangeCount: 1 }), slide(1), slide(2)]);
+  assert.match(planCarouselFeedback(porSlide, { scope: "all", tags: ["Baja calidad"], now: NOW }).error!, /slides una por una/);
+  assert.equal(planCarouselFeedback(porSlide, { scope: { slideId: "s1" }, tags: ["Baja calidad"], now: NOW }).error, undefined);
+  const general = carousel([slide(0, { visualChangeCount: 1 }), slide(1, { visualChangeCount: 1 })], { carouselFeedbackMode: "all" });
+  assert.match(planCarouselFeedback(general, { scope: "all", tags: ["Baja calidad"], now: NOW }).error!, /todo el carrusel/);
+  assert.match(planCarouselFeedback(general, { scope: { slideId: "s1" }, tags: ["Baja calidad"], now: NOW }).error!, /no quedan cambios por slide/);
+  // el texto sigue libre después del general
+  const txt = planCarouselFeedback(general, { scope: { slideId: "s1" }, tags: [], text: { headline: "Otro titular", subheadline: "Bajada 1", cta: "" }, now: NOW });
+  assert.equal(txt.error, undefined);
+  assert.equal(txt.consumesChange, false);
+  assert.match(planCarouselFeedback(porSlide, { scope: "all", tags: [], now: NOW }).error!, /Elegí qué cambiar/);
 });
 
 test("feedback a UNA slide: solo esa se regenera y consume solo su cambio (la pieza suma 1)", () => {
@@ -74,6 +82,7 @@ test("feedback a UNA slide: solo esa se regenera y consume solo su cambio (la pi
   assert.equal(slides[1].visualChangeCount, 1);
   assert.equal(slides[2].visualChangeCount, undefined);
   assert.equal(plan.content.visualChangeCount, 1);
+  assert.equal(plan.content.carouselFeedbackMode, "slides");
   assert.equal(plan.content.imageUrl, "https://cdn/x-0.jpg"); // la portada no se toca
   assert.equal(plan.content.imageStatus, "generada");
 });

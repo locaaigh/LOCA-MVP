@@ -1,12 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 // Feedback visual de carruseles. Módulo PURO (lo usa el modal y los tests).
 //
-// Regla (Alan, 29-12-2026): cada imagen del carrusel tiene su propio cambio
-// incluido. Un feedback GENERAL se aplica a todas las slides que todavía
-// tienen su cambio y consume el de cada una; un feedback a UNA slide consume
-// solo el de esa. Corregir el texto de una slide (titular, bajada, CTA) no
-// consume el cambio: el texto lo compone el código, no el modelo de imagen,
-// así que se vuelve a componer la slide con el texto nuevo.
+// Regla (Alan, 29-12-2026): dos caminos EXCLUYENTES para el cambio incluido:
+//  a) un solo prompt para TODO el carrusel (regenera todas las slides y agota
+//     el cambio del carrusel), o
+//  b) cambios slide por slide: cada imagen tiene su propio cambio (6 slides =
+//     6 cambios), y el camino general queda bloqueado.
+// Elegido un camino, el otro no está disponible. Corregir el texto de una
+// slide (titular, bajada, CTA) no consume nada: el texto lo compone el
+// código, no el modelo de imagen, así que se recompone la slide.
 // ─────────────────────────────────────────────────────────────
 import { visualFeedbackConcept } from "./feedback";
 import type { CarouselSlide, ContentItem } from "./types";
@@ -22,10 +24,31 @@ export function orderedSlides(content: Pick<ContentItem, "carouselSlides">): Car
   return [...(content.carouselSlides ?? [])].sort((a, b) => a.order - b.order);
 }
 
-/** Cuántas slides ya usaron su cambio y cuántas hay. */
-export function carouselChanges(content: Pick<ContentItem, "carouselSlides">): { used: number; total: number } {
+export type CarouselFeedbackMode = "all" | "slides";
+
+export interface CarouselChanges {
+  used: number;
+  total: number;
+  /** Camino ya elegido (undefined = ninguno todavía). */
+  mode?: CarouselFeedbackMode;
+  /** ¿Se puede pedir un cambio general? Solo si no se eligió ningún camino. */
+  canAll: boolean;
+  /** ¿Se puede pedir un cambio a alguna slide? Si no se eligió "all" y queda alguna sin usar. */
+  canSlides: boolean;
+}
+
+/** Estado del cambio incluido del carrusel. */
+export function carouselChanges(content: Pick<ContentItem, "carouselSlides" | "carouselFeedbackMode">): CarouselChanges {
   const slides = content.carouselSlides ?? [];
-  return { used: slides.filter(slideChangeUsed).length, total: slides.length };
+  const used = slides.filter(slideChangeUsed).length;
+  const mode = content.carouselFeedbackMode ?? (used > 0 ? "slides" : undefined);
+  return {
+    used,
+    total: slides.length,
+    mode,
+    canAll: mode === undefined && slides.length > 0,
+    canSlides: mode !== "all" && used < slides.length,
+  };
 }
 
 export type SlideTextEdit = Pick<OverlaySpec, "headline" | "subheadline" | "cta">;
@@ -76,15 +99,16 @@ export function planCarouselFeedback(content: ContentItem, input: CarouselFeedba
   const custom = input.custom?.trim() || undefined;
   const base = (s: CarouselSlide) => s.visualConcept || s.imagePrompt || content.visualConcept;
 
+  const state = carouselChanges(content);
+
   if (input.scope === "all") {
     if (!feedback) return fail(content, "Elegí qué cambiar o dejanos un comentario.");
-    const targets = slides.filter((s) => !slideChangeUsed(s));
-    if (!targets.length) return fail(content, "Ya usaste el cambio incluido de todas las slides.");
-    const ids = new Set(targets.map((s) => s.id));
-    const next = slides.map((s) => (ids.has(s.id) ? markRequested(s, input, custom) : s));
+    if (state.mode === "all") return fail(content, "Ya usaste el cambio incluido de todo el carrusel.");
+    if (state.mode === "slides") return fail(content, "Ya empezaste a cambiar slides una por una: el cambio de todo el carrusel no está disponible.");
+    const next = slides.map((s) => markRequested(s, input, custom));
     return {
-      content: patchContent(content, next, input.now),
-      targets: targets.map((s) => ({ slideId: s.id, concept: visualFeedbackConcept(base(s), input.tags, custom) })),
+      content: patchContent(content, next, input.now, [], "all"),
+      targets: slides.map((s) => ({ slideId: s.id, concept: visualFeedbackConcept(base(s), input.tags, custom) })),
       consumesChange: true,
       editedTextFields: [],
     };
@@ -95,6 +119,7 @@ export function planCarouselFeedback(content: ContentItem, input: CarouselFeedba
   if (!slide) return fail(content, "Slide no encontrada.");
   const edited = textChanged(slide, input.text);
   if (!feedback && !edited.length) return fail(content, "Elegí qué cambiar, dejá un comentario o corregí el texto.");
+  if (feedback && state.mode === "all") return fail(content, "Ya usaste el cambio de todo el carrusel: no quedan cambios por slide. Todavía podés corregir el texto.");
   if (feedback && slideChangeUsed(slide)) return fail(content, `Ya usaste el cambio incluido de la slide ${slide.order + 1}.`);
 
   let updated: CarouselSlide = edited.length
@@ -111,7 +136,7 @@ export function planCarouselFeedback(content: ContentItem, input: CarouselFeedba
   updated = feedback ? markRequested(updated, input, custom) : { ...updated, imageUrl: undefined, imageStatus: "generando", imageError: undefined };
   const next = slides.map((s) => (s.id === slide.id ? updated : s));
   return {
-    content: patchContent(content, next, input.now, edited.map((f) => `slide${slide.order + 1}.${f}`)),
+    content: patchContent(content, next, input.now, edited.map((f) => `slide${slide.order + 1}.${f}`), feedback ? "slides" : undefined),
     targets: [{ slideId: slide.id, concept: feedback ? visualFeedbackConcept(base(slide), input.tags, custom) : undefined }],
     consumesChange: feedback,
     editedTextFields: edited,
@@ -131,7 +156,13 @@ function markRequested(s: CarouselSlide, input: CarouselFeedbackInput, custom?: 
   };
 }
 
-function patchContent(content: ContentItem, slides: CarouselSlide[], now: string, editedFields: string[] = []): ContentItem {
+function patchContent(
+  content: ContentItem,
+  slides: CarouselSlide[],
+  now: string,
+  editedFields: string[] = [],
+  mode?: CarouselFeedbackMode
+): ContentItem {
   const cover = slides.find((s) => s.order === 0) ?? slides[0];
   const coverRegenerating = cover?.imageStatus === "generando";
   const used = slides.filter(slideChangeUsed).length;
@@ -143,6 +174,7 @@ function patchContent(content: ContentItem, slides: CarouselSlide[], now: string
     // "cambios usados" siguen funcionando sin saber de carruseles).
     visualChangeCount: used,
     visualChangeRequestedAt: now,
+    carouselFeedbackMode: mode ?? content.carouselFeedbackMode,
     status: "needs_changes",
     manuallyEditedFields: editedFields.length
       ? Array.from(new Set([...(content.manuallyEditedFields || []), ...editedFields]))
