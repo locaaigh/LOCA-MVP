@@ -101,7 +101,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="h-2.5 overflow-hidden rounded-full bg-surface-muted">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-loca-500 to-loca-400 transition-all duration-500"
+                    className="bg-marca-rosa h-full rounded-full transition-all duration-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -115,16 +115,16 @@ export default function SettingsPage() {
             const pend = pendingQuestions(business);
             if (pend.length === 0) return null;
             return (
-              <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50/40 dark:bg-amber-950/40 p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-marca-naranja bg-marca-naranja/15 p-4 sm:flex-row sm:items-center">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-marca-naranja" />
                   <div>
-                    <p className="font-semibold text-amber-800 dark:text-amber-200">
+                    <p className="font-semibold text-foreground">
                       {crit.length > 0
                         ? `Falta información necesaria para tu estrategia (${crit.length}).`
                         : "Todavía hay información que puede mejorar tus contenidos."}
                     </p>
-                    <p className="text-sm text-amber-700 dark:text-amber-300">Completala de a una pregunta por vez.</p>
+                    <p className="text-sm text-foreground">Completala de a una pregunta por vez.</p>
                   </div>
                 </div>
                 <Button
@@ -154,10 +154,10 @@ export default function SettingsPage() {
                       className={
                         "mt-0.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold " +
                         (tone === "ok"
-                          ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                          ? "bg-marca-verde/15 text-marca-verde"
                           : tone === "crit"
-                            ? "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300"
-                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300")
+                            ? "bg-marca-naranja/15 text-foreground"
+                            : "bg-marca-naranja/15 text-foreground")
                       }
                     >
                       {tone === "ok" ? (
@@ -295,7 +295,7 @@ export default function SettingsPage() {
           <AiStatusBadge />
         </CardHeader>
         {status?.hasTextAI ? (
-          <p className="rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-100 dark:ring-emerald-900">
+          <p className="rounded-2xl bg-marca-verde/15 px-4 py-3 text-sm font-medium text-marca-verde ring-1 ring-inset ring-marca-verde/30">
             Eva usa {status.textProvider === "anthropic" ? "Claude (Anthropic)" : "OpenAI"} para textos
             {status.hasImageAI ? " e imágenes reales." : ". Las imágenes usan placeholder o OpenAI si está configurado."}
           </p>
@@ -306,7 +306,7 @@ export default function SettingsPage() {
               La app funciona completa igual.
             </p>
             <p>Para activar IA real, agregá tu clave en un archivo <code className="rounded bg-surface-muted px-1">.env.local</code>:</p>
-            <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs text-zinc-100">{`ANTHROPIC_API_KEY=sk-ant-...
+            <pre className="overflow-x-auto rounded-lg bg-foreground p-3 text-xs text-zinc-100">{`ANTHROPIC_API_KEY=sk-ant-...
 AI_TEXT_PROVIDER=anthropic
 # opcional: OPENAI_API_KEY=sk-... (imágenes)`}</pre>
             <p className="text-xs text-faint">Reiniciá el servidor (<code>npm run dev</code>) después de agregarla.</p>
@@ -328,7 +328,7 @@ AI_TEXT_PROVIDER=anthropic
                   api.deleteBusiness(b.id).catch(() => {});
                   show("Negocio eliminado");
                 }}
-                className="rounded-lg p-1.5 text-faint transition hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-500 dark:hover:text-red-400"
+                className="rounded-lg p-1.5 text-faint transition hover:bg-marca-naranja/15 hover:text-foreground"
                 aria-label="Eliminar negocio"
               >
                 <Trash2 className="h-4 w-4" />
@@ -339,12 +339,12 @@ AI_TEXT_PROVIDER=anthropic
         {businesses.length === 0 && <p className="text-sm text-faint">No tenés negocios.</p>}
       </Card>
 
-      <Card className="space-y-3 border-red-200 dark:border-red-900/60 bg-red-50/30 dark:bg-red-950/40">
+      <Card className="space-y-3 border-marca-naranja bg-marca-naranja/15">
         <div className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-300">
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-marca-naranja/15 text-marca-naranja">
             <Trash2 className="h-4 w-4" />
           </div>
-          <h2 className="text-lg font-bold tracking-tight text-red-600 dark:text-red-300">Zona de peligro</h2>
+          <h2 className="text-lg font-bold tracking-tight text-foreground">Zona de peligro</h2>
         </div>
         <p className="text-sm text-muted-foreground">
           Borra los datos de este navegador y cierra la sesión. Tus datos guardados en la nube no se tocan.

@@ -110,7 +110,7 @@ export function MetricsPlatformView({ data }: { data: PlatformMetrics }) {
             {data.posts.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 px-4 py-3 text-sm transition hover:border-loca-200 hover:bg-accent-subtle-bg/40"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 px-4 py-3 text-sm transition hover:border-marca-rosa hover:bg-accent-subtle-bg/40"
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   {p.publishedFromLoca && <Badge tone="pink">LOCA</Badge>}
@@ -127,7 +127,7 @@ export function MetricsPlatformView({ data }: { data: PlatformMetrics }) {
                       href={p.permalink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-accent hover:underline"
+                      className="text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -157,12 +157,12 @@ function Kpi({
     <Card className={`p-5 transition hover:shadow-pop ${highlight ? "ring-1 ring-accent-subtle-ring" : ""}`}>
       <div
         className={`flex h-10 w-10 items-center justify-center rounded-2xl ${
-          highlight ? "bg-loca-100 dark:bg-accent-subtle-bg text-accent" : "bg-accent-subtle-bg text-loca-500"
+          highlight ? "bg-marca-rosa/15 dark:bg-accent-subtle-bg text-foreground" : "bg-accent-subtle-bg text-foreground"
         }`}
       >
         <Icon className="h-5 w-5" />
       </div>
-      <div className={`mt-4 text-3xl font-bold tracking-tight ${highlight ? "text-accent" : "text-foreground"}`}>
+      <div className={`mt-4 text-3xl font-bold tracking-tight ${highlight ? "text-foreground" : "text-foreground"}`}>
         {value}
       </div>
       <div className="mt-1 text-xs font-medium text-muted-foreground">{label}</div>
@@ -188,7 +188,7 @@ function StateCard({
   const [open, setOpen] = React.useState(false);
   const toneCls =
     tone === "amber"
-      ? "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300"
+      ? "bg-marca-naranja/15 text-foreground"
       : "bg-surface-muted text-muted-foreground";
   return (
     <Card className="flex flex-col items-center gap-4 py-12 text-center">

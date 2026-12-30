@@ -53,7 +53,7 @@ export function GoogleButton({ next = "/dashboard", label = "Continuar con Googl
       <Button type="button" variant="outline" size="lg" className="w-full" disabled={loading} onClick={() => void go()}>
         <GoogleIcon /> {loading ? "Redirigiendo…" : label}
       </Button>
-      {error && <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-300">{error}</p>}
+      {error && <p className="mt-2 text-sm font-medium text-foreground">{error}</p>}
     </div>
   );
 }

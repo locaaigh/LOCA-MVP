@@ -22,7 +22,7 @@ export default function MvpFeedbackPage() {
         </div>
 
         <div className="mt-8 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">MVP</p>
+          <p className="text-[11px] font-semibold text-muted-foreground">MVP</p>
           <h1 className="mt-3 text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             ¿Cómo te fue con LOCA?
           </h1>

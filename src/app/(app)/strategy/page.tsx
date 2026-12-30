@@ -161,13 +161,13 @@ export default function StrategyPage() {
       <div className="space-y-5">
         {node}
         <ProgressTracker steps={buildFlowSteps(flow, true)} />
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200/70 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/40 p-4">
-          <Lock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
+        <div className="flex items-start gap-3 rounded-2xl border border-marca-naranja bg-marca-naranja/15 p-4">
+          <Lock className="mt-0.5 h-5 w-5 shrink-0 text-marca-naranja" />
           <div>
-            <p className="text-lg font-bold text-amber-900">
+            <p className="text-lg font-bold text-foreground">
               Falta información crítica para generar una estrategia útil. Completemos esto primero.
             </p>
-            <p className="text-sm text-amber-700 dark:text-amber-300">
+            <p className="text-sm text-foreground">
               Necesitamos {criticalMissing.length} {criticalMissing.length === 1 ? "dato" : "datos"} para que Eva no genere algo genérico.
             </p>
           </div>
@@ -344,7 +344,7 @@ export default function StrategyPage() {
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <Megaphone className="h-4 w-4" />
-                  <span className="text-xs font-semibold uppercase tracking-wide">Canales</span>
+                  <span className="text-xs font-semibold">Canales</span>
                 </div>
                 <CardEditButton label="Canales y CTA" onClick={() => setEditSection("channels")} />
               </div>
@@ -361,7 +361,7 @@ export default function StrategyPage() {
               </div>
               <div className="mt-4 flex items-center gap-2 text-muted-foreground">
                 <Zap className="h-4 w-4" />
-                <span className="text-xs font-semibold uppercase tracking-wide">CTA principal</span>
+                <span className="text-xs font-semibold">CTA principal</span>
               </div>
               <Badge tone="lima" className="mt-2">{strategy.recommendedCta}</Badge>
             </Card>
@@ -374,7 +374,7 @@ export default function StrategyPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {strategy.contentPillars.map((p) => (
-                <div key={p.name} className="rounded-2xl bg-accent-subtle-bg p-4 ring-1 ring-inset ring-accent-subtle-ring/60 transition hover:-translate-y-0.5 hover:shadow-card">
+                <div key={p.name} className="rounded-2xl bg-surface-subtle p-4 transition hover:-translate-y-0.5">
                   <p className="font-semibold text-accent-subtle-fg">{p.name}</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground-2">{p.description}</p>
                 </div>
@@ -393,7 +393,7 @@ export default function StrategyPage() {
             <ol className="space-y-3">
               {strategy.nextActions.slice(0, 3).map((a, i) => (
                 <li key={i} className="flex items-start gap-3 text-[15px] leading-relaxed text-foreground-muted">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-loca-100 dark:bg-accent-subtle-bg text-xs font-bold text-accent-subtle-fg">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-marca-rosa/15 dark:bg-accent-subtle-bg text-xs font-bold text-accent-subtle-fg">
                     {i + 1}
                   </span>
                   {a}
@@ -442,7 +442,7 @@ export default function StrategyPage() {
             prefix={
               editSection === "channels" && strategy ? (
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     Canales de publicación
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -457,7 +457,7 @@ export default function StrategyPage() {
                           className={
                             "inline-flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm font-medium transition " +
                             (active
-                              ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+                              ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
                               : "border-border bg-card text-foreground-muted opacity-70 hover:opacity-100 hover:border-border-strong")
                           }
                         >
@@ -524,7 +524,7 @@ export default function StrategyPage() {
                       <span className="text-faint">{m.percentage}%</span>
                     </div>
                     <div className="mt-1 h-2 rounded-full bg-surface-muted">
-                      <div className="h-2 rounded-full bg-loca-500" style={{ width: `${m.percentage}%` }} />
+                      <div className="h-2 rounded-full bg-marca-rosa" style={{ width: `${m.percentage}%` }} />
                     </div>
                   </div>
                 ))}
@@ -553,7 +553,7 @@ function CardEditButton({ label, onClick }: { label: string; onClick: () => void
       type="button"
       onClick={onClick}
       aria-label={`Modificar ${label}`}
-      className="rounded-lg p-1.5 text-faint transition hover:bg-accent-subtle-bg hover:text-accent"
+      className="rounded-lg p-1.5 text-faint transition hover:bg-accent-subtle-bg hover:text-foreground"
     >
       <Pencil className="h-4 w-4" />
     </button>
@@ -574,17 +574,17 @@ function HeroCard({
   onEdit?: () => void;
 }) {
   return (
-    <Card className={tone === "loca" ? "bg-accent-subtle-bg shadow-glow" : "bg-lima-50 dark:bg-lima-950/40"}>
+    <Card className="bg-surface-subtle">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span
             className={`flex h-10 w-10 items-center justify-center rounded-2xl ${
-              tone === "loca" ? "bg-card/70 text-accent" : "bg-card/70 text-lima-600 dark:text-lima-300"
+              tone === "loca" ? "bg-card/70 text-foreground" : "bg-card/70 text-marca-verde"
             }`}
           >
             <Icon className="h-5 w-5" />
           </span>
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+          <span className="text-xs font-semibold text-muted-foreground">{label}</span>
         </div>
         {onEdit && <CardEditButton label={label} onClick={onEdit} />}
       </div>
@@ -609,7 +609,7 @@ function MiniCard({
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-muted-foreground">
           <Icon className="h-4 w-4" />
-          <span className="text-xs font-semibold uppercase tracking-wide">{label}</span>
+          <span className="text-xs font-semibold">{label}</span>
         </div>
         {onEdit && <CardEditButton label={label} onClick={onEdit} />}
       </div>
@@ -633,11 +633,11 @@ function DosDontsCard({ kind, items }: { kind: "do" | "dont"; items: string[] })
   const isDo = kind === "do";
   const Icon = isDo ? ThumbsUp : ThumbsDown;
   return (
-    <Card className={isDo ? "ring-1 ring-inset ring-emerald-100 dark:ring-emerald-900" : "ring-1 ring-inset ring-rose-100 dark:ring-rose-900"}>
+    <Card className={isDo ? "border-marca-verde/40" : "border-marca-naranja/40"}>
       <div className="mb-4 flex items-center gap-2">
         <span
           className={`flex h-8 w-8 items-center justify-center rounded-full ${
-            isDo ? "bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300" : "bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300"
+            isDo ? "bg-marca-verde/15 text-marca-verde" : "bg-marca-naranja/15 text-foreground"
           }`}
         >
           <Icon className="h-4 w-4" />
@@ -653,7 +653,7 @@ function DosDontsCard({ kind, items }: { kind: "do" | "dont"; items: string[] })
           return (
             <li key={i} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-foreground-muted">
               <span
-                className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${isDo ? "bg-emerald-500" : "bg-rose-500"}`}
+                className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${isDo ? "bg-marca-verde" : "bg-marca-naranja"}`}
               />
               <span>
                 {main}

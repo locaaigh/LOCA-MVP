@@ -95,7 +95,7 @@ export default function TextPolicyAdminPage() {
       </div>
 
       <Card className="overflow-x-auto p-0">
-        <h3 className="border-b border-border px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <h3 className="border-b border-border px-4 py-2.5 text-[11px] font-bold text-muted-foreground">
           Qué significa cada modo
         </h3>
         <table className="w-full min-w-[560px] text-xs">
@@ -118,7 +118,7 @@ export default function TextPolicyAdminPage() {
 
       {rows && (
         <Card className="space-y-2 border-accent-subtle-ring bg-accent-subtle-bg p-4 text-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Con la política actual (se recalcula al cambiar un selector)</p>
+          <p className="text-[11px] font-bold text-muted-foreground">Con la política actual (se recalcula al cambiar un selector)</p>
           {[
             { title: "Un negocio de SERVICIOS o un profesional (sin fotos de producto)", ...summary(false) },
             { title: "Un negocio con FOTOS DE PRODUCTO", ...summary(true) },
@@ -136,7 +136,7 @@ export default function TextPolicyAdminPage() {
         <Card className="py-12 text-center text-sm text-muted-foreground">Cargando…</Card>
       ) : (
         <Card className="space-y-1 p-0">
-          <h2 className="border-b border-border px-5 py-3 text-xs font-bold uppercase tracking-wider text-accent">
+          <h2 className="border-b border-border px-5 py-3 text-xs font-bold text-muted-foreground">
             Por propósito de la pieza
           </h2>
           {rows.map((r) => (

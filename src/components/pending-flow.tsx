@@ -44,7 +44,7 @@ export function PendingFlow({
   if (total === 0 || !current) {
     return (
       <Card className="flex flex-col items-center gap-3 py-12 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-lima-100 dark:bg-lima-900/50 text-lima-700 dark:text-lima-300">
+        <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-marca-verde/15 text-marca-verde">
           <Check className="h-7 w-7" />
         </span>
         <p className="text-lg font-bold text-foreground">No queda nada pendiente 🎉</p>
@@ -72,10 +72,10 @@ export function PendingFlow({
   }
 
   return (
-    <Card className="animate-scale-in space-y-5 shadow-glow">
+    <Card className="animate-scale-in space-y-5">
       <div>
         <div className="flex items-center justify-between">
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
+          <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5" /> Completemos este dato
           </p>
           <span className="rounded-full bg-accent-subtle-bg px-2.5 py-1 text-xs font-bold text-accent-subtle-fg">
@@ -84,7 +84,7 @@ export function PendingFlow({
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-loca-500 to-loca-400 transition-all duration-500"
+            className="bg-marca-rosa h-full rounded-full transition-all duration-500"
             style={{ width: `${((index + 1) / total) * 100}%` }}
           />
         </div>
@@ -94,7 +94,7 @@ export function PendingFlow({
         <div className="flex items-center gap-2">
           <h3 className="text-[1.35rem] font-bold tracking-tight text-foreground">{current.label}</h3>
           {current.critical ? (
-            <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">Necesario</span>
+            <span className="rounded-full bg-marca-naranja/15 px-2 py-0.5 text-[11px] font-bold text-foreground">Necesario</span>
           ) : (
             <span className="rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground">Recomendado</span>
           )}
@@ -118,7 +118,7 @@ export function PendingFlow({
 
       {/* Estado / error para campos críticos */}
       {error ? (
-        <p className="text-sm font-semibold text-red-600 dark:text-red-300">
+        <p className="text-sm font-semibold text-foreground">
           {current.canSuggest
             ? "Completá este dato para avanzar (es necesario para tu estrategia)."
             : "Eva no puede sugerir este dato sin inventarlo. Completalo para avanzar."}
@@ -142,7 +142,7 @@ export function PendingFlow({
         <div className="flex flex-wrap items-center justify-center gap-2">
           {current.canSuggest && onSuggest && (
             <Button variant="outline" size="sm" onClick={onSuggest}>
-              <Wand2 className="h-3.5 w-3.5 text-loca-500" /> Que Eva sugiera
+              <Wand2 className="h-3.5 w-3.5 text-marca-rosa" /> Que Eva sugiera
             </Button>
           )}
           {!current.critical && (

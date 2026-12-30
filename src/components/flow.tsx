@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { evaReacciona } from "@/lib/eva-bus";
 import { Button, Card } from "@/components/ui";
 import type { FeedbackOption } from "@/lib/feedback";
 import { Check, Circle, Loader2, ThumbsUp, Wand2, Pencil, MessageSquarePlus } from "lucide-react";
@@ -49,15 +50,15 @@ export function buildFlowSteps(flow: FlowState, hasBusiness: boolean): FlowStep[
 // ── Progress tracker del flujo ───────────────────────────────
 export function ProgressTracker({ steps }: { steps: FlowStep[] }) {
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/60 bg-card/70 px-4 py-3 shadow-soft">
+    <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/60 bg-card/70 px-4 py-3">
       {steps.map((s, i) => {
         const dot =
           s.status === "aprobado" ? (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lima-400 text-ink shadow-glow-lima">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-marca-verde text-foreground">
               <Check className="h-4 w-4" />
             </span>
           ) : s.status === "en_progreso" ? (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-loca-600 text-white shadow-lift">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-marca-rosa text-white">
               <Loader2 className="h-4 w-4 animate-spin" />
             </span>
           ) : (
@@ -70,7 +71,7 @@ export function ProgressTracker({ steps }: { steps: FlowStep[] }) {
             className={cn(
               "whitespace-nowrap text-[13px] font-semibold",
               s.status === "aprobado"
-                ? "text-lima-700 dark:text-lima-300"
+                ? "text-marca-verde"
                 : s.status === "en_progreso"
                   ? "text-accent-subtle-fg"
                   : "text-faint"
@@ -95,7 +96,7 @@ export function ProgressTracker({ steps }: { steps: FlowStep[] }) {
               <div
                 className={cn(
                   "h-1 w-5 shrink-0 rounded-full sm:w-8",
-                  s.status === "aprobado" ? "bg-lima-400" : "bg-border"
+                  s.status === "aprobado" ? "bg-marca-verde" : "bg-border"
                 )}
               />
             )}
@@ -133,7 +134,7 @@ export function ApprovalActions({
   if (approved) {
     return (
       <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <span className="inline-flex items-center gap-2 rounded-full bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-100 dark:ring-emerald-900">
+        <span className="inline-flex items-center gap-2 rounded-full bg-marca-verde/15 px-3 py-1.5 text-sm font-semibold text-marca-verde ring-1 ring-inset ring-marca-verde/30">
           <Check className="h-4 w-4" /> {approvedLabel}
         </span>
         <div className="flex items-center gap-2">
@@ -153,7 +154,7 @@ export function ApprovalActions({
   }
   return (
     <div className="flex items-center gap-2">
-      <Button variant="success" size="lg" className={onModify ? "flex-1" : "w-full"} onClick={onApprove} loading={approveLoading}>
+      <Button variant="success" size="lg" className={onModify ? "flex-1" : "w-full"} onClick={() => { evaReacciona("feliz"); onApprove(); }} loading={approveLoading}>
         {!approveLoading && <ThumbsUp className="h-4 w-4" />}
         {approveLabel}
       </Button>
@@ -171,7 +172,7 @@ export function StickyApproveBar({ children }: { children: React.ReactNode }) {
   // En mobile se apoya por encima del bottom tab bar (~56px); en desktop va al
   // fondo y corrida por la sidebar.
   return (
-    <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border/70 bg-card/90 backdrop-blur-md md:bottom-0 md:left-72">
+    <div className="fixed inset-x-0 bottom-16 z-30 border-t border-border/70 bg-card/90 md:bottom-0 md:left-72">
       <div className="mx-auto max-w-6xl px-4 py-3.5 sm:px-10">{children}</div>
     </div>
   );
@@ -204,7 +205,7 @@ export function FeedbackPanel({
   const canApply = selected.length > 0 || custom.trim().length > 0;
 
   return (
-    <Card className="space-y-4 border-loca-200 shadow-glow">
+    <Card className="space-y-4 border-marca-rosa">
       <div>
         <h3 className="text-lg font-bold text-foreground">{title}</h3>
         <p className="text-sm text-muted-foreground">
@@ -221,7 +222,7 @@ export function FeedbackPanel({
             className={cn(
               "rounded-full border px-3.5 py-2 text-sm font-medium transition",
               selected.includes(o.value)
-                ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+                ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
                 : "border-border bg-card text-foreground-muted hover:border-border-strong hover:bg-surface-subtle"
             )}
           >
@@ -234,7 +235,7 @@ export function FeedbackPanel({
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition",
             showCustom
-              ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+              ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
               : "border-border bg-card text-foreground-muted hover:border-border-strong hover:bg-surface-subtle"
           )}
         >

@@ -44,7 +44,7 @@ function Toggle({
       disabled={disabled}
       onClick={onChange}
       className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-        on ? "bg-loca-500" : "bg-surface-muted"
+        on ? "bg-marca-rosa" : "bg-surface-muted"
       } ${disabled ? "cursor-not-allowed opacity-45" : "hover:opacity-90"}`}
     >
       <span
@@ -177,7 +177,7 @@ export default function OnboardingFieldsAdminPage() {
       ) : (
         sections.map(([section, fs]) => (
           <Card key={section} className="space-y-1 p-0">
-            <h2 className="border-b border-border px-5 py-3 text-xs font-bold uppercase tracking-wider text-accent">
+            <h2 className="border-b border-border px-5 py-3 text-xs font-bold text-muted-foreground">
               {section}
             </h2>
             {fs.map((f, i) => (
@@ -268,7 +268,7 @@ export default function OnboardingFieldsAdminPage() {
       <Modal open={!!confirm} onClose={() => setConfirm(null)} title="Desactivar crítico">
         {confirm && (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+            <div className="flex items-start gap-3 rounded-xl bg-marca-naranja/15 p-3 text-sm text-foreground">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
               <p>
                 Eva va a poder <strong>generar la estrategia aunque &quot;{confirm.label}&quot; esté

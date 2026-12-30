@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <p className="text-sm font-bold uppercase tracking-wider text-accent">LOCA</p>
+      <p className="text-sm font-bold text-muted-foreground">LOCA</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">Términos y Condiciones</h1>
       <p className="mt-2 text-sm text-faint">Última actualización: agosto de 2026</p>
 
@@ -125,7 +125,7 @@ export default function TermsPage() {
       <Section title="12. Privacidad">
         <p className="mt-3 text-muted-foreground-2">
           El tratamiento de tus datos se rige por nuestra{" "}
-          <Link href="/legal/privacy" className="font-semibold text-accent hover:underline">
+          <Link href="/legal/privacy" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
             Política de Privacidad
           </Link>
           , que forma parte de estos Términos.
@@ -142,7 +142,7 @@ export default function TermsPage() {
       <Section title="14. Contacto">
         <p className="mt-3 text-muted-foreground-2">
           Ante cualquier duda sobre estos Términos, escribinos a{" "}
-          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-accent hover:underline">
+          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
             soporte@heyloca.ai
           </a>
           .

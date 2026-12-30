@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <p className="text-sm font-bold uppercase tracking-wider text-accent">LOCA</p>
+      <p className="text-sm font-bold text-muted-foreground">LOCA</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">Política de Privacidad</h1>
       <p className="mt-2 text-sm text-faint">Última actualización: diciembre de 2026</p>
 
@@ -138,7 +138,7 @@ export default function PrivacyPolicyPage() {
         <p className="mt-3 text-muted-foreground-2">
           Conservamos tus datos mientras tengas una cuenta activa o mientras sean necesarios para prestarte el
           servicio. Podés desconectar tus redes o pedir la eliminación de tus datos en cualquier momento. Ver{" "}
-          <Link href="/legal/meta-data-deletion" className="font-semibold text-accent hover:underline">
+          <Link href="/legal/meta-data-deletion" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
             Eliminación de datos
           </Link>
           .
@@ -149,7 +149,7 @@ export default function PrivacyPolicyPage() {
         <p className="mt-3 text-muted-foreground-2">
           Podés acceder, corregir, exportar o eliminar tu información, y retirar tu consentimiento para la
           conexión de tus redes. Escribinos a{" "}
-          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-accent hover:underline">
+          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
             soporte@heyloca.ai
           </a>
           .
@@ -181,7 +181,7 @@ export default function PrivacyPolicyPage() {
       <Section title="12. Contacto">
         <p className="mt-3 text-muted-foreground-2">
           Ante cualquier duda sobre privacidad, escribinos a{" "}
-          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-accent hover:underline">
+          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
             soporte@heyloca.ai
           </a>
           .

@@ -9,10 +9,10 @@ import type { FieldStatusKind } from "@/lib/types";
 
 // ── Badge de estado por campo (origen / confianza) ───────────
 const STATUS_META: Record<FieldStatusKind, { label: string; cls: string }> = {
-  found: { label: "Encontrado en tu web", cls: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 ring-emerald-100 dark:ring-emerald-900" },
+  found: { label: "Encontrado en tu web", cls: "bg-marca-verde/15 text-marca-verde ring-marca-verde/30" },
   suggested: { label: "Sugerido por Eva", cls: "bg-accent-subtle-bg text-accent-subtle-fg ring-accent-subtle-ring" },
-  review: { label: "Revisar", cls: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 ring-amber-100 dark:ring-amber-900" },
-  missing: { label: "Falta completar", cls: "bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-300 ring-red-100 dark:ring-red-900" },
+  review: { label: "Revisar", cls: "bg-marca-naranja/15 text-foreground ring-marca-naranja/30" },
+  missing: { label: "Falta completar", cls: "bg-marca-naranja/15 text-foreground ring-marca-naranja/30" },
   user: { label: "Editado por vos", cls: "bg-surface-muted text-muted-foreground-2 ring-border" },
 };
 
@@ -58,9 +58,9 @@ export function HelpField({
       <div className="mb-2 flex items-center justify-between gap-2">
         <label
           htmlFor={fieldId}
-          className={cn("text-sm font-semibold", error ? "text-red-600 dark:text-red-300" : "text-foreground-muted")}
+          className={cn("text-sm font-semibold", error ? "text-foreground" : "text-foreground-muted")}
         >
-          {label} {required && <span className="text-loca-500">*</span>}
+          {label} {required && <span className="text-foreground">*</span>}
         </label>
         <div className="flex items-center gap-2">
           <FieldStatusBadge status={status} />
@@ -122,7 +122,7 @@ export function SearchableSelect({
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex w-full items-center justify-between rounded-2xl border bg-card px-4 py-3 text-left text-[15px] transition",
-          error ? "border-red-400" : "border-border hover:border-border-strong"
+          error ? "border-marca-naranja" : "border-border hover:border-border-strong"
         )}
       >
         <span className={value ? "text-foreground" : "text-muted-foreground"}>
@@ -131,7 +131,7 @@ export function SearchableSelect({
         <ChevronDown className="h-4 w-4 shrink-0 text-faint" />
       </button>
       {open && (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-lg border border-border bg-card shadow-lg">
+        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-lg border border-border bg-card">
           <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2">
             <Search className="h-4 w-4 text-faint" />
             <input
@@ -167,7 +167,7 @@ export function SearchableSelect({
                   <button
                     type="button"
                     onClick={() => select(query.trim())}
-                    className="text-accent hover:underline"
+                    className="text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground"
                   >
                     Usar “{query.trim()}”
                   </button>
@@ -268,7 +268,7 @@ export function OptionCards({
             className={cn(
               "flex items-start gap-2 rounded-2xl border px-4 py-3.5 text-left text-sm transition",
               active
-                ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+                ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
                 : "border-border bg-card text-foreground-muted hover:border-border-strong hover:bg-surface-subtle"
             )}
           >
@@ -312,7 +312,7 @@ export function YesNoChoice({
           className={cn(
             "rounded-2xl border px-4 py-3.5 text-sm font-semibold transition",
             value === v
-              ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+              ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
               : "border-border bg-card text-foreground-muted hover:border-border-strong hover:bg-surface-subtle"
           )}
         >
@@ -375,7 +375,7 @@ export function EvaSuggestionButton({
 }) {
   return (
     <Button type="button" size="sm" variant="outline" onClick={onClick} loading={loading}>
-      {!loading && <Sparkles className="h-3.5 w-3.5 text-loca-500" />}
+      {!loading && <Sparkles className="h-3.5 w-3.5 text-marca-rosa" />}
       {label}
     </Button>
   );

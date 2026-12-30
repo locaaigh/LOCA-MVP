@@ -40,7 +40,7 @@ export function QuestionField({
     case "products":
       return (
         <div className="rounded-2xl border border-dashed border-border bg-surface-subtle/60 p-5 text-center">
-          <Package className="mx-auto h-7 w-7 text-loca-500" />
+          <Package className="mx-auto h-7 w-7 text-marca-rosa" />
           <p className="mt-2 text-sm text-muted-foreground-2">
             Los productos y servicios se cargan en su propio editor (con detección desde tu web, sin inventar precios).
           </p>

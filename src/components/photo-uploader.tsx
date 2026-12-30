@@ -61,7 +61,7 @@ export function PhotoUploader({
                 <img src={p.dataUrl || p.url} alt={p.label} className="h-full w-full object-cover" />
                 <button
                   onClick={() => remove(p.id)}
-                  className="absolute right-1 top-1 rounded-full bg-card/90 p-1 text-faint transition hover:text-red-500 dark:hover:text-red-400"
+                  className="absolute right-1 top-1 rounded-full bg-card/90 p-1 text-faint transition hover:text-foreground"
                   aria-label="Eliminar foto"
                 >
                   <Trash2 className="h-3.5 w-3.5" />

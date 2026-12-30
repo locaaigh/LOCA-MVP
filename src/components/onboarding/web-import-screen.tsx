@@ -23,8 +23,8 @@ export function WebImportScreen({
   const [url, setUrl] = useState(initialUrl);
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden loca-hero-bg">
-      <div className="loca-orb left-[-10%] top-[-8%] h-80 w-80 animate-orb-drift bg-loca-200/50" />
-      <div className="loca-orb bottom-[-14%] right-[-8%] h-80 w-80 animate-orb-drift bg-lima-200/40" style={{ animationDelay: "-5s" }} />
+      <div className="loca-orb left-[-10%] top-[-8%] h-80 w-80 animate-orb-drift bg-marca-rosa/15" />
+      <div className="loca-orb bottom-[-14%] right-[-8%] h-80 w-80 animate-orb-drift bg-marca-verde/15" style={{ animationDelay: "-5s" }} />
 
       <div className="flex items-center justify-between px-6 pt-7 sm:px-10">
         <Link href="/">
@@ -44,7 +44,7 @@ export function WebImportScreen({
           </div>
         ) : (
           <div className="w-full max-w-xl animate-fade-in-up text-center">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-loca-500 to-loca-700 text-white shadow-lift ring-8 ring-loca-50">
+            <div className="bg-marca-rosa mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-3xl text-white ring-8 ring-marca-rosa/30">
               <Globe className="h-8 w-8" />
             </div>
             <h1 className="text-[2rem] font-extrabold tracking-tight text-foreground sm:text-[2.6rem] sm:leading-[1.05]">
@@ -54,9 +54,9 @@ export function WebImportScreen({
               Eva va a leer tu sitio y detectar tu marca, productos, servicios y datos clave. Lo que no encuentre, queda pendiente.
             </p>
 
-            <div className="mt-8 rounded-[1.75rem] border border-border/50 bg-card p-6 shadow-card sm:p-7">
+            <div className="mt-8 rounded-[1.75rem] border border-border/50 bg-card p-6 sm:p-7">
               <div className="relative">
-                <Globe className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-loca-400" />
+                <Globe className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-marca-rosa" />
                 <input
                   autoFocus
                   value={url}

@@ -20,15 +20,15 @@ export function TermsCheckbox({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         required
-        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-loca-600 accent-loca-600 focus:ring-2 focus:ring-accent-subtle-ring"
+        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-marca-rosa accent-marca-rosa focus:ring-accent-subtle-ring"
       />
       <span>
         Acepto los{" "}
-        <Link href="/legal/terms" target="_blank" className="font-semibold text-accent hover:underline">
+        <Link href="/legal/terms" target="_blank" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
           Términos y Condiciones
         </Link>{" "}
         y la{" "}
-        <Link href="/legal/privacy" target="_blank" className="font-semibold text-accent hover:underline">
+        <Link href="/legal/privacy" target="_blank" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
           Política de Privacidad
         </Link>
         .

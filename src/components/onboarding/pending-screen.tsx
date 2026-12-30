@@ -15,7 +15,7 @@ import { useMemo, useState } from "react";
 // Número de paso (chip) para el flujo de IA externa.
 export function StepDot({ n }: { n: number }) {
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-loca-500 to-loca-700 text-sm font-bold text-white shadow-sm">
+    <span className="bg-marca-rosa flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white">
       {n}
     </span>
   );
@@ -116,8 +116,8 @@ export function PendingScreen({
 
   return (
     <div className="relative min-h-screen overflow-hidden loca-hero-bg">
-      <div className="loca-orb left-[-12%] top-[-8%] h-80 w-80 animate-orb-drift bg-loca-200/45" />
-      <div className="loca-orb bottom-[-14%] right-[-10%] h-80 w-80 animate-orb-drift bg-lima-200/35" style={{ animationDelay: "-5s" }} />
+      <div className="loca-orb left-[-12%] top-[-8%] h-80 w-80 animate-orb-drift bg-marca-rosa/15" />
+      <div className="loca-orb bottom-[-14%] right-[-10%] h-80 w-80 animate-orb-drift bg-marca-verde/15" style={{ animationDelay: "-5s" }} />
 
       <div className="flex items-center justify-between px-6 pt-7 sm:px-10">
         <Link href="/">
@@ -130,7 +130,7 @@ export function PendingScreen({
 
       <div className="mx-auto max-w-2xl animate-fade-in-up px-4 py-9 pb-28 sm:px-6">
         <div className="mb-7 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-3xl bg-gradient-to-br from-loca-500 to-loca-700 text-white shadow-lift ring-8 ring-loca-50">
+          <div className="bg-marca-rosa mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-3xl text-white ring-8 ring-marca-rosa/30">
             <Sparkles className="h-7 w-7" />
           </div>
           <h1 className="text-[1.7rem] font-extrabold tracking-tight text-foreground sm:text-[2.1rem] sm:leading-[1.1]">
@@ -141,7 +141,7 @@ export function PendingScreen({
           </p>
           {canSuggestAny && (
             <Button variant="outline" size="sm" className="mt-4" onClick={onSuggest}>
-              <Sparkles className="h-3.5 w-3.5 text-loca-500" /> Que Eva sugiera lo que pueda
+              <Sparkles className="h-3.5 w-3.5 text-marca-rosa" /> Que Eva sugiera lo que pueda
             </Button>
           )}
         </div>
@@ -151,7 +151,7 @@ export function PendingScreen({
           <div className="mb-5">
             <div className="flex items-center justify-between">
               <p className="text-sm font-bold text-foreground">
-                Paso {idx + 1} de {steps.length}: <span className="text-accent">{stepLabel(current[0])}</span>
+                Paso {idx + 1} de {steps.length}: <span className="text-foreground">{stepLabel(current[0])}</span>
               </p>
               <span className="rounded-full bg-accent-subtle-bg px-2.5 py-1 text-xs font-bold text-accent-subtle-fg">
                 {questions.length} {questions.length === 1 ? "dato" : "datos"}
@@ -159,7 +159,7 @@ export function PendingScreen({
             </div>
             <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface-muted">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-loca-500 to-loca-400 transition-all duration-500"
+                className="bg-marca-rosa h-full rounded-full transition-all duration-500"
                 style={{ width: `${((idx + 1) / steps.length) * 100}%` }}
               />
             </div>
@@ -168,7 +168,7 @@ export function PendingScreen({
 
         {questions.length === 0 ? (
           <Card className="flex flex-col items-center gap-3 py-12 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-lima-100 dark:bg-lima-900/50 text-lima-700 dark:text-lima-300">
+            <span className="flex h-14 w-14 items-center justify-center rounded-3xl bg-marca-verde/15 text-marca-verde">
               <Check className="h-7 w-7" />
             </span>
             <p className="text-lg font-bold text-foreground">No falta nada 🎉</p>
@@ -177,7 +177,7 @@ export function PendingScreen({
           <div className="space-y-5">
             {groups.map(([section, qs]) => (
               <Card key={section} className="space-y-5">
-                <h2 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
+                <h2 className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
                   {SECTION_LABELS[section]}
                 </h2>
                 {qs.map((q) => {
@@ -187,12 +187,12 @@ export function PendingScreen({
                       <div className="flex items-center gap-2">
                         <label className="text-sm font-semibold text-foreground-soft">{q.label}</label>
                         {done ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-lima-50 dark:bg-lima-950/40 px-2 py-0.5 text-[11px] font-bold text-lima-700 dark:text-lima-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-marca-verde/15 px-2 py-0.5 text-[11px] font-bold text-marca-verde">
                             <Check className="h-3 w-3" /> Listo
                           </span>
                         ) : (
                           // Todo lo que llega acá es obligatorio (lo define el admin).
-                          <span className="rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">Obligatorio</span>
+                          <span className="rounded-full bg-marca-naranja/15 px-2 py-0.5 text-[11px] font-bold text-foreground">Obligatorio</span>
                         )}
                       </div>
                       {q.why && <p className="text-xs text-faint">{q.why}</p>}
@@ -209,7 +209,7 @@ export function PendingScreen({
                         onEditSection={(section) => onEditSection(SUMMARY_KEY_OF_SECTION[section])}
                       />
                       {errors.has(q.id) && (
-                        <p className="text-xs font-semibold text-red-600 dark:text-red-300">Completá este dato para continuar.</p>
+                        <p className="text-xs font-semibold text-foreground">Completá este dato para continuar.</p>
                       )}
                     </div>
                   );

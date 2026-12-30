@@ -9,6 +9,7 @@ import { signOutSupabase } from "@/lib/auth/session";
 import { syncFieldConfigOverrides } from "@/lib/onboarding/field-config-client";
 import { hasSupabaseClientConfig } from "@/lib/supabase/client";
 import { Logo } from "@/components/brand";
+import { Eva } from "@/components/marketing/eva";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { EvaChatBubble } from "@/components/eva-chat";
 import { StrategyJobTracker } from "@/components/strategy-job-tracker";
@@ -85,14 +86,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       {/* Sidebar */}
-      <aside className="hidden w-72 shrink-0 flex-col border-r border-border/70 bg-card-glass/80 px-5 py-6 backdrop-blur-sm md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-background px-4 py-7 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
         <Link href="/dashboard" className="px-2">
           <Logo className="text-2xl" />
         </Link>
 
         {/* Business switcher */}
         <div className="relative mt-7">
-          <label className="px-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <label className="px-1 text-[15px] font-semibold text-muted-foreground">
             Negocio
           </label>
           <div className="relative mt-2">
@@ -100,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               value={activeId || ""}
               onChange={(e) => setActive(e.target.value)}
               aria-label="Cambiar de negocio"
-              className="w-full appearance-none rounded-2xl border border-border bg-surface-subtle/80 px-4 py-3 pr-9 text-sm font-semibold text-foreground-soft outline-none transition hover:border-border-strong focus:border-loca-400 focus:ring-4 focus:ring-accent-subtle-ring"
+              className="w-full appearance-none rounded-xl border-2 border-border bg-background px-4 py-2.5 pr-9 font-display text-[16px] font-semibold text-foreground outline-none transition-colors hover:border-border-strong focus:border-marca-rosa"
             >
               {businesses.length === 0 && <option value="">Sin negocios</option>}
               {businesses.map((b) => (
@@ -113,13 +114,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <Link
             href="/onboarding"
-            className="mt-2.5 flex items-center gap-1.5 px-1 text-xs font-semibold text-accent transition hover:text-accent-subtle-fg"
+            className="mt-3 inline-flex items-center gap-1.5 px-1 text-[15px] font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 transition hover:decoration-foreground"
           >
             <Plus className="h-3.5 w-3.5" /> Crear nuevo negocio
           </Link>
         </div>
 
-        <p className="mb-2 mt-8 px-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Menú</p>
+        <p className="mb-2 mt-8 px-3 text-[15px] font-semibold text-muted-foreground">Menú</p>
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -128,38 +129,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-loca-300",
+                  // Navegación activa: negrita y marca rosa de 3 px al costado (docs/BRAND-PRODUCTO.md §4)
+                  "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 font-display text-[16px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foreground",
                   isActive
-                    ? "bg-gradient-to-r from-loca-50 to-loca-100/30 dark:from-accent-subtle-bg dark:to-accent-subtle-bg/40 text-accent-subtle-fg shadow-sm ring-1 ring-accent-subtle-ring"
-                    : "text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground"
+                    ? "bg-surface-muted font-bold text-foreground"
+                    : "text-muted-foreground hover:bg-surface-subtle hover:text-foreground"
                 )}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-loca-400 to-loca-600" />
+                  <span className="absolute -left-4 top-1/2 h-6 w-[3px] -translate-y-1/2 bg-marca-rosa" aria-hidden="true" />
                 )}
-                <span
-                  className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition",
-                    isActive ? "bg-card text-accent shadow-sm" : "text-faint group-hover:text-muted-foreground-2"
-                  )}
-                >
-                  <item.icon className="h-[18px] w-[18px]" />
-                </span>
+                <item.icon className={cn("h-[18px] w-[18px] shrink-0", isActive ? "text-marca-rosa" : "text-faint group-hover:text-foreground")} />
                 {item.label}
                 {item.href === "/strategy" && strategyGenerating && (
-                  <Loader2 className="ml-auto h-4 w-4 animate-spin text-loca-500" />
+                  <Loader2 className="ml-auto h-4 w-4 animate-spin text-marca-rosa" />
                 )}
                 {item.href === "/content" && contentGenerating && (
-                  <Loader2 className="ml-auto h-4 w-4 animate-spin text-loca-500" />
+                  <Loader2 className="ml-auto h-4 w-4 animate-spin text-marca-rosa" />
                 )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-3 border-t border-border/70 pt-3">
+        <div className="mt-3 border-t border-border pt-3">
           <ThemeToggle className="mb-2" />
-          <div className="truncate px-2 text-xs text-muted-foreground">{user.email}</div>
+          <div className="truncate px-3 text-[14px] text-muted-foreground">{user.email}</div>
           <button
             onClick={async () => {
               if (hasSupabaseClientConfig()) {
@@ -168,7 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               logout();
               router.replace("/login");
             }}
-            className="mt-1 flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground transition hover:bg-surface-muted/80 hover:text-foreground"
+            className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 font-display text-[16px] font-semibold text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
           >
             <LogOut className="h-4.5 w-4.5 text-faint" /> Cerrar sesión
           </button>
@@ -177,7 +172,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile: header arriba, bottom tab bar abajo */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-border/70 bg-card-glass/90 px-4 py-3 backdrop-blur-md md:hidden">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-border bg-background px-4 py-3 md:hidden">
           <Logo className="text-xl" />
           <div className="flex min-w-0 items-center gap-2">
             <ThemeToggle />
@@ -185,7 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               value={activeId || ""}
               onChange={(e) => setActive(e.target.value)}
               aria-label="Cambiar de negocio"
-              className="min-w-0 max-w-[45vw] truncate rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-foreground-muted"
+              className="min-w-0 max-w-[45vw] truncate rounded-lg border-2 border-border bg-background px-3 py-1.5 text-[15px] font-semibold text-foreground"
             >
               {businesses.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -238,7 +233,7 @@ function MobileTabBar({
         <div className="fixed inset-0 z-40 md:hidden" onClick={() => setMoreOpen(false)}>
           <div className="absolute inset-0 bg-overlay/30" />
           <div
-            className="absolute inset-x-0 bottom-0 rounded-t-3xl bg-card p-4 pb-8 shadow-xl"
+            className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-border bg-card p-4 pb-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
@@ -248,8 +243,8 @@ function MobileTabBar({
                 href={item.href}
                 onClick={() => setMoreOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl px-4 py-3.5 text-sm font-semibold",
-                  isActive(item.href) ? "bg-accent-subtle-bg text-accent-subtle-fg" : "text-foreground-muted hover:bg-surface-subtle"
+                  "flex items-center gap-3 rounded-lg px-4 py-3.5 font-display text-[16px] font-semibold",
+                  isActive(item.href) ? "bg-surface-muted font-bold text-foreground" : "text-foreground-muted hover:bg-surface-subtle"
                 )}
               >
                 <item.icon className="h-5 w-5" />
@@ -261,7 +256,7 @@ function MobileTabBar({
       )}
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border/70 bg-card-glass/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border bg-background md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {primary.map((item) => {
@@ -274,12 +269,11 @@ function MobileTabBar({
               key={item.href}
               href={item.href}
               className={cn(
-                "relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-loca-300",
-                active ? "text-accent-subtle-fg" : "text-muted-foreground"
+                "relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[12px] font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-foreground",
+                active ? "text-foreground" : "text-muted-foreground"
               )}
             >
-              {active && <span className="absolute top-0 h-0.5 w-10 rounded-full bg-loca-500" />}
-              {busy ? <Loader2 className="h-5 w-5 animate-spin text-loca-500" /> : <item.icon className="h-5 w-5" />}
+              {busy ? <Loader2 className="h-5 w-5 animate-spin text-marca-rosa" /> : <item.icon className={cn("h-5 w-5", active && "text-marca-rosa")} />}
               {item.short}
             </Link>
           );
@@ -288,8 +282,8 @@ function MobileTabBar({
           onClick={() => setMoreOpen((v) => !v)}
           aria-label="Más secciones"
           className={cn(
-            "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-loca-300",
-            moreActive || moreOpen ? "text-accent-subtle-fg" : "text-muted-foreground"
+            "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[12px] font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-foreground",
+            moreActive || moreOpen ? "text-foreground" : "text-muted-foreground"
           )}
         >
           <MoreHorizontal className="h-5 w-5" />
@@ -302,17 +296,15 @@ function MobileTabBar({
 
 function NoBusiness() {
   return (
-    <div className="mx-auto mt-10 max-w-md rounded-3xl border border-border/70 bg-card p-10 text-center shadow-card">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-subtle-bg text-accent shadow-glow">
-        <Plus className="h-6 w-6" />
-      </div>
-      <h2 className="mt-5 text-xl font-bold text-foreground">Todavía no tenés un negocio</h2>
-      <p className="mt-2 text-[15px] text-muted-foreground">
+    <div className="mx-auto mt-10 max-w-md p-6 text-center">
+      <Eva reaccion="guino" className="mx-auto w-28" />
+      <h2 className="mt-6 font-display text-[28px] font-extrabold leading-[1.1] text-foreground">Todavía no tenés un negocio</h2>
+      <p className="mt-3 text-[17px] text-muted-foreground">
         Contale a Eva sobre tu negocio y ella arma todo por vos.
       </p>
       <Link
         href="/onboarding"
-        className="mt-6 inline-flex h-12 items-center rounded-2xl bg-loca-600 px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-loca-700 hover:shadow-lift"
+        className="mt-7 inline-flex h-[3.25rem] items-center rounded-full bg-marca-rosa px-7 font-display text-[19px] font-bold text-white transition-colors hover:bg-foreground hover:text-background"
       >
         Empezar con Eva
       </Link>

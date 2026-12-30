@@ -59,7 +59,7 @@ export function StepPublish({
               className={
                 "flex items-center gap-3 rounded-2xl border px-4 py-4 text-left transition " +
                 (active
-                  ? "border-loca-400 bg-accent-subtle-bg ring-2 ring-accent-subtle-ring"
+                  ? "border-marca-rosa bg-accent-subtle-bg ring-2 ring-accent-subtle-ring"
                   : "border-border bg-card opacity-80 hover:opacity-100 hover:border-border-strong")
               }
             >
@@ -74,7 +74,7 @@ export function StepPublish({
         })}
       </div>
       {missing.has("publishChannels") && (
-        <p className="text-sm font-medium text-red-600 dark:text-red-300">
+        <p className="text-sm font-medium text-foreground">
           Elegí al menos una cuenta donde publicar.
         </p>
       )}

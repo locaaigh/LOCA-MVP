@@ -204,7 +204,7 @@ export function LinkedInConnectionCard({
       </div>
 
       {lastError && (
-        <div className="flex items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-inset ring-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:ring-amber-900">
+        <div className="flex items-start gap-2 rounded-2xl bg-marca-naranja/15 px-4 py-3 text-sm text-foreground ring-1 ring-inset ring-marca-naranja/30">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="break-words">{lastError}</p>
         </div>
@@ -221,18 +221,18 @@ export function LinkedInConnectionCard({
           <div className="space-y-1.5 text-sm text-muted-foreground-2">
             {connection.accountName ? (
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-marca-verde" />
                 Página: <strong>{connection.accountName}</strong>
               </p>
             ) : (
-              <p className="text-amber-700 dark:text-amber-300">
+              <p className="text-foreground">
                 Conectaste LinkedIn pero no encontramos una página de empresa que administres.
                 Necesitás ser <strong>administrador</strong> (no solo editor) de una página para publicar.
                 Si te dieron el rol hace poco, tocá “Cambiar página” para volver a buscar.
               </p>
             )}
             {expiringSoon && (
-              <p className="text-amber-700 dark:text-amber-300">
+              <p className="text-foreground">
                 El acceso vence {daysLeft !== null && daysLeft > 0 ? `en ${daysLeft} día${daysLeft === 1 ? "" : "s"}` : "hoy"}.
                 Si la renovación automática falla, volvé a conectar.
               </p>

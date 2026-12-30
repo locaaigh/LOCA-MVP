@@ -43,7 +43,7 @@ export function SocialLinksEditor({
               href={l.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 rounded-lg p-2 text-faint transition hover:bg-surface-subtle hover:text-accent"
+              className="shrink-0 rounded-lg p-2 text-faint transition hover:bg-surface-subtle hover:text-foreground"
               aria-label="Abrir link"
             >
               <ExternalLink className="h-4 w-4" />
@@ -51,7 +51,7 @@ export function SocialLinksEditor({
           )}
           <button
             onClick={() => remove(i)}
-            className="shrink-0 rounded-lg p-2 text-faint transition hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-500 dark:hover:text-red-400"
+            className="shrink-0 rounded-lg p-2 text-faint transition hover:bg-marca-naranja/15 hover:text-foreground"
             aria-label="Eliminar red"
           >
             <Trash2 className="h-4 w-4" />

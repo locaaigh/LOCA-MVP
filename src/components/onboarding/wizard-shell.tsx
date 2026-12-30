@@ -31,7 +31,7 @@ export function WizardShell({
 }) {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-card/85 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-card/85">
         <div className="mx-auto max-w-3xl px-4 py-3 sm:px-6">
           <div className="flex items-center justify-between">
             <Link href="/">
@@ -50,7 +50,7 @@ export function WizardShell({
           {!assistedSummary && (
             <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-surface-muted">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-loca-500 to-loca-400 transition-all duration-500"
+                className="bg-marca-rosa h-full rounded-full transition-all duration-500"
                 style={{ width: `${(step / WIZARD_TOTAL) * 100}%` }}
               />
             </div>
@@ -68,16 +68,16 @@ export function WizardShell({
                   onClick={() => i <= step && onGoToStep(i)}
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
                     i < step
-                      ? "bg-lima-400 text-ink shadow-glow-lima"
+                      ? "bg-marca-verde text-white"
                       : i === step
-                        ? "bg-loca-600 text-white shadow-lift"
+                        ? "bg-marca-rosa text-white"
                         : "bg-border/80 text-faint"
                   }`}
                 >
                   {i < step ? <Check className="h-4 w-4" /> : i}
                 </button>
                 {idx < WIZARD_TOTAL - 1 && (
-                  <div className={`mx-1.5 h-1 flex-1 rounded-full transition ${i < step ? "bg-lima-400" : "bg-border/80"}`} />
+                  <div className={`mx-1.5 h-1 flex-1 rounded-full transition ${i < step ? "bg-marca-verde" : "bg-border/80"}`} />
                 )}
               </div>
             ))}
@@ -95,7 +95,7 @@ export function WizardShell({
       </div>
 
       {!onSummary && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border/70 bg-card/90 backdrop-blur-md">
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border/70 bg-card/90">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
             <Button variant="ghost" size="lg" onClick={onBack}>
               {step === 1 ? "Volver al inicio" : "Atrás"}

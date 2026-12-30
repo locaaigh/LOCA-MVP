@@ -158,10 +158,10 @@ function ContentMonthView({
             <h3 className="mb-3 text-lg font-bold capitalize text-foreground-soft">{MONTHS[m - 1]} <span className="text-faint">{y}</span></h3>
 
             {/* Grilla (desktop) */}
-            <div className="hidden rounded-3xl border border-border/70 bg-card p-3 shadow-card sm:block">
+            <div className="hidden rounded-3xl border border-border/70 bg-card p-3 sm:block">
               <div className="grid grid-cols-7 gap-1.5">
                 {WEEKDAYS.map((d) => (
-                  <div key={d} className="py-1.5 text-center text-[11px] font-bold uppercase tracking-wide text-faint">{d}</div>
+                  <div key={d} className="py-1.5 text-center text-[11px] font-bold text-faint">{d}</div>
                 ))}
                 {cells.map((day, i) => {
                   const isToday = isCurrentMonth && day === todayDate;
@@ -171,11 +171,11 @@ function ContentMonthView({
                       key={i}
                       className={`min-h-[104px] rounded-2xl border p-1.5 transition ${
                         day ? "border-border-subtle hover:border-border" : "border-transparent bg-surface-subtle/40"
-                      } ${isToday ? "border-loca-200 bg-accent-subtle-bg/40 ring-1 ring-accent-subtle-ring" : ""}`}
+                      } ${isToday ? "border-marca-rosa bg-accent-subtle-bg/40 ring-1 ring-accent-subtle-ring" : ""}`}
                     >
                       {day && (
                         <>
-                          <div className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday ? "bg-loca-600 text-white" : "text-faint"}`}>{day}</div>
+                          <div className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday ? "bg-marca-rosa text-white" : "text-faint"}`}>{day}</div>
                           <div className="space-y-1">
                             {dayItems.map((c) => (
                               <button
@@ -203,7 +203,7 @@ function ContentMonthView({
                 .map(Number)
                 .sort((a, b) => a - b)
                 .map((day) => (
-                  <div key={day} className="rounded-2xl border border-border/70 bg-card p-4 shadow-card">
+                  <div key={day} className="rounded-2xl border border-border/70 bg-card p-4">
                     <p className="mb-2.5 text-sm font-bold text-foreground-muted">{day} de {MONTHS[m - 1]}</p>
                     <div className="space-y-2">
                       {itemsByDay[day].map((c) => (

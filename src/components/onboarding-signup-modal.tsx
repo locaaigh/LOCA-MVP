@@ -113,7 +113,7 @@ export function OnboardingSignupModal({ open, business, onClose, router }: Props
           />
         </Field>
         <TermsCheckbox checked={accepted} onChange={setAccepted} />
-        {error && <p className="text-sm font-medium text-red-600 dark:text-red-300">{error}</p>}
+        {error && <p className="text-sm font-medium text-foreground">{error}</p>}
         <Button type="submit" size="lg" className="w-full" disabled={loading || !accepted}>
           {loading ? "Creando cuenta…" : "Crear cuenta y preparar estrategia"}
         </Button>
@@ -134,7 +134,7 @@ export function OnboardingSignupModal({ open, business, onClose, router }: Props
         <button
           type="button"
           onClick={goLogin}
-          className="font-semibold text-accent hover:underline"
+          className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground"
         >
           Iniciar sesión
         </button>

@@ -12,8 +12,8 @@ export type StartMode = "ai" | "web" | "manual";
 export function MethodSelect({ onPick }: { onPick: (m: StartMode) => void }) {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden loca-hero-bg">
-      <div className="loca-orb left-[-12%] top-[-10%] h-80 w-80 animate-orb-drift bg-loca-200/50" />
-      <div className="loca-orb bottom-[-14%] right-[-10%] h-96 w-96 animate-orb-drift bg-lima-200/40" style={{ animationDelay: "-5s" }} />
+      <div className="loca-orb left-[-12%] top-[-10%] h-80 w-80 animate-orb-drift bg-marca-rosa/15" />
+      <div className="loca-orb bottom-[-14%] right-[-10%] h-96 w-96 animate-orb-drift bg-marca-verde/15" style={{ animationDelay: "-5s" }} />
 
       <div className="px-6 pt-7 sm:px-10">
         <Link href="/">
@@ -24,7 +24,7 @@ export function MethodSelect({ onPick }: { onPick: (m: StartMode) => void }) {
       <div className="flex flex-1 items-center justify-center px-4 py-6 sm:px-6">
         <div className="w-full max-w-3xl animate-fade-in-up">
           <div className="text-center">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-loca-500 to-loca-700 text-white shadow-lift animate-float ring-8 ring-loca-50">
+            <div className="bg-marca-rosa mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-3xl text-white animate-float ring-8 ring-marca-rosa/30">
               <Sparkles className="h-8 w-8" />
             </div>
             <h1 className="text-[2rem] font-extrabold tracking-tight text-foreground sm:text-[3rem] sm:leading-[1.03]">
@@ -97,23 +97,23 @@ function MethodCard({
   return (
     <button
       onClick={onClick}
-      className="group relative flex h-full flex-col rounded-[1.75rem] border border-border/60 bg-card/90 p-7 text-left shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-loca-200 hover:shadow-glow"
+      className="group relative flex h-full flex-col rounded-[1.75rem] border border-border/60 bg-card/90 p-7 text-left transition-all duration-300 hover:-translate-y-1.5 hover:border-marca-rosa"
     >
       <span
         className={`absolute right-5 top-5 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-          badgeTone === "lima" ? "bg-lima-100 dark:bg-lima-900/50 text-lima-700 dark:text-lima-300" : "bg-loca-100 dark:bg-accent-subtle-bg text-accent-subtle-fg"
+          badgeTone === "lima" ? "bg-marca-verde/15 text-marca-verde" : "bg-marca-rosa/15 dark:bg-accent-subtle-bg text-accent-subtle-fg"
         }`}
       >
         {badge}
       </span>
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-loca-50 to-loca-100 dark:from-accent-subtle-bg dark:to-accent-subtle-bg text-accent shadow-sm ring-1 ring-accent-subtle-ring/60 transition-all duration-300 group-hover:scale-105 group-hover:from-loca-500 group-hover:to-loca-700 group-hover:text-white group-hover:shadow-lift">
+      <div className="bg-marca-rosa/15 flex h-16 w-16 items-center justify-center rounded-2xl text-marca-rosa transition-all duration-300 group-hover:scale-105 group-hover:text-white">
         <Icon className="h-8 w-8" />
       </div>
       <h3 className="mt-6 text-[1.35rem] font-bold leading-tight tracking-tight text-foreground">{title}</h3>
       <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted-foreground">{desc}</p>
-      <span className="mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-accent">
+      <span className="mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
         {cta}
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-subtle-bg transition-all duration-300 group-hover:bg-loca-600 group-hover:text-white">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-subtle-bg transition-all duration-300 hover:bg-foreground hover:text-background group-hover:text-white">
           <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
         </span>
       </span>

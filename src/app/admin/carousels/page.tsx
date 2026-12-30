@@ -80,7 +80,7 @@ export default function CarouselsAdminPage() {
           </div>
           <input
             type="checkbox"
-            className="mt-1 h-5 w-5 accent-loca-500"
+            className="mt-1 h-5 w-5 accent-marca-rosa"
             checked={settings.enabled}
             disabled={saving}
             onChange={(e) => patch({ enabled: e.target.checked })}

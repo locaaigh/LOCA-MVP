@@ -58,7 +58,7 @@ export function ContentPreview({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl bg-surface-muted shadow-soft",
+        "relative w-full overflow-hidden rounded-2xl bg-surface-muted",
         !hasRealImage && ASPECT[content.imageFormat],
         className
       )}
@@ -113,7 +113,7 @@ function CarouselPreview({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden rounded-2xl bg-surface-muted shadow-soft",
+        "relative w-full overflow-hidden rounded-2xl bg-surface-muted",
         !hasRealImage && ASPECT[content.imageFormat],
         className
       )}
@@ -151,7 +151,7 @@ function CarouselPreview({
                 key={s.id}
                 className={cn(
                   "h-1.5 w-1.5 rounded-full transition",
-                  k === i ? "bg-white" : s.imageStatus === "error" ? "bg-red-400/80" : "bg-white/50"
+                  k === i ? "bg-white" : s.imageStatus === "error" ? "bg-marca-naranja/80" : "bg-white/50"
                 )}
               />
             ))}

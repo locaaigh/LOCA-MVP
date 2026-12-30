@@ -4,6 +4,7 @@ import { AiUsageOverlay } from "@/components/ai-usage-overlay";
 import { AnalyticsProvider } from "@/components/analytics-provider";
 import { AppLinkUtms } from "@/components/app-link-utms";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/components/theme-provider";
+import { fuentesMarca } from "@/components/marketing/fonts";
 import "./globals.css";
 
 // Base para resolver URLs absolutas (canonical, OG). Con dominios separados
@@ -25,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" className={fuentesMarca} suppressHydrationWarning>
       <head>
         {/* Anti-FOUC: aplica el tema en <html> antes del primer paint */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

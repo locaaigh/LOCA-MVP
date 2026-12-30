@@ -24,7 +24,7 @@ function normalize(name: string): string {
 }
 
 const BRAND: Record<string, { label: string; bg: string; fg: string }> = {
-  instagram: { label: "Instagram", bg: "bg-gradient-to-br from-[#feda75] via-[#d62976] to-[#4f5bd5]", fg: "text-white" },
+  instagram: { label: "Instagram", bg: "bg-card", fg: "text-white" },
   facebook: { label: "Facebook", bg: "bg-[#1877f2]", fg: "text-white" },
   tiktok: { label: "TikTok", bg: "bg-black", fg: "text-white" },
   linkedin: { label: "LinkedIn", bg: "bg-[#0a66c2]", fg: "text-white" },
@@ -33,9 +33,9 @@ const BRAND: Record<string, { label: string; bg: string; fg: string }> = {
   pinterest: { label: "Pinterest", bg: "bg-[#e60023]", fg: "text-white" },
   whatsapp: { label: "WhatsApp", bg: "bg-[#25d366]", fg: "text-white" },
   google: { label: "Google", bg: "bg-card ring-1 ring-border", fg: "text-foreground-muted" },
-  email: { label: "Email", bg: "bg-zinc-800", fg: "text-white" },
-  blog: { label: "Blog", bg: "bg-loca-600", fg: "text-white" },
-  generic: { label: "Canal", bg: "bg-loca-600", fg: "text-white" },
+  email: { label: "Email", bg: "bg-foreground", fg: "text-white" },
+  blog: { label: "Blog", bg: "bg-marca-rosa", fg: "text-white" },
+  generic: { label: "Canal", bg: "bg-marca-rosa", fg: "text-white" },
 };
 
 function Glyph({ id }: { id: string }) {

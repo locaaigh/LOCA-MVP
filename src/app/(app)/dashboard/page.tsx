@@ -5,7 +5,7 @@ import { useStore, useFlow } from "@/lib/store";
 import { isStrategyGenerating } from "@/lib/strategy-job";
 import { Badge, Button, Card, SectionLabel } from "@/components/ui";
 import { AiStatusBadge } from "@/components/ai-status";
-import { EvaAvatar } from "@/components/brand";
+import { Eva } from "@/components/marketing/eva";
 import { ProgressTracker, buildFlowSteps } from "@/components/flow";
 import {
   Sparkles,
@@ -73,9 +73,9 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
-          <EvaAvatar size={56} />
+          <Eva className="w-20 shrink-0" />
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{business.name}</h1>
+            <h1 className="font-display text-[28px] font-extrabold leading-[1.1] text-foreground sm:text-[34px]">{business.name}</h1>
             <p className="mt-1 text-[15px] text-muted-foreground">
               {business.industry} · {business.city || business.country}
             </p>
@@ -85,7 +85,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Próximo paso — protagonista */}
-      <Card className="loca-soft-bg overflow-hidden p-7 shadow-glow sm:p-9">
+      <Card className="loca-soft-bg overflow-hidden p-7 sm:p-9">
         <SectionLabel>Tu próximo paso</SectionLabel>
         <div className="mt-3 flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <div>
@@ -135,7 +135,7 @@ function MiniStat({ label, value, icon: Icon }: { label: string; value: any; ico
   return (
     <Card className="flex flex-col gap-2 p-5">
       <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-subtle-bg">
-        <Icon className="h-4 w-4 text-loca-500" />
+        <Icon className="h-4 w-4 text-marca-rosa" />
       </div>
       <div className="text-3xl font-bold tracking-tight text-foreground">{value}</div>
       <div className="text-xs font-medium text-muted-foreground">{label}</div>

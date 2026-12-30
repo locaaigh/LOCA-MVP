@@ -128,7 +128,7 @@ function ListInfo({ label, items }: { label: string; items: string[] }) {
       <SectionLabel>{label}</SectionLabel>
       <ul className="mt-2 space-y-1.5 text-sm text-foreground-muted">
         {items.map((i, idx) => (
-          <li key={idx} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-loca-400" />{i}</li>
+          <li key={idx} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-marca-rosa" />{i}</li>
         ))}
       </ul>
     </div>
@@ -140,11 +140,11 @@ function CopyList({ label, items, onCopy }: { label: string; items: string[]; on
       <SectionLabel>{label}</SectionLabel>
       <div className="mt-2 space-y-2">
         {items.map((i, idx) => (
-          <div key={idx} className="group flex items-start justify-between gap-2 rounded-xl border border-border/70 bg-card p-3 text-sm shadow-sm transition hover:border-loca-200">
+          <div key={idx} className="group flex items-start justify-between gap-2 rounded-xl border border-border/70 bg-card p-3 text-sm transition hover:border-marca-rosa">
             <span className="text-foreground-muted">{i}</span>
             <button
               onClick={async () => onCopy((await copyToClipboard(i)) ? "Copiado" : "No se pudo copiar")}
-              className="shrink-0 rounded-lg p-1.5 text-faint transition hover:bg-accent-subtle-bg hover:text-accent"
+              className="shrink-0 rounded-lg p-1.5 text-faint transition hover:bg-accent-subtle-bg hover:text-foreground"
               aria-label="Copiar"
             >
               <Copy className="h-4 w-4" />

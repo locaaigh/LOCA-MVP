@@ -30,7 +30,7 @@ export function ProductServiceCard({
       : "Sin precio";
   const origin = originBadge(ps);
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-3.5 transition-shadow hover:shadow-sm">
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-3.5 transition-shadow">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-subtle-bg text-accent ring-1 ring-accent-subtle-ring">
           <Check className="h-4 w-4" />
@@ -39,7 +39,7 @@ export function ProductServiceCard({
           <p className="flex items-center gap-1.5 truncate font-semibold text-foreground-soft">
             {ps.name || "Sin nombre"}
             {ps.isTopSeller && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 dark:bg-amber-900/50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-marca-naranja/15 px-2 py-0.5 text-[10px] font-semibold text-foreground">
                 <Star className="h-2.5 w-2.5" /> Top seller
               </span>
             )}
@@ -69,7 +69,7 @@ export function ProductServiceCard({
         <button onClick={onEdit} className="rounded-xl p-2 text-faint transition hover:bg-surface-muted hover:text-foreground-muted">
           <Pencil className="h-4 w-4" />
         </button>
-        <button onClick={onRemove} className="rounded-xl p-2 text-faint transition hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-500 dark:hover:text-red-400">
+        <button onClick={onRemove} className="rounded-xl p-2 text-faint transition hover:bg-marca-naranja/15 hover:text-foreground">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
@@ -115,10 +115,10 @@ export function ProductServiceForm({
   }
 
   return (
-    <Card className="space-y-4 rounded-3xl border-loca-200">
+    <Card className="space-y-4 rounded-3xl border-marca-rosa">
       <div className="flex items-center justify-between">
         <Badge tone="pink">{isProduct ? "Producto" : "Servicio"}</Badge>
-        <button onClick={onRemove} className="rounded-xl p-2 text-faint transition hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-500 dark:hover:text-red-400">
+        <button onClick={onRemove} className="rounded-xl p-2 text-faint transition hover:bg-marca-naranja/15 hover:text-foreground">
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
@@ -131,7 +131,7 @@ export function ProductServiceForm({
         />
       </Field>
 
-      <div className="flex flex-col gap-2 rounded-2xl border border-loca-100 bg-accent-subtle-bg/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 rounded-2xl border border-marca-rosa bg-accent-subtle-bg/50 p-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
           ¿No sabés qué poner en las descripciones? Que Eva las escriba por vos.
         </p>
@@ -154,16 +154,16 @@ export function ProductServiceForm({
       </Field>
 
       {/* Fotos reales del producto/servicio (referencias de generación) — items 17/18 */}
-      <div className="rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/40 p-3">
+      <div className="rounded-2xl border border-marca-naranja bg-marca-naranja/15 p-3">
         <div className="flex items-start gap-2">
-          <Camera className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+          <Camera className="mt-0.5 h-4 w-4 shrink-0 text-marca-naranja" />
           <div>
-            <p className="text-sm font-bold text-amber-900">
+            <p className="text-sm font-bold text-foreground">
               {isProduct
                 ? "Subí fotos reales de este producto (¡es clave!)"
                 : "Subí fotos que representen este servicio"}
             </p>
-            <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-300">
+            <p className="mt-0.5 text-xs text-foreground">
               {isProduct
                 ? "Con fotos bien nombradas, Eva crea contenido mucho más real y de mayor valor. Sin fotos, las imágenes son genéricas."
                 : "Ayudan a que Eva genere imágenes fieles a lo que ofrecés."}
@@ -240,7 +240,7 @@ export function ProductServiceForm({
           className="h-4 w-4 rounded border-border-strong text-accent"
         />
         <span className="inline-flex items-center gap-1.5">
-          <Star className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" /> Marcar como top seller
+          <Star className="h-3.5 w-3.5 text-marca-naranja" /> Marcar como top seller
         </span>
       </label>
 
@@ -313,7 +313,7 @@ export function ProductServiceImporter({
       </p>
 
       {errors.length > 0 && (
-        <ul className="mt-3 space-y-1 rounded-xl bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-600 dark:text-red-300 ring-1 ring-inset ring-red-100 dark:ring-red-900">
+        <ul className="mt-3 space-y-1 rounded-xl bg-marca-naranja/15 p-3 text-xs text-foreground ring-1 ring-inset ring-marca-naranja/30">
           {errors.map((e, i) => (
             <li key={i}>• {e}</li>
           ))}
@@ -361,12 +361,12 @@ export function ProductServiceImporter({
 
 // Badge de origen/estado del ítem detectado/sugerido.
 function originBadge(ps: ProductService): { label: string; cls: string } | null {
-  if (ps.shouldReview) return { label: "Revisar", cls: "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 ring-1 ring-inset ring-amber-100 dark:ring-amber-900" };
+  if (ps.shouldReview) return { label: "Revisar", cls: "bg-marca-naranja/15 text-foreground ring-1 ring-inset ring-marca-naranja/30" };
   switch (ps.importSource) {
     case "website":
-      return { label: "Encontrado en web", cls: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-100 dark:ring-emerald-900" };
+      return { label: "Encontrado en web", cls: "bg-marca-verde/15 text-marca-verde ring-1 ring-inset ring-marca-verde/30" };
     case "md":
-      return { label: "Confirmado por tu IA", cls: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 ring-1 ring-inset ring-emerald-100 dark:ring-emerald-900" };
+      return { label: "Confirmado por tu IA", cls: "bg-marca-verde/15 text-marca-verde ring-1 ring-inset ring-marca-verde/30" };
     case "eva":
       return { label: "Sugerido por Eva", cls: "bg-accent-subtle-bg text-accent-subtle-fg ring-1 ring-inset ring-accent-subtle-ring" };
     default:

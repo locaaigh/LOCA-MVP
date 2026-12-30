@@ -1,4 +1,5 @@
 "use client";
+import { Eva } from "@/components/marketing/eva";
 
 import * as React from "react";
 import { Badge, Button, Card, SectionLabel } from "@/components/ui";
@@ -81,10 +82,10 @@ export function OnboardingSummary({
   return (
     <div className="space-y-4">
       <div className="text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-loca-500 to-loca-700 text-white shadow-lift animate-float">
-          <Sparkles className="h-7 w-7" />
+        <div className="bg-marca-rosa mx-auto flex h-16 w-16 items-center justify-center rounded-3xl text-white animate-float">
+          <Eva reaccion="sorprendida" className="w-24" />
         </div>
-        <h2 className="mt-4 text-3xl font-bold tracking-tight text-foreground">Eva entendió esto de tu marca</h2>
+        <h2 className="mt-4 font-display text-[28px] font-extrabold leading-[1.1] text-foreground sm:text-[34px]">Eva entendió esto de tu marca</h2>
         <p className="mt-2 text-[15px] text-muted-foreground">Revisalo y editá cualquier sección con el lápiz ✏️</p>
         {confidence != null && (
           <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-subtle-bg px-3.5 py-1.5 text-sm font-semibold text-accent-subtle-fg ring-1 ring-accent-subtle-ring">
@@ -95,16 +96,16 @@ export function OnboardingSummary({
 
       {/* Pendientes: resumen accionable arriba */}
       {missing.length > 0 && (
-        <Card className="border-amber-200 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/40">
+        <Card className="border-marca-naranja bg-marca-naranja/15">
           <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-300" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-marca-naranja" />
               <div>
-                <p className="font-semibold text-amber-800 dark:text-amber-200">
+                <p className="font-semibold text-foreground">
                   Te {missing.length === 1 ? "falta" : "faltan"} {missing.length}{" "}
                   {missing.length === 1 ? "dato" : "datos"} para generar la estrategia
                 </p>
-                <p className="text-sm text-amber-700 dark:text-amber-300">Completalos de a uno. Eva puede sugerir lo que se pueda sin inventar.</p>
+                <p className="text-sm text-foreground">Completalos de a uno. Eva puede sugerir lo que se pueda sin inventar.</p>
               </div>
             </div>
             <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
@@ -226,7 +227,7 @@ export function OnboardingSummary({
           )}
           {!!b.publishChannels?.length && (
             <div className="mt-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-faint">Publica en</p>
+              <p className="text-[11px] font-semibold text-faint">Publica en</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 {b.publishChannels.map((c) => (
                   <span
@@ -302,7 +303,7 @@ export function OnboardingSummary({
               <p className="text-xs text-muted-foreground-2">Clave: {bk.brandKeywords.join(", ")}</p>
             ) : null}
             {bk?.avoidList?.length ? (
-              <p className="text-xs text-red-500 dark:text-red-400">Evitar: {bk.avoidList.join("; ")}</p>
+              <p className="text-xs text-foreground">Evitar: {bk.avoidList.join("; ")}</p>
             ) : (
               <p className="text-xs text-faint">Sin restricciones definidas.</p>
             )}
@@ -345,23 +346,23 @@ function SummaryCard({
   return (
     <Card
       className={`space-y-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-pop ${
-        danger ? "border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/40 ring-1 ring-red-100 dark:ring-red-900" : ""
+        danger ? "border-marca-naranja bg-marca-naranja/15 ring-1 ring-marca-naranja/30" : ""
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className={`flex items-center gap-2 ${danger ? "text-red-500 dark:text-red-400" : "text-loca-500"}`}>
-          <span className={`flex h-7 w-7 items-center justify-center rounded-xl ${danger ? "bg-red-100 dark:bg-red-900/50" : "bg-accent-subtle-bg"}`}>
+        <div className={`flex items-center gap-2 ${danger ? "text-foreground" : "text-foreground"}`}>
+          <span className={`flex h-7 w-7 items-center justify-center rounded-xl ${danger ? "bg-marca-naranja/15" : "bg-accent-subtle-bg"}`}>
             <Icon className="h-4 w-4" />
           </span>
           <SectionLabel>{title}</SectionLabel>
         </div>
         <div className="flex items-center gap-1.5">
           {danger ? (
-            <span className="rounded-full bg-red-100 dark:bg-red-900/50 px-2.5 py-1 text-[11px] font-bold text-red-600 dark:text-red-300">
+            <span className="rounded-full bg-marca-naranja/15 px-2.5 py-1 text-[11px] font-bold text-foreground">
               Falta completar
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full bg-lima-50 dark:bg-lima-950/40 px-2.5 py-1 text-[11px] font-bold text-lima-700 dark:text-lima-300 ring-1 ring-inset ring-lima-200 dark:ring-lima-800">
+            <span className="inline-flex items-center gap-1 rounded-full bg-marca-verde/15 px-2.5 py-1 text-[11px] font-bold text-marca-verde ring-1 ring-inset ring-marca-verde/30">
               <Check className="h-3 w-3" /> Listo
             </span>
           )}
@@ -369,7 +370,7 @@ function SummaryCard({
             <button
               onClick={onEdit}
               aria-label={`Editar ${title}`}
-              className="rounded-lg p-1.5 text-faint transition hover:bg-accent-subtle-bg hover:text-accent"
+              className="rounded-lg p-1.5 text-faint transition hover:bg-accent-subtle-bg hover:text-foreground"
             >
               <Pencil className="h-4 w-4" />
             </button>
@@ -378,7 +379,7 @@ function SummaryCard({
       </div>
       {danger ? (
         <div className="space-y-2">
-          <p className="text-sm text-red-600 dark:text-red-300">Necesitamos este dato para generar una estrategia correcta.</p>
+          <p className="text-sm text-foreground">Necesitamos este dato para generar una estrategia correcta.</p>
           {(onFix || onEdit) && (
             <Button variant="danger" size="sm" onClick={onFix || onEdit}>
               <ArrowRight className="h-3.5 w-3.5" /> Completar este dato

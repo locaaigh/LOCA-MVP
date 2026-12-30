@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/dashboard">
               <Logo className="text-xl" />
             </Link>
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">
+            <span className="rounded-full bg-marca-naranja/15 px-2.5 py-0.5 text-[11px] font-bold text-foreground">
               Admin
             </span>
           </div>
