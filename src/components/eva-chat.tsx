@@ -4,7 +4,11 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { EvaAvatar } from "@/components/brand";
-import { MessageCircle, X, Sparkles } from "lucide-react";
+import { Eva } from "@/components/marketing/eva";
+import { useEvaReaccion } from "@/lib/eva-bus";
+import { useStore } from "@/lib/store";
+import { useMonthContentGenerating } from "@/lib/generators";
+import { X, Sparkles } from "lucide-react";
 
 interface QuickAction {
   label: string;
@@ -147,6 +151,14 @@ export function EvaChatBubble({ raised = false }: { raised?: boolean }) {
   const btnPos = raised ? "bottom-32 sm:bottom-6" : "bottom-20 sm:bottom-6";
   const panelPos = raised ? "bottom-48 sm:bottom-24" : "bottom-36 sm:bottom-24";
 
+  const reaccion = useEvaReaccion();
+  const generando = useStore((s) => {
+    const id = s.activeBusinessId;
+    return !!id && s.businesses.find((b) => b.id === id)?.strategyJob?.status === "generating";
+  });
+  const generandoMes = useMonthContentGenerating(useStore((s) => s.activeBusinessId));
+  const estadoBurbuja = reaccion ?? (generando || generandoMes ? "trabajando" : "standby");
+
   return (
     <>
       {/* Botón flotante */}
@@ -154,26 +166,28 @@ export function EvaChatBubble({ raised = false }: { raised?: boolean }) {
         onClick={() => setOpen((o) => !o)}
         aria-label="Abrir asistente Eva"
         className={cn(
-          "fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-loca-500 to-loca-700 text-white shadow-lift ring-4 ring-white/60 transition hover:scale-105 active:scale-95 sm:right-6",
+          "fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foreground sm:right-6",
+          open ? "bg-foreground text-background" : "bg-transparent",
           btnPos
         )}
       >
-        {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+        {/* Eva en la burbuja: standby, trabajando mientras genera, feliz al aprobar… (docs/BRAND-PRODUCTO.md §5) */}
+        {open ? <X className="h-6 w-6" /> : <Eva estado={estadoBurbuja} className="w-14" />}
       </button>
 
       {/* Panel */}
       {open && (
         <div
           className={cn(
-            "fixed right-4 z-40 flex max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-border/70 bg-card shadow-pop animate-fade-in-up sm:right-6",
+            "fixed right-4 z-40 flex max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-pop animate-fade-in-up sm:right-6",
             panelPos
           )}
         >
-          <div className="flex items-center gap-2 border-b border-border-subtle bg-gradient-to-r from-loca-600 to-loca-700 px-4 py-3 text-white">
+          <div className="flex items-center gap-2 border-b border-border px-4 py-3 text-foreground">
             <EvaAvatar size={32} />
             <div className="min-w-0">
-              <p className="text-sm font-bold leading-tight">Eva</p>
-              <p className="text-xs text-loca-100">Tu asistente de marketing</p>
+              <p className="font-display text-[16px] font-bold leading-tight">Eva</p>
+              <p className="text-[14px] text-muted-foreground">Tu asistente de marketing</p>
             </div>
           </div>
 
@@ -185,7 +199,7 @@ export function EvaChatBubble({ raised = false }: { raised?: boolean }) {
                   "max-w-[85%] rounded-2xl px-3 py-2 text-sm",
                   m.from === "eva"
                     ? "bg-surface-muted text-foreground-muted"
-                    : "ml-auto bg-loca-600 text-white"
+                    : "ml-auto bg-marca-rosa text-white"
                 )}
               >
                 {m.text}
@@ -202,7 +216,7 @@ export function EvaChatBubble({ raised = false }: { raised?: boolean }) {
                 <button
                   key={a.label}
                   onClick={() => handleAction(a)}
-                  className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground-muted transition hover:border-loca-400 hover:bg-accent-subtle-bg hover:text-accent-subtle-fg"
+                  className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-foreground-muted transition hover:border-marca-rosa hover:bg-accent-subtle-bg hover:text-accent-subtle-fg"
                 >
                   {a.label}
                 </button>

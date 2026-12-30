@@ -48,10 +48,10 @@ interface RegistryField {
 }
 
 const STATUS_PILL: Record<string, string> = {
-  found: "bg-lima-100 text-lima-700 dark:bg-lima-900/50 dark:text-lima-300",
-  suggested: "bg-loca-100 text-loca-700 dark:bg-loca-900/50 dark:text-loca-300",
-  review: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
-  missing: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  found: "bg-marca-verde/15 text-marca-verde",
+  suggested: "bg-marca-rosa/15 text-foreground",
+  review: "bg-marca-naranja/15 text-foreground",
+  missing: "bg-marca-naranja/15 text-foreground",
 };
 const STATUS_LABEL: Record<string, string> = {
   found: "Detectado",
@@ -129,31 +129,31 @@ export default function WebAnalysisAdminPage() {
 
       {/* Referencia: qué significa cada estado de campo */}
       <Card className="overflow-x-auto p-0">
-        <h3 className="border-b border-border px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <h3 className="border-b border-border px-4 py-2.5 text-[11px] font-bold text-muted-foreground">
           Referencia: estados de los campos (✓ / ~ / ⚠ / ✗)
         </h3>
         <table className="w-full min-w-[640px] text-xs">
           <tbody>
             <tr className="border-b border-border align-top">
-              <td className="whitespace-nowrap px-4 py-2 font-bold text-lima-700 dark:text-lima-300">✓ Detectado</td>
+              <td className="whitespace-nowrap px-4 py-2 font-bold text-marca-verde">✓ Detectado</td>
               <td className="px-4 py-2 text-foreground-soft">
                 Dato extraído directo de la web, sin interpretación (redes, URL, nombre claro, descripción sólida). Los más confiables: la IA no los pisa.
               </td>
             </tr>
             <tr className="border-b border-border align-top">
-              <td className="whitespace-nowrap px-4 py-2 font-bold text-loca-600 dark:text-loca-300">~ Sugerido</td>
+              <td className="whitespace-nowrap px-4 py-2 font-bold text-foreground">~ Sugerido</td>
               <td className="px-4 py-2 text-foreground-soft">
                 Inferido por la IA razonando sobre el contenido (industria, tipo de negocio, audiencia, productos). Editable, con confianza alta/media/baja.
               </td>
             </tr>
             <tr className="border-b border-border align-top">
-              <td className="whitespace-nowrap px-4 py-2 font-bold text-amber-700 dark:text-amber-300">⚠ A revisar</td>
+              <td className="whitespace-nowrap px-4 py-2 font-bold text-foreground">⚠ A revisar</td>
               <td className="px-4 py-2 text-foreground-soft">
                 Sugerencia que exige confirmación explícita del usuario antes de valer (ej: productos detectados sin IA).
               </td>
             </tr>
             <tr className="align-top">
-              <td className="whitespace-nowrap px-4 py-2 font-bold text-red-600 dark:text-red-300">✗ No pudo</td>
+              <td className="whitespace-nowrap px-4 py-2 font-bold text-foreground">✗ No pudo</td>
               <td className="px-4 py-2 text-foreground-soft">
                 Sin señal ni inferencia posible: el usuario lo completa a mano en &quot;Completá lo que falta&quot;. <strong>✗ alto = la IA entendió poco de esa web</strong> — esas filas son las que vale la pena abrir.
               </td>
@@ -163,7 +163,7 @@ export default function WebAnalysisAdminPage() {
       </Card>
 
       {migrationPending && (
-        <Card className="border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+        <Card className="border-marca-naranja bg-marca-naranja/15 p-4 text-sm text-foreground">
           Falta correr la migración <code>0011_website_analysis_log.sql</code> en Supabase para
           empezar a registrar análisis.
         </Card>
@@ -179,7 +179,7 @@ export default function WebAnalysisAdminPage() {
         <Card className="overflow-x-auto p-0">
           <table className="w-full min-w-[760px] text-sm">
             <thead>
-              <tr className="border-b border-border text-left text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-left text-[11px] font-bold text-muted-foreground">
                 <th className="px-4 py-3">Fecha</th>
                 <th className="px-4 py-3">Origen</th>
                 <th className="px-4 py-3">Modelo</th>
@@ -216,15 +216,15 @@ export default function WebAnalysisAdminPage() {
                   </td>
                   <td className="px-4 py-3">
                     {r.success || r.source === "external_md" ? (
-                      <span className="rounded-full bg-lima-100 px-2 py-0.5 text-[11px] font-bold text-lima-700 dark:bg-lima-900/50 dark:text-lima-300">OK</span>
+                      <span className="rounded-full bg-marca-verde/15 px-2 py-0.5 text-[11px] font-bold text-marca-verde">OK</span>
                     ) : (
-                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-900/40 dark:text-red-300" title={r.warning || undefined}>Falló</span>
+                      <span className="rounded-full bg-marca-naranja/15 px-2 py-0.5 text-[11px] font-bold text-foreground" title={r.warning || undefined}>Falló</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 tabular-nums text-foreground-soft">
                     {r.onboarding_required_total != null && r.onboarding_required_missing != null ? (
                       <span
-                        className={`font-semibold ${r.onboarding_required_missing > 0 ? "text-amber-700 dark:text-amber-300" : "text-lima-700 dark:text-lima-300"}`}
+                        className={`font-semibold ${r.onboarding_required_missing > 0 ? "text-foreground" : "text-marca-verde"}`}
                         title={(r.onboarding_missing || []).map((m) => m.label).join(", ") || "Completo"}
                       >
                         {r.onboarding_required_total - r.onboarding_required_missing}/{r.onboarding_required_total}
@@ -234,7 +234,7 @@ export default function WebAnalysisAdminPage() {
                     )}
                     {!!r.user_completed?.length && (
                       <span
-                        className="ml-1.5 font-semibold text-loca-600 dark:text-loca-300"
+                        className="ml-1.5 font-semibold text-foreground"
                         title={`El usuario completó a mano: ${r.user_completed.map((m) => m.label).join(", ")}`}
                       >
                         ✍️{r.user_completed.length}
@@ -242,13 +242,13 @@ export default function WebAnalysisAdminPage() {
                     )}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 tabular-nums text-foreground-soft">
-                    <span className="font-semibold text-lima-700 dark:text-lima-300">{r.fields_found}</span>
+                    <span className="font-semibold text-marca-verde">{r.fields_found}</span>
                     {" / "}
-                    <span className="font-semibold text-loca-600 dark:text-loca-300">{r.fields_suggested}</span>
+                    <span className="font-semibold text-foreground">{r.fields_suggested}</span>
                     {" / "}
-                    <span className="font-semibold text-amber-700 dark:text-amber-300">{r.fields_review}</span>
+                    <span className="font-semibold text-foreground">{r.fields_review}</span>
                     {" / "}
-                    <span className="font-semibold text-red-600 dark:text-red-300">{r.fields_missing}</span>
+                    <span className="font-semibold text-foreground">{r.fields_missing}</span>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 tabular-nums text-foreground-soft">
                     {r.confidence != null ? `${Math.round(Number(r.confidence) * 100)}%` : "—"}
@@ -288,35 +288,35 @@ export default function WebAnalysisAdminPage() {
           <div className="space-y-4 text-sm">
             <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 sm:grid-cols-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Origen</p>
+                <p className="text-[11px] font-bold text-muted-foreground">Origen</p>
                 <p className="break-all font-semibold text-foreground">
                   {detail.source === "website" ? detail.url : detail.file_name || "import .md"}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Modelo</p>
+                <p className="text-[11px] font-bold text-muted-foreground">Modelo</p>
                 <p className="font-semibold text-foreground">
                   {detail.source === "external_md" ? "IA externa (.md)" : `${detail.provider || "—"} · ${detail.model || "—"}`}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Fecha</p>
+                <p className="text-[11px] font-bold text-muted-foreground">Fecha</p>
                 <p className="font-semibold text-foreground">{fmtDate(detail.created_at)}</p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Confianza</p>
+                <p className="text-[11px] font-bold text-muted-foreground">Confianza</p>
                 <p className="font-semibold tabular-nums text-foreground">
                   {detail.confidence != null ? `${Math.round(Number(detail.confidence) * 100)}%` : "—"}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Duración</p>
+                <p className="text-[11px] font-bold text-muted-foreground">Duración</p>
                 <p className="font-semibold tabular-nums text-foreground">
                   {detail.duration_ms != null ? `${(detail.duration_ms / 1000).toFixed(1)} s` : "—"}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Tokens / costo</p>
+                <p className="text-[11px] font-bold text-muted-foreground">Tokens / costo</p>
                 <p className="font-semibold tabular-nums text-foreground">
                   {detail.usage
                     ? `${detail.usage.inputTokens ?? 0}→${detail.usage.outputTokens ?? 0}${detail.usage.costUsd != null ? ` · $${detail.usage.costUsd.toFixed(3)}` : ""}`
@@ -326,7 +326,7 @@ export default function WebAnalysisAdminPage() {
             </div>
 
             {detail.warning && (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+              <p className="rounded-xl bg-marca-naranja/15 px-3 py-2 text-xs font-medium text-foreground">
                 {detail.warning}
               </p>
             )}
@@ -340,7 +340,7 @@ export default function WebAnalysisAdminPage() {
                   const reqTotal = registry.filter((f) => f.required).length;
                   return (
                     <div className="mb-2 rounded-xl border border-border p-3">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         Onboarding: {reqTotal - reqMissing.length} de {reqTotal} obligatorios completos
                       </p>
                       {reqMissing.length ? (
@@ -348,14 +348,14 @@ export default function WebAnalysisAdminPage() {
                           {reqMissing.map((m) => (
                             <span
                               key={m.id}
-                              className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+                              className="rounded-full bg-marca-naranja/15 px-2 py-0.5 text-[11px] font-bold text-foreground"
                             >
                               {m.label}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <p className="mt-1 text-xs font-semibold text-lima-700 dark:text-lima-300">
+                        <p className="mt-1 text-xs font-semibold text-marca-verde">
                           La IA dejó todos los obligatorios completos 🎉
                         </p>
                       )}
@@ -365,7 +365,7 @@ export default function WebAnalysisAdminPage() {
                 <div className="overflow-x-auto rounded-xl border border-border">
                   <table className="w-full min-w-[560px] text-xs">
                     <thead>
-                      <tr className="border-b border-border text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      <tr className="border-b border-border text-left text-[10px] font-bold text-muted-foreground">
                         <th className="px-3 py-2">Campo del onboarding</th>
                         <th className="px-3 py-2">Obligatorio</th>
                         <th className="px-3 py-2">Estado</th>
@@ -384,15 +384,15 @@ export default function WebAnalysisAdminPage() {
                           </td>
                           <td className="whitespace-nowrap px-3 py-2">
                             {detail.user_completed?.some((m) => m.id === f.id) ? (
-                              <span className="rounded-full bg-loca-100 px-2 py-0.5 text-[10px] font-bold text-loca-700 dark:bg-loca-900/50 dark:text-loca-300">
+                              <span className="rounded-full bg-marca-rosa/15 px-2 py-0.5 text-[10px] font-bold text-foreground">
                                 ✍️ Completada a mano
                               </span>
                             ) : f.missing ? (
-                              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${f.required ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300" : "bg-surface-muted text-muted-foreground"}`}>
+                              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${f.required ? "bg-marca-naranja/15 text-foreground" : "bg-surface-muted text-muted-foreground"}`}>
                                 {f.required ? "Se le pide al usuario" : "Vacío (opcional)"}
                               </span>
                             ) : (
-                              <span className="rounded-full bg-lima-100 px-2 py-0.5 text-[10px] font-bold text-lima-700 dark:bg-lima-900/50 dark:text-lima-300">
+                              <span className="rounded-full bg-marca-verde/15 px-2 py-0.5 text-[10px] font-bold text-marca-verde">
                                 Completo (IA)
                               </span>
                             )}
@@ -414,7 +414,7 @@ export default function WebAnalysisAdminPage() {
               <div className="mt-2 overflow-x-auto rounded-xl border border-border">
                 <table className="w-full min-w-[520px] text-xs">
                   <thead>
-                    <tr className="border-b border-border text-left text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border text-left text-[10px] font-bold text-muted-foreground">
                       <th className="px-3 py-2">Campo</th>
                       <th className="px-3 py-2">Estado</th>
                       <th className="px-3 py-2">Conf.</th>

@@ -49,12 +49,12 @@ export default function DemoPage() {
             <button
               key={p.id}
               onClick={() => pick(p.id)}
-              className="group flex flex-col items-center rounded-3xl border border-border/80 bg-card p-6 text-center shadow-soft transition hover:-translate-y-0.5 hover:border-loca-300 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-loca-300"
+              className="group flex flex-col items-center rounded-3xl border border-border/80 bg-card p-6 text-center transition hover:-translate-y-0.5 hover:border-marca-rosa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
               <span className="text-4xl leading-none">{p.emoji}</span>
               <span className="mt-4 text-base font-bold text-foreground">{p.label}</span>
               <span className="mt-1 text-sm text-muted-foreground-2">{p.tagline}</span>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent opacity-0 transition group-hover:opacity-100">
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground opacity-0 transition group-hover:opacity-100">
                 Ver demo <ArrowRight className="h-4 w-4" />
               </span>
             </button>

@@ -36,9 +36,9 @@ function fmtMs(ms: number): string {
 }
 
 const JOB_STATUS: Record<JobView["status"], { label: string; cls: string }> = {
-  ok: { label: "Corriendo", cls: "bg-lima-100 text-lima-700 dark:bg-lima-900/50 dark:text-lima-300" },
-  late: { label: "No está corriendo", cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300" },
-  error: { label: "Última corrida con error", cls: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200" },
+  ok: { label: "Corriendo", cls: "bg-marca-verde/15 text-marca-verde" },
+  late: { label: "No está corriendo", cls: "bg-marca-naranja/15 text-foreground" },
+  error: { label: "Última corrida con error", cls: "bg-marca-naranja/15 text-foreground" },
   never: { label: "Sin corridas registradas", cls: "bg-surface-muted text-muted-foreground" },
 };
 
@@ -57,9 +57,9 @@ function Pill({ label, cls }: { label: string; cls: string }) {
 function Alert({ tone, children }: { tone: "warn" | "error" | "info"; children: React.ReactNode }) {
   const cls =
     tone === "error"
-      ? "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+      ? "border-marca-naranja bg-marca-naranja/15 text-foreground"
       : tone === "warn"
-        ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+        ? "border-marca-naranja bg-marca-naranja/15 text-foreground"
         : "border-accent-subtle-ring bg-accent-subtle-bg text-foreground";
   return (
     <div className={`flex items-start gap-2 rounded-xl border p-3 text-sm ${cls}`}>
@@ -169,7 +169,7 @@ export default function AutoPublishAdminPage() {
       {/* Plan y consumo */}
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Plan de Vercel</p>
+          <p className="text-[11px] font-bold text-muted-foreground">Plan de Vercel</p>
           <p className="mt-1 text-xl font-black text-foreground">{plan.label}</p>
           <dl className="mt-3 space-y-1.5 text-sm">
             <Row k="Costo fijo" v={plan.monthlyUsd ? `US$ ${plan.monthlyUsd}/mes` : "gratis"} />
@@ -185,7 +185,7 @@ export default function AutoPublishAdminPage() {
         </Card>
 
         <Card className="p-4">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <p className="text-[11px] font-bold text-muted-foreground">
             Corridas este mes (desde el {new Date(month.since).toLocaleDateString("es-AR")})
           </p>
           <p className="mt-1 text-xl font-black text-foreground">
@@ -195,7 +195,7 @@ export default function AutoPublishAdminPage() {
           {month.cap && data.tableReady ? (
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
               <div
-                className={`h-full ${month.status === "over" ? "bg-red-500" : month.status === "warn" ? "bg-amber-500" : "bg-loca-500"}`}
+                className={`h-full ${month.status === "over" ? "bg-marca-naranja" : month.status === "warn" ? "bg-marca-naranja" : "bg-marca-rosa"}`}
                 style={{ width: `${Math.min(100, month.pct ?? 0)}%` }}
               />
             </div>
@@ -298,7 +298,7 @@ export default function AutoPublishAdminPage() {
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="text-[11px] text-muted-foreground">
                 <tr>
                   <th className="py-1.5 pr-3">Negocio</th>
                   <th className="py-1.5 pr-3">Pieza</th>
@@ -333,7 +333,7 @@ export default function AutoPublishAdminPage() {
       <div className="grid gap-4 sm:grid-cols-2">
         <Card className="p-4">
           <p className="flex items-center gap-1.5 text-base font-bold text-foreground">
-            <CheckCircle2 className="h-4 w-4 text-lima-600" /> Publicadas por el cron
+            <CheckCircle2 className="h-4 w-4 text-marca-verde" /> Publicadas por el cron
           </p>
           {data.recentPublished.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">Todavía ninguna.</p>
@@ -350,7 +350,7 @@ export default function AutoPublishAdminPage() {
         </Card>
         <Card className="p-4">
           <p className="flex items-center gap-1.5 text-base font-bold text-foreground">
-            <AlertTriangle className="h-4 w-4 text-amber-600" /> Fallidas por el cron
+            <AlertTriangle className="h-4 w-4 text-marca-naranja" /> Fallidas por el cron
           </p>
           {data.recentFailed.length === 0 ? (
             <p className="mt-2 text-sm text-muted-foreground">Ninguna.</p>
@@ -360,7 +360,7 @@ export default function AutoPublishAdminPage() {
                 <li key={`${f.contentId}-${f.at}`}>
                   <span className="text-muted-foreground">{fmtDate(f.at)}</span> · <span className="font-semibold">{f.business}</span> · {f.title}
                   <br />
-                  <span className="text-red-700 dark:text-red-300">{f.error}</span>
+                  <span className="text-foreground">{f.error}</span>
                 </li>
               ))}
             </ul>
@@ -371,14 +371,14 @@ export default function AutoPublishAdminPage() {
       {/* Historial */}
       <Card className="p-4">
         <p className="flex items-center gap-1.5 text-base font-bold text-foreground">
-          <Clock className="h-4 w-4 text-loca-500" /> Últimas corridas de publicación
+          <Clock className="h-4 w-4 text-marca-rosa" /> Últimas corridas de publicación
         </p>
         {data.recentRuns.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">Sin corridas registradas.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <thead className="text-[11px] text-muted-foreground">
                 <tr>
                   <th className="py-1.5 pr-3">Cuándo</th>
                   <th className="py-1.5 pr-3">Origen</th>

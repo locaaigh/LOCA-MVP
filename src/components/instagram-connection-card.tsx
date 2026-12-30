@@ -120,12 +120,12 @@ export function InstagramConnectionCard({
           <div className="space-y-1.5 text-sm text-muted-foreground-2">
             {connection.igUsername ? (
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-marca-verde" />
                 Instagram: <strong>@{connection.igUsername}</strong>
               </p>
             ) : (
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-marca-verde" />
                 Cuenta de Instagram conectada.
               </p>
             )}

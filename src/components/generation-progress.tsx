@@ -45,16 +45,16 @@ export function GenerationProgress({
   const pct = hasCount ? Math.round((done! / total!) * 100) : null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 w-72 rounded-2xl border border-border bg-card/95 p-4 shadow-lift backdrop-blur">
+    <div className="fixed bottom-4 right-4 z-40 w-72 rounded-2xl border border-border bg-card/95 p-4">
       <div className="flex items-center gap-2">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-loca-500" />
+        <span className="h-2 w-2 animate-pulse rounded-full bg-marca-rosa" />
         <p className="text-sm font-bold text-foreground">Eva está trabajando</p>
         {hasCount && <span className="ml-auto text-xs font-semibold text-faint">{done}/{total}</span>}
       </div>
       <p key={i} className="mt-1.5 text-xs text-muted-foreground">{msgs[i]}</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted">
         <div
-          className={`h-full rounded-full bg-gradient-to-r from-loca-500 to-lima-400 ${pct == null ? "animate-pulse" : "transition-all duration-500"}`}
+          className={`bg-marca-rosa h-full rounded-full${pct == null ? "animate-pulse" : "transition-all duration-500"}`}
           style={{ width: pct == null ? "40%" : `${pct}%` }}
         />
       </div>

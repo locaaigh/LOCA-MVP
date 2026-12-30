@@ -62,7 +62,7 @@ async function checkTable(name: string): Promise<Check> {
 }
 
 function Dot({ tone }: { tone: Tone }) {
-  const color = tone === "ok" ? "bg-emerald-500" : tone === "bad" ? "bg-red-500" : "bg-zinc-400";
+  const color = tone === "ok" ? "bg-marca-verde" : tone === "bad" ? "bg-marca-naranja" : "bg-zinc-400";
   return (
     <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${color}`}>
       {tone === "ok" && (
@@ -87,7 +87,7 @@ function Row({ c }: { c: Check }) {
 function Section({ title, checks }: { title: string; checks: Check[] }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
-      <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-faint">{title}</h2>
+      <h2 className="mb-1 text-xs font-semibold text-faint">{title}</h2>
       <div className="mt-1">
         {checks.map((c) => (
           <Row key={c.label} c={c} />
@@ -205,10 +205,10 @@ export default async function StatusPage() {
               className={
                 "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold " +
                 (overall === "ok"
-                  ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800"
+                  ? "bg-marca-verde/15 text-marca-verde ring-1 ring-inset ring-marca-verde/30"
                   : overall === "bad"
-                    ? "bg-red-50 text-red-700 ring-1 ring-inset ring-red-200 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-800"
-                    : "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800")
+                    ? "bg-marca-naranja/15 text-foreground ring-1 ring-inset ring-marca-naranja/30"
+                    : "bg-marca-naranja/15 text-foreground ring-1 ring-inset ring-marca-naranja/30")
               }
             >
               <Dot tone={overall} />

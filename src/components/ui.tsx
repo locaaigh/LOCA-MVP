@@ -3,27 +3,33 @@
 import { cn } from "@/lib/utils";
 import { normalizeChipValues } from "@/lib/sanitize";
 import { Loader2, X } from "lucide-react";
+import { Eva } from "@/components/marketing/eva";
 import * as React from "react";
 
 // ── Button ───────────────────────────────────────────────────
 type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger" | "lima" | "success";
 type Size = "sm" | "md" | "lg" | "xl";
 
+// Botones de marca (docs/BRAND-PRODUCTO.md §4): redondos, sin sombra ni degradado.
+// Hover del rosa y del verde: negro en claro, blanco con texto negro en oscuro
+// (foreground/background se invierten solos con el tema).
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-gradient-to-b from-loca-500 to-loca-600 text-white shadow-sm hover:shadow-lift hover:to-loca-700 active:scale-[0.98]",
-  // Verde = aprobar. Protagonista, claro y positivo.
-  success: "bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm hover:to-emerald-700 hover:shadow-[0_12px_36px_-12px_rgba(5,150,105,0.50)] active:scale-[0.98]",
-  lima: "bg-gradient-to-b from-lima-300 to-lima-400 text-ink shadow-sm hover:to-lima-500 hover:shadow-glow-lima active:scale-[0.98]",
-  secondary: "bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.98] dark:bg-surface-inverse dark:text-background dark:hover:bg-surface-inverse/90",
-  outline: "border border-border/80 bg-card/80 text-foreground-soft shadow-soft backdrop-blur hover:bg-card hover:border-border-strong hover:shadow-card",
-  ghost: "text-muted-foreground hover:bg-surface-muted/80 hover:text-foreground",
-  danger: "bg-gradient-to-b from-red-500 to-red-600 text-white shadow-sm hover:to-red-700 active:scale-[0.98]",
+  primary: "bg-marca-rosa text-white hover:bg-foreground hover:text-background active:scale-[0.98]",
+  // Verde = aprobar. No se usa verde para otra acción.
+  success: "bg-marca-verde text-white hover:bg-foreground hover:text-background active:scale-[0.98]",
+  // El lima del MVP ya no existe: queda como alias del principal.
+  lima: "bg-marca-rosa text-white hover:bg-foreground hover:text-background active:scale-[0.98]",
+  secondary: "border-2 border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background active:scale-[0.98]",
+  outline: "border-2 border-border bg-transparent text-foreground hover:border-foreground active:scale-[0.98]",
+  ghost: "text-foreground-muted hover:bg-surface-muted hover:text-foreground",
+  // Naranja = advertencia y error. Lleva texto negro: el blanco no se lee.
+  danger: "bg-marca-naranja text-marca-negro hover:bg-foreground hover:text-background active:scale-[0.98]",
 };
 const SIZES: Record<Size, string> = {
-  sm: "h-9 px-4 text-xs",
-  md: "h-11 px-5 text-sm",
-  lg: "h-[3.25rem] px-7 text-[15px]",
-  xl: "h-16 px-9 text-[17px]",
+  sm: "h-9 px-4 text-[14px]",
+  md: "h-11 px-6 text-[16px]",
+  lg: "h-[3.25rem] px-7 text-[19px]",
+  xl: "h-16 px-9 text-[19px]",
 };
 
 export function Button({
@@ -41,7 +47,7 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-2xl font-semibold tracking-[-0.01em] transition-all duration-150 outline-none focus-visible:ring-4 focus-visible:ring-accent-subtle-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:active:scale-100",
+        "inline-flex items-center justify-center gap-2 rounded-full font-display font-bold leading-[1.2] transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-foreground focus-visible:ring-offset-[3px] focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
         VARIANTS[variant],
         SIZES[size],
         className
@@ -61,14 +67,16 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 }
 
 // ── Badge ────────────────────────────────────────────────────
+// Avisos y etiquetas: fondo del color al 12-15 %, texto negro (blanco en oscuro).
+// Color solo si significa algo: rosa por aprobar, verde aprobado, naranja falta algo.
 const BADGE_TONES: Record<string, string> = {
-  default: "bg-surface-muted text-muted-foreground-2",
-  pink: "bg-accent-subtle-bg text-accent-subtle-fg ring-1 ring-inset ring-accent-subtle-ring dark:bg-accent-subtle-bg dark:text-accent-subtle-fg dark:ring-loca-900",
-  lima: "bg-lima-50 text-lima-700 ring-1 ring-inset ring-lima-200 dark:bg-lima-950/60 dark:text-lima-300 dark:ring-lima-800",
-  green: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800",
-  yellow: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-800",
-  red: "bg-red-50 text-red-600 ring-1 ring-inset ring-red-100 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-800",
-  blue: "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-800",
+  default: "bg-surface-muted text-foreground",
+  pink: "bg-marca-rosa/15 text-foreground",
+  lima: "bg-marca-verde/15 text-foreground",
+  green: "bg-marca-verde/15 text-foreground",
+  yellow: "bg-marca-naranja/15 text-foreground",
+  red: "bg-marca-naranja/15 text-foreground",
+  blue: "bg-surface-muted text-foreground",
 };
 export function Badge({
   tone = "default",
@@ -82,7 +90,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold",
         BADGE_TONES[tone],
         className
       )}
@@ -165,10 +173,10 @@ export function ChipSelect({
             type="button"
             onClick={() => toggle(opt)}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition",
+              "rounded-full border-2 px-4 py-1.5 text-[15px] font-semibold transition-colors",
               chips.includes(opt)
-                ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
-                : "border-border bg-card text-muted-foreground-2 hover:border-border-strong hover:bg-surface-subtle"
+                ? "border-marca-rosa bg-marca-rosa/10 text-foreground"
+                : "border-border bg-transparent text-foreground-muted hover:border-foreground"
             )}
           >
             {opt}
@@ -181,7 +189,7 @@ export function ChipSelect({
               key={v}
               type="button"
               onClick={() => toggle(v)}
-              className="rounded-full border border-loca-400 bg-accent-subtle-bg px-3.5 py-1.5 text-[13px] font-medium text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+              className="rounded-full border-2 border-marca-rosa bg-marca-rosa/10 px-4 py-1.5 text-[15px] font-semibold text-foreground"
             >
               {v} ✕
             </button>
@@ -242,21 +250,21 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div className="absolute inset-0 bg-overlay/40 backdrop-blur-sm animate-fade-in" onClick={onClose} />
+      <div className="absolute inset-0 bg-overlay/50 animate-fade-in" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-card shadow-pop outline-none animate-fade-in-up sm:rounded-3xl"
+        className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-border bg-card shadow-pop outline-none animate-fade-in-up sm:rounded-2xl"
       >
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
-          <h2 id={titleId} className="text-lg font-bold tracking-tight text-foreground">{title}</h2>
+          <h2 id={titleId} className="font-display text-[20px] font-bold text-foreground">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Cerrar"
-            className="rounded-xl p-2 text-muted-foreground transition hover:bg-surface-muted hover:text-foreground-muted"
+            className="rounded-lg p-2 text-foreground-muted transition hover:bg-surface-muted hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -313,15 +321,12 @@ export function EvaLoading({
 
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
-      <div className="relative">
-        <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-loca-300/50" />
-        <div className="h-16 w-16 rounded-full bg-gradient-to-br from-loca-500 to-loca-700 shadow-lift" />
-        <Loader2 className="absolute inset-0 m-auto h-7 w-7 animate-spin text-white" />
-      </div>
-      <p key={index} className="min-h-[1.25rem] animate-fade-in-up text-sm font-medium text-muted-foreground-2">
+      {/* Eva trabajando, sostenida mientras dura la espera (docs/BRAND-PRODUCTO.md §5) */}
+      <Eva estado="trabajando" className="w-28" />
+      <p key={index} className="mt-2 min-h-[1.25rem] animate-fade-in-up font-display text-[20px] font-bold text-foreground">
         {lines[index]}
       </p>
-      {hint ? <p className="text-xs text-muted-foreground-2">{hint}</p> : null}
+      {hint ? <p className="text-[15px] text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -339,8 +344,8 @@ export function PageHeader({
   return (
     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 text-[15px] text-muted-foreground">{subtitle}</p>}
+        <h1 className="font-display text-[28px] font-extrabold leading-[1.1] text-foreground sm:text-[34px]">{title}</h1>
+        {subtitle && <p className="mt-2 text-[17px] text-muted-foreground">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -350,29 +355,28 @@ export function PageHeader({
 // ── Label de sección (uppercase sutil) ───────────────────────
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{children}</p>
+    <p className="font-display text-[15px] font-semibold text-muted-foreground">{children}</p>
   );
 }
 
 // ── Estado vacío reutilizable ────────────────────────────────
 export function EmptyState({
-  icon: Icon,
   title,
   description,
   children,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  /** Se acepta por compatibilidad: la pantalla vacía ahora la ilustra Eva. */
+  icon?: React.ComponentType<{ className?: string }>;
   title: string;
   description?: string;
   children?: React.ReactNode;
 }) {
   return (
-    <Card className="flex flex-col items-center px-6 py-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-accent-subtle-bg text-accent shadow-glow">
-        <Icon className="h-7 w-7" />
-      </div>
-      <h2 className="mt-5 text-xl font-bold text-foreground">{title}</h2>
-      {description && <p className="mt-2 max-w-sm text-[15px] text-muted-foreground">{description}</p>}
+    <Card className="flex flex-col items-center border-0 px-6 py-16 text-center">
+      {/* Pantalla vacía: Eva guiña, un consejo (docs/BRAND-PRODUCTO.md §5). El ícono queda como apoyo. */}
+      <Eva reaccion="guino" className="w-24" />
+      <h2 className="mt-5 font-display text-[22px] font-bold text-foreground">{title}</h2>
+      {description && <p className="mt-2 max-w-sm text-[17px] text-muted-foreground">{description}</p>}
       {children && <div className="mt-6 flex flex-wrap items-center justify-center gap-2">{children}</div>}
     </Card>
   );
@@ -386,7 +390,7 @@ export function useToast() {
     setTimeout(() => setMsg(null), 2200);
   }, []);
   const node = msg ? (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-sm text-white shadow-lg dark:bg-surface-inverse dark:text-background">
+    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-foreground px-5 py-2.5 text-[15px] font-semibold text-background">
       {msg}
     </div>
   ) : null;

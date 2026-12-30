@@ -58,11 +58,11 @@ export function VisualStylePicker({
             type="button"
             onClick={() => toggle(s.id)}
             className={`relative rounded-2xl border-2 p-2 text-left transition ${
-              selected ? "border-loca-500 bg-accent-subtle-bg shadow-sm" : "border-border/70 bg-card hover:border-border-strong"
+              selected ? "border-marca-rosa bg-accent-subtle-bg" : "border-border/70 bg-card hover:border-border-strong"
             }`}
           >
             {selected && (
-              <span className="absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-loca-600 text-white">
+              <span className="absolute right-2 top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-marca-rosa text-white">
                 <Check className="h-3 w-3" />
               </span>
             )}

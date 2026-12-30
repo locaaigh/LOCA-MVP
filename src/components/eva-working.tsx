@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Eva } from "@/components/marketing/eva";
 
 // Mensajes por defecto mientras Eva genera una imagen (item 12).
 export const EVA_IMAGE_MESSAGES = [
@@ -13,8 +14,8 @@ export const EVA_IMAGE_MESSAGES = [
 ];
 
 /**
- * Overlay animado "Eva está trabajando": fondo blurreado en movimiento con
- * mensajes que van rotando. Reemplaza el placeholder genérico "LOCA" mientras
+ * Overlay "Eva está trabajando": Eva en estado `trabajando` con mensajes que
+ * van rotando (docs/BRAND-PRODUCTO.md §5). Reemplaza el placeholder genérico "LOCA" mientras
  * se genera una imagen. Reutilizable (preview de contenido, popup de progreso).
  */
 export function EvaWorking({
@@ -36,31 +37,18 @@ export function EvaWorking({
     return () => clearInterval(id);
   }, [messages.length, intervalMs]);
 
+  // brandColor se acepta por compatibilidad: la marca del cliente es contenido
+  // suyo y no tiñe la interfaz (docs/BRAND-PRODUCTO.md §2).
+  void brandColor;
   return (
-    <div className={cn("absolute inset-0 overflow-hidden", className)} aria-live="polite">
-      {/* Fondo blurreado en movimiento */}
-      <div
-        className="eva-working-bg absolute inset-0 opacity-80 blur-2xl"
-        style={{
-          background: `linear-gradient(120deg, ${brandColor}, #a3e635, ${brandColor}, #f472b6)`,
-          backgroundSize: "300% 300%",
-        }}
-      />
-      <div className="absolute inset-0 bg-overlay/25" />
-      {/* Contenido: spinner + mensaje rotando */}
+    <div className={cn("absolute inset-0 overflow-hidden bg-card/95", className)} aria-live="polite">
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-        <p key={i} className="eva-working-msg text-sm font-semibold text-white drop-shadow">
+        <Eva estado="trabajando" className="w-20" />
+        <p key={i} className="eva-working-msg font-display text-[16px] font-bold text-foreground">
           {messages[i]}
         </p>
       </div>
       <style>{`
-        @keyframes evaWorkingBg {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        .eva-working-bg { animation: evaWorkingBg 6s ease infinite; }
         @keyframes evaWorkingMsg {
           0% { opacity: 0; transform: translateY(6px); }
           18% { opacity: 1; transform: translateY(0); }
@@ -68,6 +56,7 @@ export function EvaWorking({
           100% { opacity: 0; transform: translateY(-6px); }
         }
         .eva-working-msg { animation: evaWorkingMsg ${intervalMs}ms ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .eva-working-msg { animation: none; } }
       `}</style>
     </div>
   );

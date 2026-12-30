@@ -89,7 +89,7 @@ export default function SignupPage() {
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">Tu marketing listo en minutos.</p>
         </div>
-        <Card className="p-8 shadow-glow">
+        <Card className="p-8">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Creá tu cuenta</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">Empezá gratis. Toma 2 minutos.</p>
           <form onSubmit={submit} className="space-y-4">
@@ -118,7 +118,7 @@ export default function SignupPage() {
               </Field>
             )}
             <TermsCheckbox checked={accepted} onChange={setAccepted} />
-            {error && <p className="text-sm font-medium text-red-600 dark:text-red-300">{error}</p>}
+            {error && <p className="text-sm font-medium text-foreground">{error}</p>}
             <Button type="submit" size="lg" className="w-full" disabled={loading || !accepted}>
               {loading ? "Creando cuenta…" : "Crear cuenta y empezar"}
             </Button>
@@ -133,7 +133,7 @@ export default function SignupPage() {
           )}
           <p className="mt-7 text-center text-sm text-muted-foreground">
             ¿Ya tenés cuenta?{" "}
-            <Link href="/login" className="font-semibold text-accent hover:underline">
+            <Link href="/login" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
               Iniciar sesión
             </Link>
           </p>

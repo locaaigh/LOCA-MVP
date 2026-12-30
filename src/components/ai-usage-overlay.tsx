@@ -20,11 +20,11 @@ export function AiUsageOverlay() {
   return (
     <div className="fixed bottom-4 right-4 z-[9999] font-mono text-xs">
       {open && (
-        <div className="mb-2 max-h-80 w-72 overflow-y-auto rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-zinc-200 shadow-xl">
+        <div className="mb-2 max-h-80 w-72 overflow-y-auto rounded-xl border border-border bg-foreground p-3 text-zinc-200">
           <p className="mb-2 font-bold text-faint">Uso de IA (sesión)</p>
           <ul className="space-y-1.5">
             {recent.map((e) => (
-              <li key={e.id} className="border-b border-zinc-800 pb-1.5">
+              <li key={e.id} className="border-b border-border pb-1.5">
                 <div className="flex justify-between">
                   <span className="text-zinc-300">{e.agent}</span>
                   <span>${e.costUsd.toFixed(4)}</span>
@@ -40,7 +40,7 @@ export function AiUsageOverlay() {
       )}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-2 text-zinc-200 shadow-xl transition hover:bg-zinc-800"
+        className="rounded-full border border-border bg-foreground px-3 py-2 text-zinc-200 transition hover:bg-foreground"
       >
         🪙 {totalTokens.toLocaleString("es-AR")} tok · ${totalCost.toFixed(4)}
       </button>

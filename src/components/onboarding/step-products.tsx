@@ -78,9 +78,9 @@ export function StepProducts({
     <div id="products" className="scroll-mt-24 space-y-4">
       {/* Cartel de fotos de producto (feedback form, ítem 12: contraste + condicional) */}
       {!sellsOnlyServices && (
-        <div className="flex items-start gap-3 rounded-2xl border-2 border-amber-400 dark:border-amber-600 bg-amber-100 dark:bg-amber-950/60 p-4">
+        <div className="flex items-start gap-3 rounded-2xl border-2 border-marca-naranja bg-marca-naranja/15 p-4">
           <span className="text-2xl leading-none">📸</span>
-          <p className="text-sm font-semibold leading-snug text-amber-950 dark:text-amber-50">
+          <p className="text-sm font-semibold leading-snug text-foreground">
             Si vendés productos, es fundamental que subas fotos bien nombradas para crear contenido de mayor valor.
           </p>
         </div>

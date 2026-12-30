@@ -19,38 +19,6 @@ const config: Config = {
           azul: "#1282A2",
           ciruela: "#610345",
         },
-        loca: {
-          // Rosa / magenta principal
-          50: "#fdf2f8",
-          100: "#fce7f3",
-          200: "#fbcfe8",
-          300: "#f9a8d4",
-          400: "#f472b6",
-          500: "#ec4899",
-          600: "#db2777",
-          700: "#be185d",
-          800: "#9d174d",
-          900: "#831843",
-        },
-        lima: {
-          // Verde lima de acento
-          50: "#f7fee7",
-          100: "#ecfccb",
-          200: "#d9f99d",
-          300: "#bef264",
-          400: "#a3e635",
-          500: "#84cc16",
-          600: "#65a30d",
-          700: "#4d7c0f",
-          800: "#3f6212",
-          900: "#365314",
-          950: "#1a2e05",
-        },
-        ink: {
-          DEFAULT: "#18181b",
-          soft: "#27272a",
-          muted: "#52525b",
-        },
 
         // ── Tokens semánticos (light en :root, dark en .dark, ver globals.css) ──
         // Usan la técnica hsl(var(--x) / <alpha-value>) para conservar los
@@ -92,14 +60,15 @@ const config: Config = {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        soft: "0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.03)",
-        // Sombras en capas, muy suaves (look SaaS premium)
-        card: "0 1px 1px rgba(16,24,40,0.03), 0 8px 24px -16px rgba(16,24,40,0.12), 0 24px 56px -32px rgba(16,24,40,0.14)",
-        lift: "0 10px 24px -10px rgba(219,39,119,0.28), 0 24px 60px -30px rgba(219,39,119,0.30)",
-        pop: "0 24px 70px -20px rgba(16,24,40,0.22)",
-        // Glow rosa muy sutil para CTAs / cards protagonistas
-        glow: "0 0 0 1px rgba(244,114,182,0.16), 0 14px 40px -18px rgba(236,72,153,0.32)",
-        "glow-lima": "0 0 0 1px rgba(132,204,22,0.20), 0 14px 40px -18px rgba(132,204,22,0.30)",
+        // La marca no usa sombras ni brillos (docs/BRAND.md §9). Quedan los
+        // nombres para no romper clases hasta que se barran; todas en "none"
+        // salvo la del modal, que separa del fondo.
+        soft: "none",
+        card: "none",
+        lift: "none",
+        pop: "0 24px 70px -20px rgba(0,0,0,0.35)",
+        glow: "none",
+        "glow-lima": "none",
       },
       borderRadius: {
         "2xl": "1rem",

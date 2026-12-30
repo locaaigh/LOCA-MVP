@@ -53,8 +53,8 @@ export function AiImportScreen({
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden loca-hero-bg">
       {node}
-      <div className="loca-orb left-[-10%] top-[-8%] h-80 w-80 animate-orb-drift bg-loca-200/50" />
-      <div className="loca-orb bottom-[-14%] right-[-8%] h-80 w-80 animate-orb-drift bg-lima-200/40" style={{ animationDelay: "-5s" }} />
+      <div className="loca-orb left-[-10%] top-[-8%] h-80 w-80 animate-orb-drift bg-marca-rosa/15" />
+      <div className="loca-orb bottom-[-14%] right-[-8%] h-80 w-80 animate-orb-drift bg-marca-verde/15" style={{ animationDelay: "-5s" }} />
 
       <div className="flex items-center justify-between px-6 pt-7 sm:px-10">
         <Link href="/">
@@ -75,7 +75,7 @@ export function AiImportScreen({
         ) : (
         <div className="w-full max-w-xl animate-fade-in-up">
           <div className="text-center">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-loca-500 to-loca-700 text-white shadow-lift ring-8 ring-loca-50">
+            <div className="bg-marca-rosa mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl text-white ring-8 ring-marca-rosa/30">
               <Bot className="h-8 w-8" />
             </div>
             <h1 className="text-[2rem] font-extrabold tracking-tight text-foreground sm:text-[2.4rem] sm:leading-[1.05]">
@@ -86,7 +86,7 @@ export function AiImportScreen({
             </p>
           </div>
 
-          <div className="mt-7 space-y-5 rounded-[1.75rem] border border-border/50 bg-card p-6 shadow-card sm:p-7">
+          <div className="mt-7 space-y-5 rounded-[1.75rem] border border-border/50 bg-card p-6 sm:p-7">
             {/* Paso 1 */}
             <div className="flex gap-4">
               <StepDot n={1} />
@@ -127,14 +127,14 @@ export function AiImportScreen({
                 <p className="font-bold text-foreground">Subí o pegá el .md</p>
                 <button
                   onClick={() => fileInput.current?.click()}
-                  className="mt-3 flex w-full flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-border bg-surface-subtle/40 px-4 py-6 text-center transition hover:border-loca-300 hover:bg-accent-subtle-bg/40"
+                  className="mt-3 flex w-full flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-border bg-surface-subtle/40 px-4 py-6 text-center transition hover:border-marca-rosa hover:bg-accent-subtle-bg/40"
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-subtle-bg text-loca-500">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-subtle-bg text-marca-rosa">
                     <Upload className="h-5 w-5" />
                   </span>
                   <span className="mt-1 text-sm font-semibold text-foreground-muted">Subí el archivo .md</span>
                   {fileName ? (
-                    <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-300"><FileText className="h-3 w-3" /> {fileName}</span>
+                    <span className="flex items-center gap-1 text-xs font-medium text-marca-verde"><FileText className="h-3 w-3" /> {fileName}</span>
                   ) : (
                     <span className="text-xs text-faint">o pegá el contenido abajo</span>
                   )}

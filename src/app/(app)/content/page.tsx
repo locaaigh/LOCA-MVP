@@ -1,4 +1,5 @@
 "use client";
+import { evaReacciona } from "@/lib/eva-bus";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -113,6 +114,7 @@ export default function ContentStudioPage() {
   }
 
   function approveAll() {
+    evaReacciona("feliz");
     pending.forEach((c) => updateContent(c.id, { status: "aprobado" }));
     if (business) setFlow(business.id, { content: "approved" });
     setConfirmAll(false);
@@ -288,7 +290,7 @@ export default function ContentStudioPage() {
           {/* Barra compacta: título + tabs + "Aprobar todo" siempre visible (item 9) */}
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="mr-1 text-lg font-bold tracking-tight text-foreground">Tus contenidos</h1>
-            <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/70 bg-card p-1 shadow-soft">
+            <div className="flex gap-1 overflow-x-auto rounded-xl border border-border/70 bg-card p-1">
               <TabButton active={tab === "revision"} onClick={() => setTab("revision")} icon={Play} count={buckets.revision.length}>
                 Revisión
               </TabButton>
@@ -459,7 +461,7 @@ function TabButton({
     <button
       onClick={onClick}
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-        active ? "bg-loca-600 text-white shadow-lift" : "text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground"
+        active ? "bg-marca-rosa text-white" : "text-muted-foreground hover:bg-surface-muted/70 hover:text-foreground"
       }`}
     >
       <Icon className="h-4 w-4" /> {children}
@@ -528,7 +530,7 @@ function AutoPublishHint({ c, business, dateOf }: { c: ContentItem; business: Bu
         : "La hora programada ya pasó. Publicala con «Publicar ahora» o cambiá la fecha.";
   return (
     <p className="col-span-2 flex items-start gap-1.5 text-[11px] leading-snug text-muted-foreground">
-      <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-loca-500" />
+      <CalendarClock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-marca-rosa" />
       <span>{text}</span>
     </p>
   );
@@ -564,8 +566,8 @@ function ApprovedActions({
     <div className="grid grid-cols-2 gap-1.5">
       {/* Alerta si la última publicación falló (item 11) */}
       {failed && (
-        <div className="col-span-2 flex items-start gap-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-2.5 text-xs text-amber-800 dark:text-amber-200">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
+        <div className="col-span-2 flex items-start gap-2 rounded-xl border border-marca-naranja bg-marca-naranja/15 p-2.5 text-xs text-foreground">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-marca-naranja" />
           <span>No se pudo publicar: {c.publishError}</span>
         </div>
       )}
@@ -609,7 +611,7 @@ function PublishedActions({ c, onToast }: { c: ContentItem; onToast: (m: string)
           href={c.publishedUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-loca-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-loca-700"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-marca-rosa px-3 py-2 text-sm font-semibold text-white transition hover:bg-foreground hover:text-background"
         >
           <ExternalLink className="h-3.5 w-3.5" /> Ver publicación
         </a>

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function MetaDataDeletionPage() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <p className="text-sm font-bold uppercase tracking-wider text-accent">LOCA</p>
+      <p className="text-sm font-bold text-muted-foreground">LOCA</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
         Eliminación de datos de Instagram y Facebook
       </h1>
@@ -52,7 +52,7 @@ export default function MetaDataDeletionPage() {
         </li>
         <li>
           <strong>Por email:</strong> escribinos a{" "}
-          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-accent hover:underline">
+          <a href="mailto:soporte@heyloca.ai" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
             soporte@heyloca.ai
           </a>{" "}
           desde el email de tu cuenta, con asunto “Eliminación de datos”. Procesamos el pedido

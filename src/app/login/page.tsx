@@ -131,7 +131,7 @@ function LoginForm() {
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">Tu marketing listo en minutos.</p>
         </div>
-        <Card className="p-8 shadow-glow">
+        <Card className="p-8">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Hola de nuevo 👋</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">
             {fromOnboarding
@@ -141,7 +141,7 @@ function LoginForm() {
                 : "Ingresá tu email para continuar."}
           </p>
           {sessionExpired && (
-            <p className="mt-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-sm font-medium text-amber-800 dark:text-amber-200">
+            <p className="mt-3 rounded-xl bg-marca-naranja/15 px-3 py-2 text-sm font-medium text-foreground">
               Tu sesión expiró. Volvé a iniciar sesión para continuar.
             </p>
           )}
@@ -167,7 +167,7 @@ function LoginForm() {
                 />
               </Field>
             )}
-            {error && <p className="text-sm font-medium text-red-600 dark:text-red-300">{error}</p>}
+            {error && <p className="text-sm font-medium text-foreground">{error}</p>}
             <Button type="submit" size="lg" className="w-full" disabled={loading}>
               {loading ? "Entrando…" : fromOnboarding ? "Entrar y generar estrategia" : "Entrar"}
             </Button>
@@ -183,7 +183,7 @@ function LoginForm() {
             <div className="h-px flex-1 bg-border" />
           </div>
           <Button
-            variant="lima"
+            variant="outline"
             size="lg"
             className="mt-5 w-full"
             disabled={loading}
@@ -193,7 +193,7 @@ function LoginForm() {
           </Button>
           <p className="mt-7 text-center text-sm text-muted-foreground">
             ¿No tenés cuenta?{" "}
-            <Link href="/signup" className="font-semibold text-accent hover:underline">
+            <Link href="/signup" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
               Crear cuenta
             </Link>
           </p>

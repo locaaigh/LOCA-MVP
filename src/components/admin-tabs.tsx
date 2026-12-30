@@ -24,7 +24,7 @@ export function AdminTabs() {
             href={t.href}
             className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
               active
-                ? "bg-loca-500 text-white"
+                ? "bg-marca-rosa text-white"
                 : "text-muted-foreground hover:bg-surface-muted hover:text-foreground"
             }`}
           >

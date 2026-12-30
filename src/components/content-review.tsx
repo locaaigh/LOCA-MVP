@@ -140,7 +140,7 @@ export function ContentManualEditModal({
                   className={
                     "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-medium transition disabled:cursor-not-allowed " +
                     (on
-                      ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+                      ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
                       : "border-border bg-card text-muted-foreground-2 hover:border-border-strong hover:bg-surface-subtle")
                   }
                 >
@@ -301,11 +301,11 @@ function SingleVisualEditModal({ business, content, open, onClose, onToast }: Vi
         <ContentPreview content={content} business={business} className="!shadow-none" />
 
         {usedChange ? (
-          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-100 dark:ring-amber-900">
+          <div className="rounded-2xl bg-marca-naranja/15 px-4 py-3 text-sm font-medium text-foreground ring-1 ring-inset ring-marca-naranja/30">
             Ya usaste el cambio incluido para esta pieza.
           </div>
         ) : (
-          <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-100 dark:ring-amber-900">
+          <div className="rounded-2xl bg-marca-naranja/15 px-4 py-3 text-sm font-medium text-foreground ring-1 ring-inset ring-marca-naranja/30">
             Recordá: tu plan incluye 1 cambio por contenido.
           </div>
         )}
@@ -349,7 +349,7 @@ function VisualTagPicker({ tags, toggle }: { tags: string[]; toggle: (t: string)
           className={
             "rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition " +
             (tags.includes(t)
-              ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
+              ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring"
               : "border-border bg-card text-muted-foreground-2 hover:border-border-strong hover:bg-surface-subtle")
           }
         >
@@ -462,7 +462,7 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
           Elegí un camino: un solo pedido para todo el carrusel, o cambios slide por slide (1 por slide). Una vez que elegís uno, el otro no está disponible.
         </p>
 
-        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm font-medium text-amber-800 dark:text-amber-200 ring-1 ring-inset ring-amber-100 dark:ring-amber-900">
+        <div className="rounded-2xl bg-marca-naranja/15 px-4 py-3 text-sm font-medium text-foreground ring-1 ring-inset ring-marca-naranja/30">
           {changes.mode === "all"
             ? "Ya usaste el cambio de todo el carrusel. Todavía podés corregir el texto de cada slide."
             : changes.mode === "slides"
@@ -480,7 +480,7 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
             className={
               "disabled:opacity-40 " +
               "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
-              (scope === "all" ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring" : "border-border bg-card text-muted-foreground-2 hover:bg-surface-subtle")
+              (scope === "all" ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring" : "border-border bg-card text-muted-foreground-2 hover:bg-surface-subtle")
             }
           >
             Todo el carrusel
@@ -492,7 +492,7 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
             className={
               "disabled:opacity-40 " +
               "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
-              (scope === "one" ? "border-loca-400 bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring" : "border-border bg-card text-muted-foreground-2 hover:bg-surface-subtle")
+              (scope === "one" ? "border-marca-rosa bg-accent-subtle-bg text-accent-subtle-fg ring-2 ring-accent-subtle-ring" : "border-border bg-card text-muted-foreground-2 hover:bg-surface-subtle")
             }
           >
             Una slide
@@ -511,7 +511,7 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
                   onClick={() => setSlideId(s.id)}
                   className={
                     "relative w-[72px] shrink-0 overflow-hidden rounded-xl border bg-surface-muted transition " +
-                    (selected ? "border-loca-400 ring-2 ring-accent-subtle-ring" : "border-border hover:border-border-strong")
+                    (selected ? "border-marca-rosa ring-2 ring-accent-subtle-ring" : "border-border hover:border-border-strong")
                   }
                   aria-label={`Slide ${i + 1}`}
                 >
@@ -524,7 +524,7 @@ function CarouselVisualEditModal({ business, content, open, onClose, onToast }: 
                     )}
                   </div>
                   <span className="absolute left-1 top-1 rounded-full bg-black/60 px-1.5 text-[10px] font-bold text-white">{i + 1}</span>
-                  {used && <span className="absolute bottom-1 right-1 rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-white">usado</span>}
+                  {used && <span className="absolute bottom-1 right-1 rounded-full bg-marca-naranja px-1.5 text-[10px] font-bold text-white">usado</span>}
                 </button>
               );
             })}
@@ -620,7 +620,7 @@ export function ContentReviewDeck({
   if (ordered.length === 0 && contents.length > 0) {
     return (
       <Card className="flex flex-col items-center px-6 py-14 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-300">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-marca-verde/15 text-marca-verde">
           <PartyPopper className="h-7 w-7" />
         </div>
         <h2 className="mt-4 text-xl font-bold text-foreground">Todo aprobado 🎉</h2>
@@ -715,7 +715,7 @@ export function ContentReviewDeck({
           <div className="mx-auto max-w-[440px] lg:mx-0">
             <ContentPreview content={current} business={business} />
             <div className="mt-3 flex items-center justify-center gap-2 lg:justify-start">
-              <CalendarClock className="h-4 w-4 text-loca-500" />
+              <CalendarClock className="h-4 w-4 text-marca-rosa" />
               <span className="text-sm font-semibold text-foreground-muted">{publishLabel(dateOf(current), current.scheduledTime)}</span>
             </div>
           </div>

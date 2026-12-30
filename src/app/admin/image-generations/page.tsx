@@ -39,8 +39,8 @@ function PiecePill({ ok, label, title }: { ok: boolean | null; label: string; ti
     ok === null
       ? "bg-surface-muted text-muted-foreground"
       : ok
-        ? "bg-lima-100 text-lima-700 dark:bg-lima-900/50 dark:text-lima-300"
-        : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300";
+        ? "bg-marca-verde/15 text-marca-verde"
+        : "bg-marca-naranja/15 text-foreground";
   return (
     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${cls}`} title={title}>
       {label}
@@ -54,7 +54,7 @@ function PieceCard({ p, onOpen }: { p: PieceSummary; onOpen: () => void }) {
     <button
       type="button"
       onClick={onOpen}
-      className="flex w-full gap-3 rounded-2xl border border-border bg-background p-3 text-left transition hover:border-loca-300 hover:bg-surface-subtle"
+      className="flex w-full gap-3 rounded-2xl border border-border bg-background p-3 text-left transition hover:border-marca-rosa hover:bg-surface-subtle"
     >
       <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-surface-muted">
         {p.imageUrl ? (
@@ -154,7 +154,7 @@ function RunCard({ run, onOpenPiece, onExport }: { run: RunSummary; onOpenPiece:
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{title}</h4>
+      <h4 className="mb-1 text-[11px] font-bold text-muted-foreground">{title}</h4>
       {children}
     </div>
   );
@@ -197,7 +197,7 @@ function PieceDetailView({ p }: { p: PieceDetail }) {
             {g.isMock ? " · MOCK" : ""}
           </div>
           <div>{fmtDate(g.createdAt)}</div>
-          {p.imageError && <div className="text-red-600 dark:text-red-300">error: {p.imageError}</div>}
+          {p.imageError && <div className="text-foreground">error: {p.imageError}</div>}
         </div>
       </div>
 
@@ -219,7 +219,7 @@ function PieceDetailView({ p }: { p: PieceDetail }) {
 
       {g.warnings && g.warnings.length > 0 && (
         <Block title="Avisos">
-          <ul className="list-disc space-y-0.5 pl-5 text-xs text-amber-700 dark:text-amber-300">
+          <ul className="list-disc space-y-0.5 pl-5 text-xs text-foreground">
             {g.warnings.map((w, i) => (
               <li key={i}>{w}</li>
             ))}
@@ -354,7 +354,7 @@ export default function ImageGenerationsAdminPage() {
       </div>
 
       {migrationPending && (
-        <Card className="border-amber-300 bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">
+        <Card className="border-marca-naranja bg-marca-naranja/15 p-4 text-sm text-foreground">
           Falta correr la migración <code>0008_content_generation.sql</code> en Supabase.
         </Card>
       )}

@@ -35,13 +35,13 @@ export function ImageConsentCheckbox({
         onChange={(e) =>
           onChange({ accepted: e.target.checked, at: new Date().toISOString(), textVersion: IMAGE_CONSENT_TEXT_VERSION })
         }
-        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-loca-600 accent-loca-600 focus:ring-2 focus:ring-accent-subtle-ring"
+        className="mt-0.5 h-4 w-4 shrink-0 rounded border-border-strong text-marca-rosa accent-marca-rosa focus:ring-accent-subtle-ring"
       />
       <span>
         <strong className="text-foreground-soft">Autorizo a LOCA a usar mis fotos</strong> como referencia para generar el
         contenido de mi marca. Mis fotos no se comparten con terceros ni se usan para otros negocios, y puedo retirar esta
         autorización cuando quiera desde acá. Más detalle en la{" "}
-        <Link href="/legal/privacy" target="_blank" className="font-semibold text-accent hover:underline">
+        <Link href="/legal/privacy" target="_blank" className="font-semibold text-foreground underline decoration-marca-rosa decoration-2 underline-offset-4 hover:decoration-foreground">
           Política de Privacidad
         </Link>
         .

@@ -154,14 +154,14 @@ export default function ContentDetailPage() {
 
       {/* Protección: contenido aprobado/publicado */}
       {locked && (
-        <Card className="flex flex-col items-start justify-between gap-3 border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/40 sm:flex-row sm:items-center">
+        <Card className="flex flex-col items-start justify-between gap-3 border-marca-verde bg-marca-verde/15 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <Lock className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-300" />
+            <Lock className="mt-0.5 h-5 w-5 shrink-0 text-marca-verde" />
             <div>
-              <p className="font-semibold text-emerald-800 dark:text-emerald-200">
+              <p className="font-semibold text-marca-verde">
                 {published ? "Este contenido ya fue publicado" : "Este contenido está aprobado"}
               </p>
-              <p className="text-sm text-emerald-700 dark:text-emerald-300">
+              <p className="text-sm text-marca-verde">
                 Está protegido para que no se edite por accidente. Reabrí la edición si necesitás cambiarlo.
               </p>
             </div>
@@ -201,7 +201,7 @@ export default function ContentDetailPage() {
                 disabled={locked}
               />
             </Field>
-            {c.imageError && <p className="text-xs text-red-500 dark:text-red-400">{c.imageError}</p>}
+            {c.imageError && <p className="text-xs text-foreground">{c.imageError}</p>}
             <div className="flex flex-wrap gap-2">
               <Button onClick={genImage} loading={imgLoading} disabled={locked}>
                 <ImageIcon className="h-4 w-4" />
@@ -255,7 +255,7 @@ export default function ContentDetailPage() {
                         {sl.role === "portada" ? "Portada" : sl.role === "cierre" ? "Cierre (CTA)" : "Punto"}
                         {sl.overlay?.subheadline ? ` · ${sl.overlay.subheadline}` : ""}
                       </p>
-                      {sl.imageError && <p className="text-[11px] text-red-500 dark:text-red-400">{sl.imageError}</p>}
+                      {sl.imageError && <p className="text-[11px] text-foreground">{sl.imageError}</p>}
                     </div>
                     <ImageStatusBadge status={sl.imageStatus} provider={sl.imageProvider} />
                     <Button
@@ -363,7 +363,7 @@ export default function ContentDetailPage() {
           <Card className="space-y-3">
             <h3 className="font-semibold">Decisión</h3>
             {locked ? (
-              <div className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+              <div className="flex items-center gap-2 rounded-lg bg-marca-verde/15 px-3 py-2 text-sm font-medium text-marca-verde">
                 <Check className="h-4 w-4" />
                 {published ? "Publicado" : "Aprobado"} · {CONTENT_STATUS_LABELS[c.status] || c.status}
               </div>
@@ -408,7 +408,7 @@ export default function ContentDetailPage() {
           {/* Modificar contenido */}
           <div id="modificar-contenido">
             {business?.isDemo && !locked && (
-              <div className="mb-2 rounded-2xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 px-4 py-2.5 text-sm font-medium text-amber-800 dark:text-amber-200">
+              <div className="mb-2 rounded-2xl border border-marca-naranja bg-marca-naranja/15 px-4 py-2.5 text-sm font-medium text-foreground">
                 Modo demo: podés probar, pero Eva no aplica cambios reales acá.
               </div>
             )}
@@ -444,7 +444,7 @@ export default function ContentDetailPage() {
               api.deleteContent(c.id).catch(() => {});
               router.push("/content");
             }}
-            className="text-sm text-red-500 dark:text-red-400 hover:underline"
+            className="text-sm text-foreground hover:underline"
           >
             Eliminar pieza
           </button>

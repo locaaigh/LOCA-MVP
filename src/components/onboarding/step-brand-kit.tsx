@@ -29,7 +29,7 @@ export function StepBrandKit({ b, set }: { b: Business; set: (p: Partial<Busines
 
       {/* Fotos de la persona — solo profesional independiente / marca personal (item 20) */}
       {isProfessional && (
-        <Card id="personPhotos" className="scroll-mt-24 space-y-3 rounded-3xl border-2 border-loca-200">
+        <Card id="personPhotos" className="scroll-mt-24 space-y-3 rounded-3xl border-2 border-marca-rosa">
           <div className="flex items-start gap-3">
             <span className="text-2xl leading-none">🧑‍💼</span>
             <div>

@@ -124,10 +124,10 @@ export function BrandKitEditor({
   return (
     <div className="space-y-5">
       {/* Que Eva elija por mí */}
-      <Card className="relative space-y-4 overflow-hidden rounded-3xl border-loca-200/70 dark:border-accent-subtle-ring bg-gradient-to-br from-loca-50 to-card dark:from-accent-subtle-bg">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-loca-200/40 blur-3xl" />
+      <Card className="bg-marca-rosa relative space-y-4 overflow-hidden rounded-3xl border-marca-rosa dark:border-accent-subtle-ring">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-marca-rosa/15 blur-3xl" />
         <div className="relative flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-accent shadow-glow ring-1 ring-accent-subtle-ring">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-card text-accent ring-1 ring-accent-subtle-ring">
             <Wand2 className="h-5 w-5" />
           </div>
           <div className="min-w-0">
@@ -160,8 +160,8 @@ export function BrandKitEditor({
           {bk.colors.palette.map((c, i) => (
             <div
               key={i}
-              className={`flex items-center gap-3 rounded-2xl border bg-card p-2.5 transition-shadow hover:shadow-sm ${
-                c.role === "primary" ? "border-loca-300 ring-2 ring-accent-subtle-ring" : "border-border/70"
+              className={`flex items-center gap-3 rounded-2xl border bg-card p-2.5 transition-shadow${
+                c.role === "primary" ? "border-marca-rosa ring-2 ring-accent-subtle-ring" : "border-border/70"
               }`}
             >
               <div className="relative shrink-0">
@@ -169,7 +169,7 @@ export function BrandKitEditor({
                   type="color"
                   value={/^#[0-9a-fA-F]{6}$/.test(c.hex) ? c.hex : "#ec4899"}
                   onChange={(e) => updateColor(i, { hex: e.target.value })}
-                  className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-border/70 shadow-inner"
+                  className="h-11 w-11 shrink-0 cursor-pointer rounded-xl border border-border/70"
                   aria-label="Color"
                 />
               </div>
@@ -188,18 +188,18 @@ export function BrandKitEditor({
                     }}
                     maxLength={7}
                     placeholder="#RRGGBB"
-                    className={`w-20 bg-transparent font-mono text-xs uppercase outline-none ${
-                      c.hex && !/^#[0-9a-fA-F]{6}$/.test(c.hex) ? "text-red-500 dark:text-red-400" : "text-faint"
+                    className={`w-20 bg-transparent font-mono text-xs outline-none${
+                      c.hex && !/^#[0-9a-fA-F]{6}$/.test(c.hex) ? "text-marca-naranja" : "text-faint"
                     }`}
                     aria-label="Código hex"
                   />
                   <Badge tone={c.role === "primary" ? "pink" : "default"}>{ROLE_LABELS[c.role]}</Badge>
                 </div>
               </div>
-              <button onClick={() => markPrimary(i)} className={`rounded-lg p-1.5 transition ${c.role === "primary" ? "text-amber-500 dark:text-amber-400" : "text-faint hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-500 dark:hover:text-amber-400"}`} title="Marcar como principal">
+              <button onClick={() => markPrimary(i)} className={`rounded-lg p-1.5 transition ${c.role === "primary" ? "text-foreground" : "text-faint hover:bg-marca-naranja/15 hover:text-foreground"}`} title="Marcar como principal">
                 <Star className="h-4 w-4" fill={c.role === "primary" ? "currentColor" : "none"} />
               </button>
-              <button onClick={() => removeColor(i)} className="rounded-lg p-1.5 text-faint transition hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-500 dark:hover:text-red-400">
+              <button onClick={() => removeColor(i)} className="rounded-lg p-1.5 text-faint transition hover:bg-marca-naranja/15 hover:text-foreground">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -239,7 +239,7 @@ export function BrandKitEditor({
             <button
               key={f}
               onClick={() => onChange({ typography: { ...bk.typography, heading: { family: f, source: "user", confidence: "high" } } })}
-              className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground-2 transition hover:border-loca-300 hover:bg-accent-subtle-bg hover:text-accent"
+              className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground-2 transition hover:border-marca-rosa hover:bg-accent-subtle-bg hover:text-foreground"
             >
               {f}
             </button>
@@ -256,18 +256,18 @@ export function BrandKitEditor({
               <div key={l.id} className="space-y-1.5">
                 <div
                   className={`relative flex aspect-square items-center justify-center rounded-2xl border bg-card p-2.5 transition ${
-                    l.selected ? "border-loca-500 ring-2 ring-accent-subtle-ring shadow-sm" : "border-border/70 hover:border-border-strong"
+                    l.selected ? "border-marca-rosa ring-2 ring-accent-subtle-ring" : "border-border/70 hover:border-border-strong"
                   }`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={l.dataUrl || l.url} alt="logo" className="max-h-full max-w-full object-contain" />
-                  <button onClick={() => removeLogo(l.id)} aria-label="Eliminar logo" className="absolute right-1 top-1 rounded-full bg-card/90 p-2 text-muted-foreground hover:text-red-500 dark:hover:text-red-400">
+                  <button onClick={() => removeLogo(l.id)} aria-label="Eliminar logo" className="absolute right-1 top-1 rounded-full bg-card/90 p-2 text-muted-foreground hover:text-foreground">
                     <Trash2 className="h-3 w-3" />
                   </button>
                   <button
                     onClick={() => selectLogo(l.id)}
                     className={`absolute bottom-1 left-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                      l.selected ? "bg-loca-600 text-white" : "bg-card/90 text-muted-foreground"
+                      l.selected ? "bg-marca-rosa text-white" : "bg-card/90 text-muted-foreground"
                     }`}
                   >
                     {l.selected ? "Principal" : "Usar"}

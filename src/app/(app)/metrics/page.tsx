@@ -107,7 +107,7 @@ export default function MetricsPage() {
                   className={
                     "inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-semibold transition " +
                     (isActive
-                      ? "bg-accent-subtle-bg text-accent ring-1 ring-inset ring-accent-subtle-ring"
+                      ? "bg-accent-subtle-bg text-foreground ring-1 ring-inset ring-accent-subtle-ring"
                       : "text-muted-foreground hover:bg-surface-muted")
                   }
                 >
@@ -152,7 +152,7 @@ function PeriodSelector({
           onClick={() => onChange(o.id)}
           className={
             "rounded-xl px-3.5 py-1.5 text-sm font-semibold transition " +
-            (period === o.id ? "bg-accent-subtle-bg text-accent" : "text-muted-foreground hover:text-foreground")
+            (period === o.id ? "bg-accent-subtle-bg text-foreground" : "text-muted-foreground hover:text-foreground")
           }
         >
           {o.label}
@@ -165,7 +165,7 @@ function PeriodSelector({
 function GeneralSummary({ summary }: { summary: MetricsResponse["summary"] }) {
   const names = summary.includedPlatforms.map((p) => PLATFORM_LABEL[p]).join(" + ");
   return (
-    <Card className="bg-gradient-to-br from-loca-50 to-card ring-1 ring-accent-subtle-ring dark:from-accent-subtle-bg">
+    <Card className="bg-marca-rosa ring-1 ring-accent-subtle-ring">
       <div className="flex items-center justify-between gap-3">
         <SectionLabel>Resumen general</SectionLabel>
         <span className="text-xs font-medium text-muted-foreground">Incluye: {names}</span>

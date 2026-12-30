@@ -128,13 +128,13 @@ export function MetaConnectionCard({
           <div className="space-y-1.5 text-sm text-muted-foreground-2">
             {connection.accountName ? (
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-marca-verde" />
                 Página de Facebook: <strong>{connection.accountName}</strong>
               </p>
             ) : (
               // Conectó con Meta pero su cuenta no administra ninguna página de
               // Facebook: sin página no se puede publicar por este flujo.
-              <p className="text-amber-700 dark:text-amber-300">
+              <p className="text-foreground">
                 Tu cuenta de Facebook no administra ninguna página. Para publicar
                 necesitás una página de Facebook, o conectá tu Instagram
                 directamente con la opción <strong>“Solo Instagram”</strong> de abajo.
@@ -143,11 +143,11 @@ export function MetaConnectionCard({
             {connection.accountName &&
               (connection.igUsername ? (
                 <p className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-marca-verde" />
                   Instagram: <strong>@{connection.igUsername}</strong>
                 </p>
               ) : (
-                <p className="text-amber-700 dark:text-amber-300">
+                <p className="text-foreground">
                   Tu página no tiene una cuenta de Instagram Business vinculada.
                 </p>
               ))}
