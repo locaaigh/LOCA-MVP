@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_2" data-name="Capa 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 243.66 104.11">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #f50468;
+      }
+    </style>
+  </defs>
+  <g id="Capa_1-2" data-name="Capa 1">
+    <ellipse class="cls-2" cx="121.83" cy="52.05" rx="121.83" ry="52.05"/>
+    <g>
+      <ellipse class="cls-1" cx="79.13" cy="52.05" rx="20.18" ry="5.46"/>
+      <ellipse class="cls-1" cx="164.53" cy="52.05" rx="20.18" ry="5.46"/>
+    </g>
+  </g>
+</svg>

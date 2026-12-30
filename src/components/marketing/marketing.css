@@ -1,0 +1,36 @@
+/* Marca LOCA! en la web de marketing. Reglas en docs/BRAND.md */
+.marca { color-scheme: light; -webkit-font-smoothing: antialiased; }
+.marca ::selection { background: #F50468; color: #fff; }
+.marca :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+.marca h1, .marca h2, .marca h3 { text-wrap: balance; }
+
+.tachado { position: relative; text-decoration: none; white-space: nowrap; }
+.tachado::after {
+  content: ""; position: absolute; left: -0.06em; right: -0.06em; top: 56%; height: 0.1em;
+  /* Sin animación de entrada: si la línea no se ve, la frase dice lo contrario. */
+  background: var(--linea); transform-origin: left;
+}
+/* Frases largas: la línea sigue cada renglón. */
+.tachado-largo { text-decoration: line-through; text-decoration-color: var(--linea); text-decoration-thickness: .09em; white-space: normal; }
+.tachado-largo::after { display: none; }
+
+.pieza-entra { animation: pieza .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes pieza { from { transform: translateX(28px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .marca *, .marca *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── Aparición en píxeles: la firma de movimiento de la web ── */
+.px-pieza { -webkit-mask: url(/brand/mascara-pieza.png) 0 0 / 900% 100% no-repeat; mask: url(/brand/mascara-pieza.png) 0 0 / 900% 100% no-repeat; animation: px-ver .62s steps(8) forwards; }
+.px-titulo { -webkit-mask: url(/brand/mascara-titulo.png) 0 0 / 900% 100% no-repeat; mask: url(/brand/mascara-titulo.png) 0 0 / 900% 100% no-repeat; animation: px-ver .7s steps(8) forwards; }
+@keyframes px-ver { to { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
+.px-espera { opacity: 0; }
+.sube-espera { opacity: 0; transform: translateY(26px); }
+.sube { transition: opacity .6s ease-out, transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--orden, 0) * 90ms); }
+
+/* Tarjetas que se inclinan hacia el mouse */
+.inclina { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out; will-change: transform; }
+
+/* Barrido de píxeles en los botones grandes */
+.boton-px { position: relative; isolation: isolate; overflow: hidden; }

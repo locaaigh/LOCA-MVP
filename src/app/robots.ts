@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 const BASE =
-  process.env.NEXT_PUBLIC_MARKETING_ORIGIN?.replace(/\/$/, "") || "https://heyloca.ai";
+  process.env.NEXT_PUBLIC_MARKETING_ORIGIN?.replace(/\/$/, "") || "https://www.heyloca.ai";
 
 // Indexable: solo la web de marketing. La app y las rutas API no deben
 // aparecer en Google (contenido privado/por usuario).

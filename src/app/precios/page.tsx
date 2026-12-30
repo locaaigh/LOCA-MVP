@@ -1,66 +1,51 @@
-import type { Metadata } from "next";
-import { SiteNav } from "@/components/marketing/site-nav";
-import { SiteFooter } from "@/components/marketing/site-footer";
-import {
-  SectionHeading,
-  PricingCards,
-  ComparisonTable,
-  FaqList,
-  FinalCta,
-} from "@/components/marketing/pieces";
+import Link from "next/link";
+import { Eva } from "@/components/marketing/eva";
+import { JsonLd } from "@/components/marketing/json-ld";
+import { Cierre, Comparativa, Planes, Portada, Preguntas, Titulo } from "@/components/marketing/pieces";
+import { MarketingShell } from "@/components/marketing/shell";
+import { FAQ } from "@/lib/marketing/config";
+import { ldFaq, ldMigas, ldOrganizacion, ldServicio, meta } from "@/lib/marketing/seo";
 
-export const metadata: Metadata = {
-  title: "Precios de LOCA — Marketing con IA desde USD 89/mes",
-  description:
-    "12 contenidos por mes por USD 89, con estrategia, calendario y publicación automática incluidos. Plan Enterprise para mayor volumen y agencias. Sin contratos.",
-};
+export const metadata = meta({
+  titulo: "Precios: marketing con IA desde USD 89 por mes | LOCA",
+  descripcion: "Plan Pro a USD 89 por mes y Full a USD 139, o la mitad pagando el año. Estrategia, piezas y publicación en redes incluidas. El primer mes es gratis.",
+  ruta: "/precios",
+  imagen: "precios",
+});
 
 export default function PreciosPage() {
   return (
-    <main className="min-h-screen">
-      <SiteNav />
-
-      <section className="loca-hero-bg">
-        <div className="mx-auto max-w-3xl px-5 pb-14 pt-16 text-center sm:px-6 sm:pt-24">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">Precios</p>
-          <h1 className="mx-auto mt-3 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl">
-            Un precio simple. Sin sorpresas.
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-muted-foreground-2">
-            Pagás una fracción de lo que cuesta una agencia y tenés todo incluido: estrategia, contenidos, calendario y publicación.
+    <MarketingShell>
+      <JsonLd datos={[ldOrganizacion(), ldServicio(), ldFaq(FAQ), ldMigas([{ nombre: "LOCA", ruta: "/" }, { nombre: "Precios", ruta: "/precios" }])]} />
+      <Portada titulo="El primer mes no se paga.">
+        Probás con tu negocio, con todo incluido. Si te sirve, seguís desde USD 89 por mes. Si no, cancelás y listo.
+      </Portada>
+      <section data-seccion="planes" id="precio" data-fondo="negro" className="relative bg-marca-negro text-white">
+        <div className="mx-auto max-w-6xl px-5 pb-32 pt-24 lg:pb-40">
+          <Titulo>Elegí cuánto querés publicar.</Titulo>
+          <div className="mt-12"><Planes oscuro /></div>
+          <p className="mt-10 text-marca-gris">
+            ¿Manejás varias marcas o sos una agencia?{" "}
+            <Link href="/contacto" className="font-semibold text-white underline decoration-marca-rosa decoration-2 underline-offset-4">Escribinos</Link>.
           </p>
         </div>
       </section>
-
-      <section className="mx-auto max-w-5xl px-5 pb-8 pt-4 sm:px-6">
-        <PricingCards />
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          Estamos preparando más planes. Por ahora, empezás con Contenidos y escalás a Enterprise cuando lo necesites.
-        </p>
+      <section data-seccion="comparativa" className="relative">
+        <div className="mx-auto max-w-6xl px-5 pb-36 pt-24 lg:pb-44 lg:pt-28">
+          <Titulo className="max-w-[18ch]">Contra qué nos estás comparando.</Titulo>
+          <div className="mt-12"><Comparativa /></div>
+        </div>
       </section>
-
-      <section className="border-y border-border/60 bg-surface-subtle/60 py-20">
-        <div className="mx-auto max-w-5xl px-5 sm:px-6">
-          <SectionHeading
-            eyebrow="Comparativa"
-            title="Lo que pagarías de otra forma"
-            subtitle="El resultado de una agencia, el precio de una app."
-          />
-          <div className="mt-12">
-            <ComparisonTable />
+      <section data-seccion="preguntas" data-fondo="negro" className="relative bg-marca-negro text-white">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-32 pt-24 lg:grid-cols-[1fr_1.6fr] lg:pb-40 lg:pt-28">
+          <div>
+            <Titulo>La letra chica, en grande.</Titulo>
+            <Eva reaccion="guino" escucha="preguntas" className="ml-2 mt-16 w-32" />
           </div>
+          <Preguntas oscuro />
         </div>
       </section>
-
-      <section className="mx-auto max-w-5xl px-5 py-20 sm:px-6">
-        <SectionHeading eyebrow="Preguntas" title="Dudas sobre precios y planes" />
-        <div className="mt-12">
-          <FaqList />
-        </div>
-      </section>
-
-      <FinalCta title="Empezá hoy" subtitle="Creá tu cuenta, cargá tu negocio y mirá tu estrategia antes de pagar nada." />
-      <SiteFooter />
-    </main>
+      <Cierre titulo="Probá. Total, es gratis." />
+    </MarketingShell>
   );
 }

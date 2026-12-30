@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Landing vieja por rubro → segmento nuevo.
+  async redirects() {
+    return [{ source: "/para/comercios", destination: "/para/emprendimientos", permanent: true }];
+  },
   reactStrictMode: true,
   images: {
     remotePatterns: [

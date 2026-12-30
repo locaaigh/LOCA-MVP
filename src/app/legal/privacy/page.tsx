@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
     <main className="mx-auto max-w-2xl px-6 py-16">
       <p className="text-sm font-bold uppercase tracking-wider text-accent">LOCA</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">Política de Privacidad</h1>
-      <p className="mt-2 text-sm text-faint">Última actualización: agosto de 2026</p>
+      <p className="mt-2 text-sm text-faint">Última actualización: diciembre de 2026</p>
 
       <p className="mt-6 text-muted-foreground-2">
         LOCA es una herramienta de marketing con inteligencia artificial que ayuda a negocios a crear
@@ -49,7 +49,10 @@ export default function PrivacyPolicyPage() {
             usás esa función. <strong>No</strong> guardamos tus contraseñas ni accedemos a tus mensajes privados.
           </li>
           <li>
-            <strong>Datos de uso:</strong> información técnica básica para operar y mejorar el servicio.
+            <strong>Datos de uso:</strong> páginas que visitás, botones que tocás, tiempo de navegación, campaña o
+            sitio desde el que llegaste, tipo de dispositivo y navegador, e información técnica básica. Incluye
+            grabaciones de la navegación en el sitio y la aplicación, en las que se oculta lo que escribís en los
+            campos.
           </li>
         </ul>
       </Section>
@@ -60,6 +63,7 @@ export default function PrivacyPolicyPage() {
           <li>Publicar contenido en tus redes <strong>solo cuando vos lo aprobás</strong> y con tu autorización.</li>
           <li>Mostrarte métricas de tus publicaciones.</li>
           <li>Operar, mantener y mejorar el servicio, y brindarte soporte.</li>
+          <li>Entender cómo se usan el sitio y la aplicación, y medir el resultado de nuestras propias campañas.</li>
         </ul>
         <p className="mt-3 text-muted-foreground-2">
           No vendemos tus datos. No los usamos para publicidad de terceros.
@@ -83,12 +87,23 @@ export default function PrivacyPolicyPage() {
             en tu nombre y traer métricas, con tu conexión y autorización.
           </li>
           <li>
-            <strong>Stripe</strong>: procesamiento de pagos (cuando corresponda).
+            <strong>Stripe</strong>: procesamiento de pagos (cuando corresponda). El cobro lo realiza{" "}
+            <strong>LH DIGITAL</strong>.
+          </li>
+          <li>
+            <strong>PostHog</strong>: medición de uso y grabaciones de la navegación.
+          </li>
+          <li>
+            <strong>Meta y Google</strong>: medición de nuestras campañas publicitarias.
           </li>
           <li>
             <strong>Vercel</strong>: hosting de la aplicación.
           </li>
         </ul>
+        <p className="mt-3 text-muted-foreground-2">
+          PostHog, Meta y Google usan cookies o tecnologías similares. Podés bloquearlas o borrarlas desde la
+          configuración de tu navegador: LOCA va a seguir funcionando.
+        </p>
       </Section>
 
       <Section title="4. Datos de las plataformas de Meta">
@@ -110,7 +125,8 @@ export default function PrivacyPolicyPage() {
 
       <Section title="6. Transferencias internacionales de datos">
         <p className="mt-3 text-muted-foreground-2">
-          Algunos de nuestros proveedores (por ejemplo Anthropic, Google, OpenAI, Supabase, Vercel y Stripe)
+          Algunos de nuestros proveedores (por ejemplo Anthropic, Google, OpenAI, Supabase, Vercel,
+          Stripe, PostHog y Meta)
           procesan y almacenan datos fuera de Argentina, principalmente en Estados Unidos. Al usar LOCA aceptás
           que tu información pueda ser transferida y tratada en esos países, con proveedores que aplican medidas
           de protección adecuadas. Estas transferencias se realizan conforme a la Ley 25.326 de Protección de los

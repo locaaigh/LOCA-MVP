@@ -75,7 +75,8 @@ export default function TermsPage() {
       <Section title="6. Planes, pagos y cancelación">
         <p className="mt-3 text-muted-foreground-2">
           Algunos planes de LOCA son pagos. Los precios, la modalidad y lo que incluye cada plan se informan al
-          momento de la contratación. Los pagos se procesan a través de <strong>Stripe</strong>. Salvo que se
+          momento de la contratación. Los pagos se procesan a través de <strong>Stripe</strong> y los
+          cobra <strong>LH DIGITAL</strong>, nombre que puede figurar en el resumen de tu tarjeta. Salvo que se
           indique lo contrario, las suscripciones se renuevan automáticamente por el período contratado; podés
           cancelar la renovación desde tu cuenta o escribiéndonos. Los importes ya abonados no son reembolsables,
           salvo que la ley aplicable exija lo contrario.

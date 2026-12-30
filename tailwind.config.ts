@@ -8,6 +8,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Marca LOCA! (docs/BRAND.md)
+        marca: {
+          rosa: "#F50468",
+          negro: "#1C1C1C",
+          verde: "#4D8B31",
+          naranja: "#FF7F11",
+          gris: "#B7B7B7",
+          amarillo: "#FDE12D",
+          azul: "#1282A2",
+          ciruela: "#610345",
+        },
         loca: {
           // Rosa / magenta principal
           50: "#fdf2f8",
@@ -75,6 +86,9 @@ const config: Config = {
         "accent-subtle-ring": "hsl(var(--accent-subtle-ring) / <alpha-value>)",
       },
       fontFamily: {
+        display: ["var(--font-outfit)", "sans-serif"],
+        texto: ["var(--font-source)", "sans-serif"],
+        grito: ["var(--font-boldonse)", "sans-serif"],
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       boxShadow: {
