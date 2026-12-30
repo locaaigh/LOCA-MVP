@@ -7,21 +7,6 @@
  * El split lo activa el middleware SOLO cuando NEXT_PUBLIC_APP_ORIGIN está
  * seteado. Sin esa env todo convive en un mismo dominio (dev y deploy inicial).
  */
-import {
-  Sparkles,
-  FileText,
-  CalendarDays,
-  Send,
-  Palette,
-  MessageCircle,
-  BarChart3,
-  CalendarClock,
-  Globe,
-  Wand2,
-  CheckCircle2,
-  type LucideIcon,
-} from "lucide-react";
-
 export const SUPPORT_EMAIL = "soporte@heyloca.ai";
 export const MARKETING_DOMAIN = "heyloca.ai";
 
@@ -30,11 +15,6 @@ export const MARKETING_DOMAIN = "heyloca.ai";
  * - En producción con dominios separados: seteá NEXT_PUBLIC_APP_ORIGIN
  *   (ej. "https://app.heyloca.ai") y los CTAs apuntan al subdominio.
  * - Sin esa env (dev / un solo dominio): devuelve un path relativo.
- *
- * No agrega los params de campaña: se evalúa en el servidor (y algunos
- * llamados son en module scope, ver PLANS), así que no puede conocer el
- * querystring del visitante. Eso lo completa <AppLinkUtms /> después de
- * montar — ver components/app-link-utms.tsx.
  */
 export function appHref(path: string): string {
   const origin = process.env.NEXT_PUBLIC_APP_ORIGIN?.replace(/\/$/, "");
@@ -44,152 +24,125 @@ export function appHref(path: string): string {
 
 // ── Navegación de la web ──────────────────────────────────────
 export const NAV_LINKS = [
-  { href: "/funcionalidades", label: "Funcionalidades" },
   { href: "/como-funciona", label: "Cómo funciona" },
+  { href: "/funcionalidades", label: "Qué incluye" },
   { href: "/precios", label: "Precios" },
 ] as const;
 
-// ── Beneficios "sin…" (hero secundario) ───────────────────────
-export const BENEFITS = [
-  { title: "Sin agencia", desc: "No contratás a nadie ni esperás semanas." },
-  { title: "Sin saber de marketing", desc: "Eva te guía paso a paso, en lenguaje simple." },
-  { title: "Sin empezar de cero", desc: "Contás tu negocio y ya tenés todo armado." },
-] as const;
+export const CTA_PRUEBA = "Probar un mes gratis";
 
-// ── Dolores (sección problema de la home) ─────────────────────
-export const PAINS = [
-  "Publicar todos los días te come horas que no tenés.",
-  "No sabés qué postear, ni cuándo, ni por qué.",
-  "Una agencia cuesta lo que no querés pagar todos los meses.",
-  "Las herramientas sueltas (diseño, IA, planificación) no hablan entre sí.",
+// ── Lo que no tenemos (problema tachado → cómo es acá) ────────
+export const NO_TENEMOS = [
+  { problema: "“Te lo paso el lunes”", aca: "Tu mes armado en unos 20 minutos." },
+  { problema: "Reunión para alinear", aca: "Aprobás desde el celular, cuando querés." },
+  { problema: "PDF de 40 páginas", aca: "Una estrategia que se lee de una sentada." },
+  { problema: "“Eso va aparte”", aca: "Dos planes, con todo adentro." },
+  { problema: "Contrato por un año", aca: "Te vas cuando querés. Sin llamada para convencerte." },
 ] as const;
 
 // ── Cómo funciona (3 pasos) ───────────────────────────────────
-export const STEPS: { icon: LucideIcon; n: string; title: string; desc: string }[] = [
+export const STEPS = [
   {
-    icon: Globe,
     n: "1",
-    title: "Contale de tu negocio",
-    desc: "Pegá tu web, subí un resumen o completá 5 minutos. Eva entiende quién sos, qué vendés y a quién.",
+    estado: "standby",
+    title: "Le contás de tu negocio",
+    desc: "Pegás tu web o contestás unas preguntas. Lo que no encuentra, Eva lo pregunta. No inventa.",
   },
   {
-    icon: Wand2,
     n: "2",
-    title: "Eva arma todo",
-    desc: "Estrategia, textos, ideas y calendario listos para revisar — con las fechas especiales de tu rubro.",
+    estado: "trabajando",
+    title: "Eva arma el mes",
+    desc: "Estrategia, textos, imágenes y calendario, con tus colores, tu tono y las fechas de tu rubro.",
   },
   {
-    icon: CheckCircle2,
     n: "3",
-    title: "Aprobás y publica",
-    desc: "Conectás Instagram y Facebook y se publica solo, en el mejor momento. Vos siempre tenés la última palabra.",
+    estado: "feliz",
+    title: "Aprobás y se publica",
+    desc: "Mirás cada pieza, pedís cambios si hace falta y le das el OK. Sin tu OK no sale nada.",
   },
-];
+] as const;
 
-// ── Funcionalidades ───────────────────────────────────────────
-export const FEATURES: { icon: LucideIcon; title: string; desc: string }[] = [
-  { icon: Sparkles, title: "Estrategia a medida", desc: "Posicionamiento, pilares de contenido y tono de voz pensados para tu negocio." },
-  { icon: FileText, title: "Contenidos listos", desc: "Copies, hooks, ideas y CTAs listos para publicar. Editás lo que quieras." },
-  { icon: CalendarDays, title: "Calendario inteligente", desc: "El mes entero organizado, con las mejores fechas y horarios para publicar." },
-  { icon: Send, title: "Publicación automática", desc: "Conectás Instagram y Facebook y Eva publica por vos, cuando lo aprobás." },
-  { icon: Palette, title: "Brand kit", desc: "Tus colores, tu logo y tu tono aplicados a todo lo que Eva crea." },
-  { icon: MessageCircle, title: "Chat con Eva", desc: "Pedile cambios en lenguaje natural: “hacelo más corto”, “sumá una promo”." },
-  { icon: CalendarClock, title: "Fechas especiales de tu rubro", desc: "Eva conoce las fechas clave de tu industria y arma contenido para cada una." },
-  { icon: BarChart3, title: "Métricas y resultados", desc: "Mirá cómo rinden tus publicaciones sin saltar entre apps." },
-];
+// ── Qué incluye ───────────────────────────────────────────────
+export const FEATURES = [
+  { title: "Estrategia", desc: "A quién hablarle, qué decir y con qué tono. Escrita para que la entienda cualquiera." },
+  { title: "Textos e imágenes", desc: "Cada pieza sale completa, con tu logo, tus colores y las fotos que subas." },
+  { title: "Calendario", desc: "El mes ordenado, con día, hora y las fechas especiales de tu rubro." },
+  { title: "Publicación", desc: "Conectás Instagram, Facebook y LinkedIn. Lo que aprobás sale solo, en su horario." },
+  { title: "Cambios con Eva", desc: "Le decís qué no te cerró, con tus palabras, y lo rehace." },
+  { title: "Resultados", desc: "Cómo le fue a cada publicación, en un solo lugar y sin planillas." },
+] as const;
 
-// ── Comparativa (vs agencia / freelancers / hacerlo solo) ─────
+// ── Qué hacemos (segunda sección de la home) ──────────────────
+export const QUE_HACEMOS = [
+  { titulo: "El problema", texto: "Tu negocio necesita publicar todas las semanas. Hacerlo vos te come horas y una agencia no entra en el presupuesto." },
+  { titulo: "Lo que hacemos", texto: "Eva arma la estrategia, los textos, las imágenes y el calendario del mes. Y lo publica en Instagram, Facebook y LinkedIn." },
+  { titulo: "Lo que hacés vos", texto: "Le contás de tu negocio una vez y aprobás lo que sale. Nada más." },
+] as const;
+
+// ── Comparativa ───────────────────────────────────────────────
+// Columnas: hacerlo vos / agencia tradicional / LOCA. "Lo habitual", no una regla.
 export const COMPARISON = {
-  cols: ["", "Agencia", "Freelancers", "Hacerlo solo", "LOCA"],
+  cols: ["Hacerlo vos", "Agencia", "LOCA"],
   rows: [
-    ["Costo por mes", "$$$$", "Variable", "Tu tiempo", "USD 89"],
-    ["Puesta en marcha", "Semanas", "Días", "—", "Minutos"],
-    ["Horas tuyas por semana", "Reuniones", "Coordinación", "8–10 hs", "Casi 0"],
-    ["Consistencia", "Alta (cara)", "Depende", "Baja", "Siempre"],
-    ["Estrategia incluida", "Sí", "A veces", "No", "Sí"],
+    { que: "Te arman la estrategia", tiene: [false, true, true] },
+    { que: "Te escriben y diseñan todo", tiene: [false, true, true] },
+    { que: "Te lo publican", tiene: [false, true, true] },
+    { que: "Arrancás hoy", tiene: [true, false, true] },
+    { que: "Sin reuniones", tiene: [true, false, true] },
+    { que: "Sin contrato", tiene: [true, false, true] },
   ],
+  costo: ["Tus domingos", "Desde USD 350 por red", "Desde USD 89 por las tres"],
 } as const;
 
-// ── Planes ────────────────────────────────────────────────────
+// ── Planes (los precios están en src/lib/marketing/precios.ts) ────────────────────────────────────────────────────
 export type Plan = {
-  id: string;
+  id: "pro" | "full";
   name: string;
-  price: string;
-  period: string;
   tagline: string;
-  features: string[];
-  cta: { label: string; href: string; external?: boolean };
-  highlight: boolean;
+  features: { n: string; que: string }[];
 };
 
 export const PLANS: Plan[] = [
   {
-    id: "contenidos",
-    name: "Contenidos",
-    price: "USD 89",
-    period: "/mes",
-    tagline: "Para empezar a publicar en serio, sin agencia.",
+    id: "pro",
+    name: "Pro",
+    tagline: "Para estar siempre presente.",
     features: [
-      "12 contenidos por mes",
-      "Elegís en qué redes se publican (según las que conectes)",
-      "Estrategia de marketing a medida",
-      "Calendario con las fechas especiales de tu rubro",
-      "Publicación automática en Instagram y Facebook",
-      "Chat con Eva para pedir cambios",
+      { n: "3", que: "posteos por semana" },
+      { n: "2", que: "de esos posteos, al mes, son carruseles" },
+      { n: "2", que: "historias por semana" },
     ],
-    cta: { label: "Empezar", href: appHref("/onboarding"), external: true },
-    highlight: true,
   },
   {
-    id: "enterprise",
-    name: "Enterprise / Agencias",
-    price: "A cotizar",
-    period: "",
-    tagline: "Para mayor volumen, multi-marca y agencias.",
+    id: "full",
+    name: "Full",
+    tagline: "Para publicar todos los días hábiles.",
     features: [
-      "Más contenidos por mes",
-      "Varios negocios o marcas en una cuenta",
-      "Pensado para agencias y equipos",
-      "Onboarding y soporte dedicado",
+      { n: "5", que: "posteos por semana" },
+      { n: "4", que: "de esos posteos, al mes, son carruseles" },
+      { n: "5", que: "historias por semana" },
     ],
-    cta: { label: "Hablemos", href: "/contacto" },
-    highlight: false,
   },
 ];
 
-// ── FAQ ───────────────────────────────────────────────────────
-export const FAQ = [
-  {
-    q: "¿Necesito saber de marketing?",
-    a: "No. Eva te guía en lenguaje simple y arma la estrategia por vos. Vos solo revisás y aprobás.",
-  },
-  {
-    q: "¿Puedo editar lo que crea Eva?",
-    a: "Sí, todo. Podés cambiar textos, pedirle ajustes por chat y aprobar cada contenido antes de que se publique.",
-  },
-  {
-    q: "¿En qué redes publica?",
-    a: "Hoy en Instagram y Facebook, y sumamos más próximamente. Elegís en cuáles se publica según las cuentas que conectes.",
-  },
-  {
-    q: "¿Necesito tarjeta para probar?",
-    a: "Podés crear tu cuenta, cargar tu negocio y ver tu estrategia. Para activar tu plan y que Eva publique por vos sí necesitás un método de pago.",
-  },
-  {
-    q: "¿Puedo cancelar cuando quiera?",
-    a: "Sí, sin contratos ni permanencia. Cancelás desde tu cuenta cuando quieras.",
-  },
-  {
-    q: "¿Mis datos están seguros?",
-    a: "Sí. No vendemos tus datos y los tokens de tus redes se guardan cifrados. Podés ver el detalle en nuestra Política de Privacidad.",
-  },
+export const INCLUIDO = [
+  "Publicación en Instagram, Facebook y LinkedIn",
+  "Estrategia y calendario del mes",
+  "Cambios con Eva",
+  "Resultados de cada publicación",
 ] as const;
 
-// ── Testimonios ───────────────────────────────────────────────
-// NOTA: placeholders inventados. Reemplazar por testimonios reales
-// (se consiguen el próximo mes).
-export const TESTIMONIALS = [
-  { quote: "Publico todos los días sin tocar nada. Antes no llegaba nunca.", name: "Martina G.", role: "Cafetería de barrio" },
-  { quote: "Eva me armó la estrategia que venía posponiendo hace meses.", name: "Lucas R.", role: "Estudio contable" },
-  { quote: "Pasamos de postear cuando nos acordábamos a tener un calendario fijo.", name: "Sofía D.", role: "Startup SaaS" },
-] as const;
+// ── FAQ ───────────────────────────────────────────────────────
+export type Faq = { q: string; a: string };
+export const FAQ: Faq[] = [
+  { q: "¿Qué es LOCA?", a: "Una agencia de marketing que funciona con inteligencia artificial. Eva, nuestra IA, arma tu estrategia, escribe, diseña y publica en tus redes; vos aprobás. El nombre viene de low cost agency: cuesta menos porque el trabajo lo hace una IA." },
+  { q: "¿Cuánto cuesta?", a: "El primer mes es gratis. Después, el plan Pro sale USD 89 por mes y el Full, USD 139. Si pagás el año, es la mitad: USD 534 el Pro y USD 834 el Full, en un solo pago." },
+  { q: "¿Cuántas publicaciones incluye cada plan?", a: "Pro incluye 3 posteos y 2 historias por semana, con 2 carruseles al mes. Full incluye 5 posteos y 5 historias por semana, con 4 carruseles al mes." },
+  { q: "¿En qué redes publica?", a: "En Instagram, Facebook y la página de tu empresa en LinkedIn. Conectás tus cuentas y lo que aprobás sale solo, en su horario." },
+  { q: "¿El primer mes es gratis de verdad?", a: "Sí, 100% gratis, con el plan que elijas. Te pedimos la tarjeta al empezar y el primer cobro es a los 30 días. Si cancelás antes, no pagás nada." },
+  { q: "¿Puede publicar algo sin que yo lo vea?", a: "No. Nada sale sin tu aprobación. Podés editar el texto, pedir otra imagen o descartar la pieza." },
+  { q: "¿Y si no sé nada de marketing?", a: "No hace falta. Vos conocés tu negocio, que es la parte difícil. Eva te pregunta en criollo y te explica por qué propone cada cosa." },
+  { q: "¿Se va a notar que lo hizo una IA?", a: "Eva trabaja con tu logo, tus colores, tu tono y tus fotos. Cuanto más le das, más se parece a vos. Y si algo suena raro, se lo decís y lo cambia." },
+  { q: "¿Me van a garantizar ventas?", a: "No, y desconfiá de quien lo haga. Te garantizamos el trabajo hecho: estrategia, piezas y publicación, todas las semanas." },
+  { q: "¿Cómo cancelo?", a: "Desde tu cuenta, cuando quieras y sin hablar con nadie. Seguís usando LOCA hasta que termine el período que ya pagaste." },
+];

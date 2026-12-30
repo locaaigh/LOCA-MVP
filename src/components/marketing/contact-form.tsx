@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
-import { Button, Field, Input, Textarea, Select } from "@/components/ui";
+import { useRef, useState } from "react";
+import { Eva } from "./eva";
+import { medir } from "./medicion";
 import { SUPPORT_EMAIL } from "@/lib/marketing/config";
 
 /** Formulario de contacto para el plan Enterprise / agencias. */
 export function ContactForm() {
   const [form, setForm] = useState({ name: "", email: "", company: "", volume: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const empezo = useRef(false);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -23,71 +24,53 @@ export function ContactForm() {
         body: JSON.stringify(form),
       });
       setStatus(res.ok ? "done" : "error");
+      medir("web_contacto", { estado: res.ok ? "enviado" : "error", volumen: form.volume });
     } catch {
       setStatus("error");
+      medir("web_contacto", { estado: "error" });
     }
   }
 
   if (status === "done") {
     return (
-      <div className="loca-card flex flex-col items-center px-6 py-14 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300">
-          <CheckCircle2 className="h-7 w-7" />
-        </div>
-        <h2 className="mt-5 text-xl font-bold text-foreground">¡Gracias! Te vamos a escribir.</h2>
-        <p className="mt-2 max-w-sm text-[15px] text-muted-foreground">
-          Recibimos tu consulta y te contactamos a la brevedad a <strong>{form.email}</strong>.
-        </p>
+      <div className="max-w-2xl rounded-3xl border-2 border-marca-negro p-8 sm:p-12" role="status">
+        <Eva reaccion="feliz" className="w-28" />
+        <h2 className="mt-8 font-display text-3xl font-bold">Recibido.</h2>
+        <p className="mt-2 text-xl">Te escribimos a {form.email}.</p>
       </div>
     );
   }
 
+  const campo = "mt-1.5 block w-full rounded-xl border-2 border-marca-negro bg-white px-4 py-3 text-[17px] focus:border-marca-rosa focus:outline-none";
+  const etiqueta = "block font-display text-[17px] font-semibold";
+
   return (
-    <form onSubmit={submit} className="loca-card space-y-4 p-8">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nombre">
-          <Input value={form.name} onChange={set("name")} placeholder="Tu nombre" required />
-        </Field>
-        <Field label="Email">
-          <Input type="email" value={form.email} onChange={set("email")} placeholder="vos@empresa.com" required />
-        </Field>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Empresa o agencia">
-          <Input value={form.company} onChange={set("company")} placeholder="Nombre de tu empresa" />
-        </Field>
-        <Field label="¿Qué volumen necesitás?">
-          <Select value={form.volume} onChange={set("volume")}>
+    <form onSubmit={submit} onFocusCapture={() => { if (!empezo.current) { empezo.current = true; medir("web_contacto", { estado: "empezo" }); } }} className="max-w-2xl space-y-6">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <label className={etiqueta}>Nombre<input className={campo} value={form.name} onChange={set("name")} autoComplete="name" required /></label>
+        <label className={etiqueta}>Email<input className={campo} type="email" value={form.email} onChange={set("email")} autoComplete="email" required /></label>
+        <label className={etiqueta}>Empresa o agencia<input className={campo} value={form.company} onChange={set("company")} autoComplete="organization" /></label>
+        <label className={etiqueta}>
+          Piezas por mes
+          <select className={campo} value={form.volume} onChange={set("volume")}>
             <option value="">Elegí una opción</option>
-            <option value="20-50">20–50 contenidos por mes</option>
-            <option value="50-100">50–100 contenidos por mes</option>
-            <option value="100+">Más de 100 por mes</option>
-            <option value="agencia">Soy agencia / varias marcas</option>
-          </Select>
-        </Field>
+            <option value="20-50">20 a 50</option>
+            <option value="50-100">50 a 100</option>
+            <option value="100+">Más de 100</option>
+            <option value="agencia">Soy agencia o tengo varias marcas</option>
+          </select>
+        </label>
       </div>
-      <Field label="Contanos qué necesitás">
-        <Textarea
-          value={form.message}
-          onChange={set("message")}
-          placeholder="Cantidad de marcas, redes, objetivos, plazos…"
-          className="min-h-[120px]"
-        />
-      </Field>
+      <label className={etiqueta}>Qué necesitás<textarea className={`${campo} min-h-[140px]`} value={form.message} onChange={set("message")} /></label>
       {status === "error" && (
-        <p className="text-sm font-medium text-red-600 dark:text-red-300">
-          No pudimos enviar tu consulta. Probá de nuevo o escribinos a {SUPPORT_EMAIL}.
-        </p>
+        <div role="alert" className="flex items-center gap-4">
+          <Eva estado="triste" quieta className="w-16 shrink-0" />
+          <p>No pudimos enviarlo. Probá de nuevo o escribinos a {SUPPORT_EMAIL}.</p>
+        </div>
       )}
-      <Button type="submit" size="lg" className="w-full" loading={status === "loading"}>
-        {status === "loading" ? "Enviando…" : "Enviar consulta"}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        O escribinos directo a{" "}
-        <a href={`mailto:${SUPPORT_EMAIL}`} className="font-semibold text-accent hover:underline">
-          {SUPPORT_EMAIL}
-        </a>
-      </p>
+      <button type="submit" disabled={status === "loading"} className="w-full rounded-full bg-marca-rosa px-8 py-4 font-display text-[20px] font-bold text-white transition-colors hover:bg-marca-negro disabled:opacity-60 sm:w-auto">
+        {status === "loading" ? "Enviando…" : "Enviar"}
+      </button>
     </form>
   );
 }

@@ -1,58 +1,61 @@
-import type { Metadata } from "next";
-import { SiteNav } from "@/components/marketing/site-nav";
-import { SiteFooter } from "@/components/marketing/site-footer";
-import { CtaButtons, SectionHeading, FinalCta } from "@/components/marketing/pieces";
+import { Aparece } from "@/components/marketing/aparece";
+import { Eva } from "@/components/marketing/eva";
+import { JsonLd } from "@/components/marketing/json-ld";
+import { Cierre, Pieza, Portada, Titulo } from "@/components/marketing/pieces";
+import { MarketingShell } from "@/components/marketing/shell";
 import { FEATURES } from "@/lib/marketing/config";
+import { ldMigas, ldOrganizacion, ldServicio, meta } from "@/lib/marketing/seo";
 
-export const metadata: Metadata = {
-  title: "Funcionalidades de LOCA — Estrategia, contenidos y publicación con IA",
-  description:
-    "Estrategia a medida, generación de contenidos, calendario inteligente, publicación automática en Instagram y Facebook, brand kit, chat con Eva y métricas. Todo en un solo lugar.",
-};
+export const metadata = meta({
+  titulo: "Qué incluye LOCA: estrategia, posteos y publicación con IA",
+  descripcion: "Estrategia, textos, imágenes, calendario, publicación en Instagram, Facebook y LinkedIn, cambios con Eva y resultados. Todo en los dos planes.",
+  ruta: "/funcionalidades",
+  imagen: "funcionalidades",
+});
 
 export default function FuncionalidadesPage() {
   return (
-    <main className="min-h-screen">
-      <SiteNav />
-
-      <section className="loca-hero-bg">
-        <div className="mx-auto max-w-3xl px-5 pb-16 pt-16 text-center sm:px-6 sm:pt-24">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-accent">Funcionalidades</p>
-          <h1 className="mx-auto mt-3 text-balance text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl">
-            Una agencia entera, en una sola app.
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-muted-foreground-2">
-            Todo lo que necesitás para que tu marketing funcione, conectado y trabajando junto. Sin saltar entre diez herramientas.
-          </p>
-          <CtaButtons className="mt-9" />
+    <MarketingShell>
+      <JsonLd datos={[ldOrganizacion(), ldServicio(), ldMigas([{ nombre: "LOCA", ruta: "/" }, { nombre: "Qué incluye", ruta: "/funcionalidades" }])]} />
+      <Portada titulo="Todo lo que hace Eva. Y lo que no." cta="funcionalidades">
+        Lo que entra en los dos planes, sin asteriscos.
+      </Portada>
+      <section data-seccion="que-incluye" data-fondo="negro" className="relative bg-marca-negro text-white">
+        <div className="mx-auto max-w-6xl px-5 pb-32 pt-24 lg:pb-40">
+          <h2 className="sr-only">Lo que incluye</h2>
+          <dl>
+            {FEATURES.map((f, i) => (
+              <Aparece key={f.title} orden={i % 2} className="grid gap-2 border-b border-white/25 py-8 last:border-b-0 md:grid-cols-[1fr_1.3fr] md:items-baseline md:gap-12">
+                <dt className="font-display text-[clamp(1.7rem,3.6vw,2.5rem)] font-bold leading-tight tracking-[-0.015em] text-marca-rosa">{f.title}</dt>
+                <dd className="max-w-[50ch] text-xl">{f.desc}</dd>
+              </Aparece>
+            ))}
+          </dl>
         </div>
       </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((f) => (
-            <div key={f.title} className="loca-card p-8 transition hover:shadow-lift">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-subtle-bg text-accent">
-                <f.icon className="h-6 w-6" />
-              </div>
-              <h2 className="mt-5 text-lg font-semibold text-foreground">{f.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground-2">{f.desc}</p>
-            </div>
-          ))}
+      <section data-seccion="piezas" className="relative">
+        <div className="mx-auto max-w-6xl px-5 pb-36 pt-24 lg:pb-44 lg:pt-28">
+          <Titulo className="max-w-[18ch]">Cada negocio, con su propia cara.</Titulo>
+          <p className="mt-4 max-w-[52ch] text-xl">Eva no usa plantillas con tu nombre arriba. Cada marca tiene sus colores, su letra y su forma de hablar.</p>
+          <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+            <Pieza img="alfajores-3" alt="Posteo de ejemplo para alfajores por encargo" />
+            <Pieza img="muebles-1" alt="Posteo de ejemplo para muebles a medida" />
+            <Pieza img="consorcios-2" alt="Posteo de ejemplo para un software de consorcios" />
+            <Pieza img="nutricion-3" alt="Posteo de ejemplo para una nutricionista" />
+          </div>
+          <p className="mt-4 text-[16px] text-marca-negro/70">Piezas de ejemplo.</p>
         </div>
       </section>
-
-      <section className="border-y border-border/60 bg-surface-subtle/60 py-20">
-        <div className="mx-auto max-w-3xl px-5 sm:px-6">
-          <SectionHeading
-            title="Vos siempre tenés el control"
-            subtitle="Eva propone y ejecuta, pero nada se publica sin tu aprobación. Editás lo que quieras, le pedís cambios por chat y aprobás con un clic."
-          />
+      <section data-seccion="lo-que-no" data-fondo="negro" className="relative bg-marca-negro text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-32 pt-24 md:grid-cols-[auto_1fr] md:gap-20 lg:pb-40 lg:pt-28">
+          <Eva reaccion="triste" className="w-40" />
+          <div>
+            <Titulo>Lo que todavía no hago.</Titulo>
+            <p className="mt-5 max-w-[52ch] text-xl text-marca-gris">Reels, campañas pagas y responder mensajes. Prefiero decírtelo acá y no después de que te anotes.</p>
+          </div>
         </div>
       </section>
-
-      <FinalCta />
-      <SiteFooter />
-    </main>
+      <Cierre titulo="Con esto ya tenés un mes." />
+    </MarketingShell>
   );
 }
