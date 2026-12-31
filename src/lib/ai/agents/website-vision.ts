@@ -13,6 +13,7 @@ import type { Agent, AgentResult } from "../shared/result";
 import type { InputImage } from "../providers/types";
 import { buildBasicAnalysis, fetchWebsite, type RawWebContent } from "../website";
 import { captureWebsite } from "../website-screenshot";
+import { attachProductImages } from "../website-catalog";
 import { downscaleForVision } from "../image/raster";
 import { withTextAgent } from "./_shared";
 import { mergeAiIntoAnalysis } from "./website-extract";
@@ -130,7 +131,7 @@ export const websiteVisionAgent: Agent<WebsiteVisionAgentInput, WebsiteAnalysis>
           { images, schema: websiteAnalysisOutputSchema }
         )) as Record<string, unknown>;
         const merged = mergeAiIntoAnalysis(base, j, { fillOnly: !!analysis });
-        const withVisual = applyVisualFindings(merged, j);
+        const withVisual = attachProductImages(applyVisualFindings(merged, j), raw.catalog);
         withVisual.mode = "ai";
         withVisual.summary.whatEvaUnderstood = asString(j.whatEvaUnderstood, withVisual.summary.whatEvaUnderstood);
         if (!withVisual.foundFields.values?.length) withVisual.foundFields.values = asArray(j.values);

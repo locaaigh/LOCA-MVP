@@ -15,6 +15,7 @@
     "test:platforms": "tsx scripts/content/platforms-tests.ts",
     "test:dates": "TZ=America/Argentina/Buenos_Aires tsx scripts/utils/date-tests.ts",
     "test:onboarding": "tsx scripts/onboarding/model-tests.ts",
+    "test:product-images": "tsx scripts/onboarding/product-images-tests.ts",
     "test:onboarding:update": "tsx scripts/onboarding/model-tests.ts --update"
   },
   "dependencies": {

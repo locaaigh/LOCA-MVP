@@ -32,9 +32,18 @@ export function ProductServiceCard({
   return (
     <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card p-3.5 transition-shadow">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-subtle-bg text-accent ring-1 ring-accent-subtle-ring">
-          <Check className="h-4 w-4" />
-        </div>
+        {ps.photos?.[0] ? (
+          // Foto real del producto (subida o encontrada en la web): se ve en la card
+          // para que el usuario sepa que esa es la referencia que usa Eva.
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-surface-muted ring-1 ring-border/70">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ps.photos[0].dataUrl || ps.photos[0].url} alt={ps.photos[0].label || ps.name} className="h-full w-full object-cover" />
+          </div>
+        ) : (
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-subtle-bg text-accent ring-1 ring-accent-subtle-ring">
+            <Check className="h-4 w-4" />
+          </div>
+        )}
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 truncate font-semibold text-foreground-soft">
             {ps.name || "Sin nombre"}

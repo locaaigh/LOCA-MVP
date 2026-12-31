@@ -14,6 +14,7 @@ import { SYSTEM_EVA, websiteAnalysisPrompt } from "../prompts";
 import { asArray, asString } from "../shared/normalize";
 import type { Agent, AgentResult } from "../shared/result";
 import { isScreenshotConfigured } from "../website-screenshot";
+import { attachProductImages, catalogHints } from "../website-catalog";
 import { websiteVisionAgent } from "./website-vision";
 
 /** ¿El análisis por HTML alcanzó? Si no, vale la pena mirar la web con capturas. */
@@ -74,6 +75,7 @@ async function analyzeWebsiteContentWithAI(
       buttons: raw.buttons,
       socials: raw.socialLinks.map((s) => s.platform),
       text: raw.text,
+      catalog: catalogHints(raw.catalog),
     }),
     { onUsage, model: cfg.model, effort: cfg.effort, maxTokens: cfg.maxTokens }
   )) as Record<string, unknown>;
@@ -326,7 +328,8 @@ export const websiteExtractAgent: Agent<WebsiteExtractAgentInput, WebsiteAnalysi
       let usage: TokenUsage | undefined;
       const cfg = getAgentConfig("website-extract");
       const ai = await analyzeWebsiteContentWithAI(raw, (u) => (usage = u));
-      const merged = mergeAiIntoAnalysis(basic, ai);
+      // Fotos reales de producto: determinístico sobre el HTML ya leído, sin otra llamada.
+      const merged = attachProductImages(mergeAiIntoAnalysis(basic, ai), raw.catalog);
       const result: AgentResult<WebsiteAnalysis> = {
         data: merged,
         meta: {

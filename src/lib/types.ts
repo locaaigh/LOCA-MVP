@@ -729,6 +729,8 @@ export interface WebsiteFoundFields {
     confidence?: Confidence;
     shouldReview?: boolean;
     isTopSeller?: boolean;
+    /** Fotos reales del producto encontradas en la web (JSON-LD / <img alt>). Máx. 3. */
+    imageUrls?: string[];
   }[];
   audience?: Partial<Audience>;
   goals?: Partial<Goals>;
@@ -756,6 +758,8 @@ export interface WebsiteAnalysis {
     completedFieldsCount: number;
     missingFieldsCount: number;
     reviewFieldsCount: number;
+    /** Cuántos productos quedaron con foto real de la web. */
+    productPhotosAttached?: number;
   };
   foundFields: WebsiteFoundFields;
   fieldStatuses: Record<string, FieldStatus>;
