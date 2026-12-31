@@ -7,7 +7,7 @@
 // Pura: no toca stores ni estado global.
 // ─────────────────────────────────────────────────────────────
 import type { Business, ProductService, ProductServiceType, WebsiteAnalysis } from "@/lib/types";
-import { uid } from "@/lib/utils";
+import { nowIso, uid } from "@/lib/utils";
 
 export function emptyProductService(type: ProductServiceType): ProductService {
   return {
@@ -67,6 +67,20 @@ export function applyAnalysisToBusiness(prev: Business, a: WebsiteAnalysis): Bus
       importSource: (p.source as ProductService["importSource"]) || "website",
       confidence: p.confidence,
       shouldReview: p.shouldReview,
+      // Fotos reales encontradas en la web: entran como referencias del producto
+      // (mismo formato que una foto subida a mano) y el pipeline de imagen las
+      // usa como image-to-image. Se guarda la URL; se baja al generar.
+      ...(p.imageUrls?.length
+        ? {
+            photos: p.imageUrls.slice(0, 3).map((url, i) => ({
+              id: uid("photo"),
+              label: i === 0 ? p.name : `${p.name} (vista ${i + 1})`,
+              kind: "product" as const,
+              url,
+              createdAt: nowIso(),
+            })),
+          }
+        : {}),
     }));
   }
   if (ff.audience) {

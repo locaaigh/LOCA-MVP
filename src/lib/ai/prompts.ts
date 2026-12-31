@@ -387,7 +387,12 @@ export function websiteAnalysisPrompt(input: {
   buttons: string[];
   socials: string[];
   text: string;
+  /** Nombres de producto con foto real, tal cual los usa la web (JSON-LD / alt). */
+  catalog?: string[];
 }): string {
+  const catalogBlock = input.catalog?.length
+    ? `\nCATÁLOGO CON FOTO (nombres de producto detectados en la web, con foto real): ${input.catalog.slice(0, 30).join(" | ")}`
+    : "";
   return `Sos una analista de negocios senior. NO sos un parser que copia texto: tu trabajo es RAZONAR sobre el negocio real detrás de esta web y completar un formulario de marketing con criterio.
 
 URL: ${input.url}
@@ -397,7 +402,7 @@ DESCRIPCIÓN: ${input.description}
 TITULARES: ${input.headings.slice(0, 20).join(" | ")}
 PÁRRAFOS: ${input.paragraphs.slice(0, 12).join(" ")}
 BOTONES: ${input.buttons.slice(0, 15).join(" | ")}
-REDES DETECTADAS: ${input.socials.join(", ") || "(ninguna)"}
+REDES DETECTADAS: ${input.socials.join(", ") || "(ninguna)"}${catalogBlock}
 TEXTO (parcial):
 """
 ${input.text.slice(0, 6000)}
@@ -415,6 +420,7 @@ const WEBSITE_REASONING_RULES = `CÓMO PENSAR (clave):
 - Nombre del negocio: en "name" poné el nombre REAL de la marca (ej: "Café Bruma"), tal como la marca se llama a sí misma. NO pongas un eslogan, un título SEO ("Comprá X al mejor precio"), "Inicio"/"Home" ni el nombre de la plantilla. Priorizá og:site_name si está; si no, deducilo del contenido o del dominio.
 - Productos vs servicios según la evidencia: si la web muestra un catálogo con productos y precios, listá los principales (hasta 6) con su precio. Si es un negocio de SERVICIOS sin lista de precios (consultora, estudio, agencia, profesional), NO inventes una lista larga: resumí la oferta en 1 o 2 servicios principales (type "servicio") con un nombre claro y una shortDescription que diga qué incluye.
 - "A quién le vende" (businessModel): pensá quién PAGA. Si el texto dice que ayuda a "empresas", "pymes", "comercios", "equipos" o "profesionales", es B2B — aunque también mencione consumidores. No pongas B2C por default.
+- Si hay CATÁLOGO CON FOTO: esos son productos reales del negocio y tienen foto. Priorizalos al elegir los principales y escribí su "name" EXACTAMENTE como figura en el catálogo (misma ortografía, sin agregar ni sacar palabras): así se les asigna su foto real. Si el catálogo trae más de 6, elegí los más representativos.
 - Producto vs servicio: un SERVICIO es trabajo/tiempo/asesoría/atención recurrente (consultoría, mantenimiento, diseño, clases, instalación). Un PRODUCTO es un bien tangible o digital que se compra una vez. Si la web habla de "soluciones", "acompañamiento", "gestión", "implementación" → probablemente SERVICIOS, no productos. No clasifiques todo como producto.
 - Industria: en "industry" tenés que elegir OBLIGATORIAMENTE UNA de esta lista EXACTA, copiando el texto tal cual (está en inglés, NO lo traduzcas): ${INDUSTRIES.join(" · ")}. Elegí la que mejor encaje con el negocio real. En "options" de industry ofrecé 2 a 4 alternativas de ESTA MISMA lista. Nunca inventes una industria fuera de la lista ni la escribas en español.
 - Subcategoría: inferí la subcategoría real del negocio (texto libre, en español, está bien).

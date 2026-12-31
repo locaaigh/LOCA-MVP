@@ -14,6 +14,7 @@ import type {
   WebsiteAnalysis,
   WebsiteFoundFields,
 } from "../types";
+import { extractCatalog, mergeCatalog, type Catalog } from "./website-catalog";
 
 export interface RawWebContent {
   url: string;
@@ -39,6 +40,9 @@ export interface RawWebContent {
   phones: string[];
   whatsapp: string;
   images: string[];
+  // Fotos reales de producto (JSON-LD Product + <img alt>), para asignarlas
+  // a los productos que lista Eva. Ver website-catalog.ts.
+  catalog: Catalog;
   logoCandidates: string[];
   cssColors: string[];
   // Colores con señal fuerte de marca (theme-color, variables --brand/--primary).
@@ -450,6 +454,7 @@ function parsePage(html: string, baseUrl: string): Partial<RawWebContent> {
     phones,
     whatsapp,
     images: uniq(imgs).slice(0, 20),
+    catalog: extractCatalog(html, baseUrl),
     logoCandidates: uniq(logoCandidates).slice(0, 5),
     cssColors,
     priorityColors,
@@ -485,6 +490,7 @@ function mergeRaw(base: RawWebContent, add: Partial<RawWebContent>): void {
   base.emails = uniq([...base.emails, ...(add.emails || [])]);
   base.phones = uniq([...base.phones, ...(add.phones || [])]);
   base.images = uniq([...base.images, ...(add.images || [])]).slice(0, 40);
+  base.catalog = mergeCatalog(base.catalog, add.catalog);
   base.logoCandidates = uniq([...base.logoCandidates, ...(add.logoCandidates || [])]).slice(0, 8);
   base.cssColors = uniq([...base.cssColors, ...(add.cssColors || [])]);
   base.priorityColors = uniq([...base.priorityColors, ...(add.priorityColors || [])]);
@@ -534,6 +540,7 @@ export async function fetchWebsite(url: string): Promise<RawWebContent> {
     phones: [],
     whatsapp: "",
     images: [],
+    catalog: { products: [], images: [] },
     logoCandidates: [],
     cssColors: [],
     priorityColors: [],
